@@ -71,6 +71,35 @@ taken once it is live. Reduced motion keeps its own rules: its still version kee
 screen, the scene's poster in place of the scene, cards and stacks drawn flat (as
 `../forge-design/scenes/depth.js` does), so nothing goes missing.
 
+### Task first, at every level
+
+A level says how much the look moves, never where the work goes. These hold at every level, from 1
+to 5, and above every row of the table above:
+
+- **The main task stays first.** On the first screen at 1440 and at 390, at rest, the main button
+  and the start of what top task 1 needs (`forge-work/design/ux.md`) are in view and readable. A
+  scene, a picture or a slogan sits behind or beside them, never in front of them, and never
+  pushes them below the fold. Where a level's row asks for a scene of a third of the screen, that
+  third holds the header with its words and button, not the space above them.
+- **Show surfaces and work screens.** The landing page, the header and an empty state are show
+  surfaces: they carry what level 3 to 5 add (the scroll story, the scene, the journey, the
+  signature moment). Screens where people work (lists, forms, a checkout, an editor, settings, the
+  agenda) are work screens: below their header they move as level 2 does at most (feedback, short
+  transitions, content that arrives), whatever the look level. Depth from level 3 may sit on what
+  people look at there (a summary card, a chart), never on what they work with (fields, the rows
+  they act on, buttons).
+- **No hijacked scroll on a work screen.** No pinned stage, no scroll that changes speed or
+  direction, no content that waits for a scroll to appear. Scrolljacking costs people their sense
+  of control and their tasks (Nielsen Norman Group); it stays on show surfaces, and there too the
+  page can be read without it (reduced motion).
+- **Motion that explains.** On a work screen motion shows a state change, feedback or where
+  something came from, in the times of `../forge-design/motion.md` section 1 (a modal or a page in
+  200 to 350ms), and the user never waits for it.
+
+The judge checks this as its Tasks answer (`../forge-design/review.md` section 2). An app with no
+landing page has its header as its show surface: the level's scene lives there, as the header level
+below describes, and the screens below it stay work screens.
+
 ## header: only the header
 
 The header at the top of the first screen (the landing page, or the app's main screen) on its own:
@@ -196,6 +225,11 @@ python3 ../forge/level.py set all 3 --said 'alles op 3'
 No level in the request: ask, once, before the work starts. Also in auto mode, because taste and
 depth are the user's. One question, with the table of `level.py show` and where the examples are.
 
+The advice, for the look only, on a line of its own under the table: for an app people work in,
+level 2 (Polished) unless they want a showpiece; levels 3 to 5 suit a landing page, a portfolio or a
+site that has to impress, and on an app they stay on its show surfaces ("Task first" above). It
+is advice: the user still picks, and no skill picks for them.
+
 For one domain. The first line is "How far should I go with the look?", "... with the dashboard?",
 "... with testing?" or "... with the security check?". The table is what
 `python3 ../forge/level.py show look` prints. The last line is for look only: the dashboard has no
@@ -213,6 +247,7 @@ look: design, motion and 3D. Each level includes the ones below it.
   5 Cinematic (Cinematisch)  + a 3D journey as you scroll, like a film; the forms react to you and to the app's live data.
 
 Examples of every look level are in the BugForge repo: the gallery in its README and the examples/ folder.
+Advice: for an app people work in, level 2. Levels 3 to 5 fit a landing page or a site that has to impress.
 Only a striking header and calm, clear screens? Say for example "look 2, header 4".
 ```
 
@@ -230,6 +265,7 @@ look: ontwerp, beweging en 3D. Elk niveau bevat de lagere niveaus.
   5 Cinematisch (Cinematic)  + een 3D-reis bij het scrollen, als een film; de vormen reageren op jou en op de live data van de app.
 
 Voorbeelden van elk niveau van het uiterlijk staan in de BugForge-repo: de galerij in de README en de map examples/.
+Advies: voor een app waar mensen in werken niveau 2. Niveau 3 tot 5 past bij een landingspagina of een site die moet indruk maken.
 Alleen een opvallende kop en rustige, duidelijke schermen? Zeg bijvoorbeeld "look 2, kop 4".
 ```
 

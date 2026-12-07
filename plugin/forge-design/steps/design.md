@@ -7,8 +7,9 @@ This part decides what the app looks like. On the user's own app (a redesign, or
 `/forge-improve`) it also builds that look in, so the user sees a different app on their own screen.
 A new app (`/forge`, clone or idea mode) ends with the picked concept and the specs `/forge-build`
 builds from, which runs Judge and Show below. A plan or report alone is a failed run. The order: the
-plan (a level in the request is recorded then), read, level, three concepts, the brief, Steps 1 to 6
-(the system), build, judge, show.
+plan (a level in the request is recorded then), read, tasks and layout, level, three concepts, the
+brief, Steps 1 to 6 (the system), build, judge, show. Use comes before looks: the layout is decided
+and approved in grey before any colour, font or effect is chosen.
 
 ## What you never take
 
@@ -20,8 +21,9 @@ under `## Original brand colours` in components.md, for brand's sweep only.
 ## Read the app, and how it runs
 
 - **Say the plan first** (own app), in three lines, before you read anything: what you will do, in
-  which order, how long until the three previews (about half an hour at levels 1 to 3, an hour at 4
-  and 5), and that the app changes only after the pick. A level in the request: record it now.
+  which order, that they first approve the layout in grey (about twenty minutes), how long from
+  there until the three previews (about half an hour at levels 1 to 3, an hour at 4 and 5), and that
+  the app changes only after the pick. A level in the request: record it now.
 - **A new app**: plan.md; clone mode also recon.md and its shots (sizes and layout only). **The
   user's own app**: its screens, words, brand and stack (`python3 ../forge-check/detect.py .`). Keep
   what is theirs and good (a logo, a colour, a font, its own icons, a voice): the brief's `## Keep`.
@@ -46,11 +48,24 @@ under `## Original brand colours` in components.md, for brand's sweep only.
 - **Then write `forge-work/design/world.md`**, as `../forge-design/concepts.md` section 1 says
   (rivals: two or three public home pages, to see what they all do; take nothing; offline, say so).
 
+## Tasks and layout
+
+Follow `../forge-design/tasks.md` from start to end: the top tasks, the screens with their one job
+and main button, a navigation people know, the main flow step by step, and a wireframe of the main
+screen in grey with the app's real words. Copy `../forge-design/ux.md` to `forge-work/design/ux.md`
+and fill it in. Show the user the tasks and the wireframe stills and ask one question: "Is this
+layout right?" Stop and wait; this stop holds in auto mode. Their answer goes in `Approved:`.
+
+From here the layout is fixed: the concepts, the brief, the specs and the build follow ux.md. On the
+user's own app the layout may move only as far as "What may change" (Build) allows.
+
 ## The level
 
 Record a level the request gives (`python3 ../forge/level.py set look N --said '<their words>'`), or
 ask the one question, as `../forge-design/SKILL.md` ("The level") says (the whole look: the
-dashboard's too), also in auto mode, before the concepts. Then do exactly what the look table of
+dashboard's too), also in auto mode, before the concepts; it gives the advice of `../forge/levels.md`
+("The one question"): level 2 for an app people work in. At every level "Task first" in levels.md
+holds: no effect moves, hides or delays what ux.md puts first, and screens where people work stay calm. Then do exactly what the look table of
 `../forge/levels.md` asks, never less and never more; it shapes the concepts and the specs (the kit,
 from `depth.js` at level 3 up: `../forge-design/scenes.md`). Write `Level: N (Name)` in the brief
 and redesign.md. Motion and 3D are built with `../forge-design/steps/motion.md`: in `/forge`'s
@@ -60,7 +75,8 @@ user's own app (what those levels add is motion's work; Build says how; tell the
 ## Three concepts
 
 Follow `../forge-design/concepts.md` from start to end: three concepts from the app's own world,
-each a small moving preview of the app's main screen with its real words, under
+all three on the approved layout of ux.md, each a small moving preview of the app's main screen with
+its real words, under
 `forge-work/design/concepts/a/`, `b/` and `c/`, on one board made from
 `../forge-design/concepts.example.html`. Check the board, tell the user how to open it, give them
 `forge-work/design/concepts/board.png`, and ask one question: "Which one: A, B or C, or a mix?"
@@ -73,7 +89,7 @@ costly to undo. Nothing below starts before the choice.
 ## The brief
 
 Copy `../forge-design/brief.md` to `forge-work/design/brief.md` and fill it in from the chosen
-concept, `Concept:` in the user's own words, `Picked by:` (the user, or who picked for them and why;
+concept, `## Who and where` from ux.md, `Concept:` in the user's own words, `Picked by:` (the user, or who picked for them and why;
 the hand-over says it again) and `## Keep` (the app's own taste that stays, even where "The generic
 look" in review.md lists it) included. Every later choice is tested against it; one with no reason
 in it is a default: change it. No more taste questions.
@@ -212,10 +228,12 @@ shoot it through that address in each theme at 1440 and 390 (`../forge-design/re
 ## Judge with fresh eyes
 
 Take shots of the app as it is now. With an Agent or Task tool a separate subagent judges them,
-with only what `../forge-design/review.md` section 2 lists (this round's stills, the brief, the
-level's line and its row, the theme it opens in, the generic look, the before stills); without one,
+with only what `../forge-design/review.md` section 2 lists (this round's stills, the brief, the top
+tasks and screens of ux.md, the level's line and its row, the theme it opens in, the generic look,
+the before stills); without one,
 score them yourself with its rubric. Fix in the tokens or the component, never per screen, and go
-again: up to three rounds, in `forge-work/design/review.md`. The whole look (and design alone at
+again: up to three rounds, in `forge-work/design/review.md`. A no on Tasks or Plain is fixed
+before any score: a screen that looks right and cannot be used is not done. The whole look (and design alone at
 level 2 to 5 on the user's own app) gets this one judge, at the end, with motion scored in the same
 rounds from the frames.
 
@@ -246,7 +264,8 @@ Rules.md section 9 for the user's own app (a new app: `/forge-build` does it); e
 `forge-work/design/brief.md` from its template with every `{{...}}` filled in; `tokens.json`, on
 which contrast.py exits 0; and `components.md` from the template with every `<...>` filled in, but
 those in the `## Theme` code block (it is the mapping), and in clone mode its `## Original brand
-colours` lists the original's colours. Also `world.md`, `concepts/` with `board.png`, `review.md`
+colours` lists the original's colours. Also `ux.md` from its template with every `{{...}}` filled in and the wireframe with its two stills
+(`wireframe/wireframe-390.png`, `-1440.png`), `world.md`, `concepts/` with `board.png`, `review.md`
 once judged, and on the user's own app `specimen/` with its shots and `redesign.md` (review.md, "The
 redesign report"). `python3 ../forge/level.py check look --report forge-work/design/brief.md` must
 exit 0; for the whole look, and design alone at level 2 to 5 on the user's own app, also

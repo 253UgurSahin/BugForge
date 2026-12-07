@@ -105,14 +105,17 @@ Who built a screen sees what they meant, not what is there. So when the session 
 Task tool, a separate subagent judges each round. Give it only these: the paths of this round's
 stills, and from level 3 also those of the stills its movement run took (section 1, Movement: the
 same screens with motion on, where cards lean and scenes are live), `forge-work/design/brief.md`,
-the level's line from `python3 ../forge/level.py show look` with its row of "What each look level
+the `## Top tasks`, `## Screens` and `## The main flow` of `forge-work/design/ux.md` (pasted, not
+the path: the judge opens no file but the shots and the brief), the level's line from `python3 ../forge/level.py show look` with its row of "What each look level
 shows" in `../forge/levels.md` (what and how big), the theme the app opens in (the theme command's
 `--default` under `## Theme` in components.md; with `--dark-selector`, the brief's `Dark theme:`
 line; none: the system's), the list "The generic look" below with the two sentences above it, and
 the before stills of the user's own app, or the stills of the level below when a level is built on
 it (only to see what must stay). Never the code, the plan, earlier rounds, what you changed or your
 own view. An audit (`../forge-check/steps/audit.md`) has no brief and no level: it says what goes in
-the brief's place, the level lines get "none", and At rest and Big enough are left out. Send this,
+the brief's place, the level lines get "none", and At rest and Big enough are left out. No ux.md (an
+audit, or a run that began before it existed): write the top tasks you read from the screens' main
+buttons in its place, and say so in the round's header. Send this,
 with the paths, the line, the row, the theme and the list filled in:
 
 ```text
@@ -122,6 +125,8 @@ Screenshots: <absolute paths of this round's stills>
 These are the reduced-motion version: cards lie flat and a scene shows its still picture.
 The same screens with motion on: <absolute paths of the movement run's stills, or none>
 The design brief: <absolute path of forge-work/design/brief.md>
+What people come to do, the most frequent first, and what each screen is for:
+<the ## Top tasks, ## Screens and ## The main flow of forge-work/design/ux.md, pasted>
 The level it must show: <the level's line>
 What that level shows at rest, and how big: <its row of levels.md, what and how big>
 The theme it opens in: <light | dark | the system's, so both>
@@ -130,8 +135,10 @@ below's, or none>
 The generic look, which this app must avoid (an item the brief keeps under ## Keep is the app's own
 taste, not a fault): <the list, pasted with the two sentences above it>
 
-For each screen, score each line 0 (wrong), 1 (acceptable) or 2 (good), on what you see:
-hierarchy (the eye lands on the one thing the screen is for), type (few sizes, clear steps,
+First do the top tasks on the screenshots, as a person who never saw the app: for each, find where
+it starts and what you would press, step by step, and note where you would hesitate or get stuck.
+Then, for each screen, score each line 0 (wrong), 1 (acceptable) or 2 (good), on what you see:
+hierarchy (the eye lands on the one thing the screen is for, as the list above says), type (few sizes, clear steps,
 readable lines), space (more between groups than inside them, nothing cramped at 390px),
 alignment (shared edges), colour (the accent only on the main action and the current state),
 density (as the brief says, the same on every screen), consistency (one radius, border, shadow and
@@ -155,12 +162,18 @@ Then answer yes or no per screen, with what you saw for each no:
   of a scene with the page's own header or menu painted into it is a no.
 - Kept: everything the before stills show is still there (each section, chapter, chart, table, effect
   and piece of printed content), restyled or built upon, not dropped.
+- Tasks: each top task that starts on this screen can be started from what the first 900 (1440) and
+  844 (390) px show: its button is there, says what it does, and nothing (a picture, a slogan, an
+  effect) stands in front of it; the steps you followed match the main flow, with no step that
+  asks nothing new and no dead end; the navigation is one people know, with words, the current
+  place marked and a way back.
 - Plain: a newcomer of 75 with reading glasses could say within 5 seconds what this screen is for and
   what to press; the main button says what it does with a verb and the thing; no icon stands alone;
   every field has a visible label; body text and buttons are big enough to read and hit; no effect
   sits on top of the words or the main button; the words are simple but professional, never childish
   (no exclamation marks, jokes or emoji in messages).
-Answer per screen: its total out of 22, the eleven scores, the three weakest things, the six answers.
+Answer per screen: its total out of 22, the eleven scores, the three weakest things, the seven answers.
+A no on Tasks or Plain weighs more than any score: a screen that looks right and cannot be used fails.
 Then one line: does the whole app look like the brief's concept, and which item of the generic look
 you saw, if any. Be strict. Do not guess what was meant. Do not soften a score.
 ```
@@ -180,12 +193,14 @@ sit in the same place, with no card cut in half and no control pushed off the sc
 then out of 24.
 
 Write its scores and answers in `forge-work/design/review.md` as they are, with `judge: fresh eyes`.
-You may add a line where you disagree; you never change its score. Fix each no first, then its
-weakest things.
+You may add a line where you disagree; you never change its score. Fix each no first, Tasks and
+Plain before the others, then its weakest things. A Tasks no is fixed in the layout (ux.md and the
+screen), never with an effect or a colour that pulls the eye.
 
 ## 3. No subagent: the rubric
 
-Open every shot (read the PNG: do not judge from the code) next to `forge-work/design/brief.md`.
+Open every shot (read the PNG: do not judge from the code) next to `forge-work/design/brief.md` and
+the top tasks of `forge-work/design/ux.md`, and do those tasks on the shots first, as section 2 says.
 Score each screen 0, 1 or 2 on each line: 0 = wrong, 1 = acceptable, 2 = good. Write `judge: self`.
 
 | line | what a 2 looks like |
@@ -203,7 +218,7 @@ Score each screen 0, 1 or 2 on each line: 0 = wrong, 1 = acceptable, 2 = good. W
 | polish | no cut-off text, no double borders, no misaligned baselines, images sharp at 2x |
 
 Then the yes or no answers of section 2 for each screen (at rest, big enough, readable, phone,
-kept; in the whole look also own, adds and holds), and for each no what you saw. From level 3 judge
+kept, tasks, plain; in the whole look also own, adds and holds), and for each no what you saw. From level 3 judge
 at rest and big enough on the movement run's stills: in the plain ones cards lie flat.
 
 Measure where you can instead of guessing: `python3 ../forge-design/eyedropper.py <shot> --box x,y,w,h`
@@ -308,6 +323,11 @@ asks for it by name, as its `## Keep` does for the app's own taste.
 - Placeholder copy ("Welcome back!", "Supercharge your workflow") where the product's own words belong.
 - A 3D object that has nothing to do with the app (a random torus, floating cubes, a globe for an
   app that is not about places).
+
+This list is about the surface. A familiar layout is not on it: a tab bar or sidebar with words, a
+list with its button above it, a form in one column, settings under one item. People expect those
+from the apps they already use (Jakob's law); keep them, and let the type, colour and shape make
+them this app's own.
 
 What to do instead comes from the brief: the concept decides the type, the neutrals, the density
 and the signature detail. When a choice has no reason in the brief, it is probably a default.

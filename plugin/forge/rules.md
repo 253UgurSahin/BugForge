@@ -86,8 +86,9 @@ are reference only and never ship.
     before they run;
   - a choice only the user can make and that is costly to undo: the app's
     name, the stack profile when the plan leaves two open, prices;
-  - taste and depth: the level when none was given (rule 10) and the pick
-    from the three design concepts;
+  - use, taste and depth: the approval of the layout in grey
+    (`../forge-design/tasks.md`), the level when none was given (rule 10)
+    and the pick from the three design concepts;
   - a fix that turns out bigger than it looked, or a failure that three
     tries did not fix;
   - anything these rules forbid.

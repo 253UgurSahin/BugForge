@@ -1,8 +1,9 @@
 # Three concepts, then one choice
 
 How forge-design finds a look that belongs to this app and no other, and lets the user pick it
-before anything is built into the app. It runs after the level is known and before the brief, the
-tokens or any change to the app. The stop for the user's choice holds in auto mode too: taste is
+before anything is built into the app. It runs after the user approved the layout
+(`../forge-design/tasks.md`, `forge-work/design/ux.md`) and the level is known, and before the brief,
+the tokens or any change to the app. The concepts dress that layout; they never change it. The stop for the user's choice holds in auto mode too: taste is
 theirs, and a look is costly to undo.
 
 ## 1. Read the app's world first
@@ -18,7 +19,9 @@ from the app itself and the user's words (and for a clone: your recon, never the
 - **Its own words**: the names of its screens, the phrases its users use.
 - **What it already has that is good**: a logo, a colour, photos, a tone of voice. Keep what is
   theirs; a redesign that throws away a brand the user likes has failed.
-- **What every rival looks like**, so that none of the three concepts looks like that.
+- **What every rival looks like**, so that none of the three concepts looks like that. What they all
+  do in their layout (where the button sits, how the menu works) is what people expect: that is
+  for ux.md to follow, not for the concepts to avoid.
 
 Write this down in `forge-work/design/world.md`, half a page. Every concept must point back to it.
 
@@ -37,24 +40,31 @@ Each concept is one idea from that world, carried through everything. Write for 
 | the level in it | what levels 1 to N look like in this idea: at 4 or 5, which scene and what it becomes |
 | notice first | what the user sees in the first second |
 
-The three must differ on at least three of: personality of the type, temperature and contrast of
-the colour, density, shape, the character of the motion, the hero. Two concepts that are the same
-layout in other colours are one concept. Make one of them the safest, one the boldest, and one the
-most literal to the app's world; do not say which is which to the user.
+All three keep the approved layout of ux.md: the same screens, the same order on each screen, the
+same main button with the same words, the same navigation and its items. They differ in how that
+looks, on at least three of: personality of the type, temperature and contrast of the colour,
+density within the same order (more or less air), shape (sharp or round, lines or surfaces), the
+character of the motion, the picture or scene behind the header. Two concepts that differ only in
+their accent colour are one concept. Make one of them the calmest, one the most characterful (still
+inside the level, and never at the cost of a task), and one the most literal to the app's world;
+do not say which is which to the user.
 
-At level 4 and 5 the hero is not "a 3D thing": it is the idea made to move. Water for an app
+At level 4 and 5 the hero is not "a 3D thing": it is the idea made to move. It lives behind the
+header or on the landing page, under the words and the main button, never over the main task. Water for an app
 about water, contour lines for an app about places, a ledger that folds for an app about money, a
 field of points that settles into the app's own data. Start from the scene kit
 (`../forge-design/scenes.md`) and change it until it could only belong here.
 
-None of the three may be the generic look (`../forge-design/review.md`, "The generic look").
+None of the three may be the generic look (`../forge-design/review.md`, "The generic look"). That
+list is about the surface; a familiar layout (a tab bar, a list with a button, a form in one column)
+is not on it, and the concepts keep it.
 
 ## 3. Build three small previews, fast
 
 Each concept becomes one page: `forge-work/design/concepts/a/index.html`, `b/index.html`,
 `c/index.html`. A preview is real enough to judge and small enough to build in minutes:
 
-- **The app's own main screen**, with its real words and real numbers: the first view of the
+- **The app's own main screen**, laid out as the wireframe of ux.md, with its real words and real numbers: the first view of the
   landing page for a site, or the screen its users open most for an app. Never lorem ipsum. For
   the whole look on an app with data screens, also one small data panel (a number with its trend,
   a small chart) in the concept's style: the dashboards follow the concept the user picks.
@@ -132,8 +142,9 @@ Tell the user, in their language, in this order:
    the stills per concept. If the address no longer opens when they come back, start the server
    again (the same command, a new port) and give the new address. Say that a click on a preview
    opens it large, where its scene follows their pointer.
-2. The three, each in two lines: the letter and name, the idea, what they will notice first.
-3. One question: "Which one: A, B or C, or a mix?" Nothing else. Do not recommend one unless they
+2. One line: all three use the layout they approved; they differ only in how it looks.
+3. The three, each in two lines: the letter and name, the idea, what they will notice first.
+4. One question: "Which one: A, B or C, or a mix?" Nothing else. Do not recommend one unless they
    ask; if they ask, say which and why in one line.
 
 Then stop and wait. A mix is a real answer ("B, with the colours of A"): restate it in one line in

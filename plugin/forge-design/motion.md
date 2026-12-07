@@ -18,6 +18,10 @@ Motion has one of four jobs. If a moment has none of them, it gets no motion.
 | orientation | "this came from there, you are now here" | modal, sheet, page transition, scroll reveal |
 | delight | "this product is cared for" | hero visual, count-up, chart draw-on: a few per app |
 
+- **Work screens stay calm.** Delight belongs on show surfaces (the landing page, the header, an
+  empty state). Where people work (lists, forms, a checkout, settings) motion only changes state,
+  gives feedback or orients, at level 2 at most below the header, whatever the look level, and the
+  scroll is never taken over (`../forge/levels.md`, "Task first").
 - **The user never waits for an animation.** Clicks work during it, and it can be cut short.
 - **One thing moves at a time** per area. A list may stagger; a whole screen may not dance.
 - **Enter is slower than exit.** Things arrive in `base` or `slow` and leave in `fast`.

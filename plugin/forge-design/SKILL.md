@@ -41,7 +41,7 @@ section 9, every screen clear for everyone (`../forge-design/plain.md`). All hol
 
 | part | what it does | steps | writes |
 | --- | --- | --- | --- |
-| design | three concepts, the brief, tokens, theme, fonts, icons, component specs, contrast; builds the look into an app that exists; the review with fresh eyes | `../forge-design/steps/design.md` | `forge-work/design/` |
+| design | the tasks and layout (approved in grey first), three concepts, the brief, tokens, theme, fonts, icons, component specs, contrast; builds the look into an app that exists; the review with fresh eyes | `../forge-design/steps/design.md` | `forge-work/design/` |
 | brand | the app's own name, palette, logo brief and voice; sweeps out the original's | `../forge-design/steps/brand.md` | `forge-work/brand.md`, `brand.json` |
 | dashboard | dashboards on the app's own data: numbers, charts, tables, every state | `../forge-design/steps/dashboard.md` | `forge-work/dashboard.md`, and `dashboard-<screen>.md` for each other screen of numbers |
 | motion | motion and 3D at the chosen level, wired into the app's own files | `../forge-design/steps/motion.md` | `forge-work/motion.md` |
@@ -52,8 +52,7 @@ Name the part, the level, or both, in any order, in English or Dutch:
 
 - "/forge-design motion niveau 4": the motion part at level 4.
 - "redesign my app at level 5": the whole look (below) at level 5.
-- "showpiece", "make it cinematic", "niveau 3": a level by its name or number. With no part
-  named, it is the whole look.
+- "showpiece", "make it cinematic", "niveau 3": a level by name or number; no part named: the whole look.
 
 Which part:
 
@@ -107,24 +106,25 @@ How far the look goes, from 1 to 5. Each level includes the ones below it:
 
 ## The design flow
 
-The same order for a new app and for the user's own app. `../forge-design/steps/design.md` has
-each step in full.
+The same order for a new app and the user's own; `../forge-design/steps/design.md` has each step.
 
 1. **Read** the app, after the plan and a level the request gives: what it is for, who uses it, its
-   own words, its current look, its stack, and how it runs on the user's machine.
-2. **Level**: on record, or the one question.
-3. **Three concepts**, exactly as `../forge-design/concepts.md` says: three moving previews of the
-   app's own main screen on one board (served on 127.0.0.1 from level 4, and at 3 with `depth.js`),
-   and one question, "A, B or C, or a mix?". This stop holds in auto mode.
-4. **The brief**, written from the chosen concept.
-5. **The system**: tokens, the theme and how a person switches it, fonts, icons, component specs,
+   own words, look and stack, and how it runs on the user's machine.
+2. **Tasks and layout** (`../forge-design/tasks.md`): top tasks, screens, navigation, main flow and a
+   grey wireframe in `ux.md`; "Is this layout right?" holds in auto mode. Then the layout is fixed.
+3. **Level**: on record, or the one question (its advice: level 2 for an app people work in).
+4. **Three concepts** (`../forge-design/concepts.md`): moving previews of the main screen on the
+   approved layout, one board (on 127.0.0.1 from level 4, and at 3 with `depth.js`), one question,
+   "A, B or C, or a mix?". This stop holds in auto mode.
+5. **The brief**, written from the chosen concept.
+6. **The system**: tokens, the theme and how a person switches it, fonts, icons, component specs,
    contrast, and one specimen page to look at it before the build.
-6. **Build**: a new app is built by `/forge-build` from the specs. The user's own app
+7. **Build**: a new app is built by `/forge-build` from the specs. The user's own app
    (`../forge-design/restyle.md`): the theme first, then one component per commit, one left edge,
    then screen by screen; then motion and dashboards as the level says.
-7. **Judge with fresh eyes**: screenshots scored against the brief and "the generic look", by a
-   separate subagent when the session has one, up to three rounds.
-8. **Show** the result (rules.md section 9), then the checkpoint.
+8. **Judge with fresh eyes**: top tasks done on the shots first, then scores against the brief and
+   "the generic look", by a separate subagent when there is one, up to three rounds.
+9. **Show** the result (rules.md section 9), then the checkpoint.
 
 ## Show the result
 
@@ -153,8 +153,9 @@ Every part that changes the app does this, step by step (rules.md section 9 has 
   (or a Sass or JS theme's values): components and scripts hold no raw colour, size, duration or curve.
 - Nothing is taken from another app: no logo, icon, image, font, copy, animation file, shader or
   brand colour. A reference gives a principle, never the pixels.
-- Accessibility is part of the design: WCAG AA contrast (`python3 ../forge-design/contrast.py`),
-  keyboard and screen reader behaviour, and a calm version of everything that moves.
+- Use before looks, at every level: the main task stays first and work screens stay calm
+  (`../forge/levels.md`, "Task first"). Accessibility is part of the design: WCAG AA contrast
+  (`contrast.py`), keyboard and screen reader behaviour, a calm version of everything that moves.
 - The user's own app: work in the folder their server runs from, on a work branch
   (`python3 ../forge/gitguard.py` exits 0); change what it looks like, never what it does, and keep
   its tests passing. Tests can empty the database they reach: before the first run,
@@ -163,6 +164,5 @@ Every part that changes the app does this, step by step (rules.md section 9 has 
 
 ## Next
 
-Each steps file ends with its own checkpoint: at most 5 plain lines, then wait for the user's go.
-After design for a new app: `/forge-build`. After the whole look, dashboard or motion:
-`/forge-check test`. Back to `/forge` or `/forge-improve` when the run started there.
+Each steps file ends with a checkpoint of at most 5 plain lines; wait for the user's go. Then: a new
+app `/forge-build`; the whole look, dashboard or motion `/forge-check test`; or back to the caller.

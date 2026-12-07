@@ -81,6 +81,9 @@ Jargon means the computer's words (sessie, token, server), not hers.
 
 ## How it is checked
 
+Before any look, `../forge-design/tasks.md` decides the top tasks, one job per screen and a
+wireframe of the main screen, and plaincheck runs on that wireframe. Then:
+
 1. `python3 ../forge-check/plaincheck.py <pages or URLs>`: the rules a page's HTML shows by itself
    (1, 3, 4, 5, 8, 13), with a fix for each. It runs after the build of every screen and in
    `/forge-check test` at every test level.

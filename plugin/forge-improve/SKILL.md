@@ -122,8 +122,8 @@ before"; `.env` high: stop, tell the user; a Stripe live key: no Stripe call.
    at level 2 to 5: one whole look, as design.md "Build" says; then test if picked (`../forge-check/steps/test.md`).
    Skip what Steps 2 to 4 did (levels, `Served:`, branch, tests, sign-in file, before shots: `improve/shots/before`
    and `before-frames` stand for each part's) and each part's Show, Next and checkpoint: Step 7 does those.
-2. Design stops at the three concepts of `../forge-design/concepts.md` and one question ("A, B or C, or a mix?",
-   in auto mode too), then asks no more about taste; motion alone keeps the app's look (motion.md Step 3). Each
+2. Design stops at the layout of `../forge-design/tasks.md` ("Is this layout right?") and then at the three
+   concepts of `../forge-design/concepts.md` ("A, B or C, or a mix?"), both in auto mode too, then asks no more about taste; motion alone keeps the app's look (motion.md Step 3). Each
    look item moves to Fixed with `report:` (its `Level: N` and checks passing as its steps say), `commits:`,
    `proof:` (Step 7), `see:` and the L findings gone. The gate checks report and shots.
 

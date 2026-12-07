@@ -263,6 +263,8 @@ PASSING = {
                             write(root, "forge-work/design/brief.md", filled("forge-design/brief.md", Level="2 (Polished)")),
                             write(root, "forge-work/levels.json", LEVELS),
                             write(root, "forge-work/design/components.md", COMPONENTS),
+                            write(root, "forge-work/design/ux.md", filled("forge-design/ux.md")),
+                            write(root, "forge-work/design/wireframe/index.html", CONCEPT),
                             write(root, "forge-work/design/world.md", "# The world of Slotwise\nA salon's week.\n"),
                             [write(root, "forge-work/design/concepts/%s" % name, CONCEPT)  # the board and the three
                              for name in ("index.html", "a/index.html", "b/index.html", "c/index.html")]),
@@ -1080,7 +1082,7 @@ class DesignWorkTests(Checks):
     the build gate never asked for the look review, the pack's guard against a generic look."""
 
     def test_the_world_the_board_and_the_three_concepts(self):
-        for name in ("world.md", "concepts/index.html", "concepts/a/index.html", "concepts/b/index.html",
+        for name in ("ux.md", "wireframe/index.html", "world.md", "concepts/index.html", "concepts/a/index.html", "concepts/b/index.html",
                      "concepts/c/index.html"):
             with self.subTest(name=name):
                 self.finish("design")

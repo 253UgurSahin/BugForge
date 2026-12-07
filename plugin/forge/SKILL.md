@@ -109,7 +109,7 @@ Repeat until `status` says all phases are done:
 2. An optional phase (`*`): say in one line what it adds and ask: run it or skip it? Skip only on the
    user's say-so (`skip <phase> --reason '<their reason>'`), motion only at look level 1 (rules.md 10).
 3. Run the phase with that skill (for example `/forge-check secure`), every step of its steps file.
-   A stop in the middle of a skill (the three concepts, the name pick and, outside auto mode, the
+   A stop in the middle of a skill (the layout, the three concepts, the name pick and, outside auto mode, the
    vertical slice) waits for the user too, but it is not the phase's go.
 4. `python3 ../forge/gate.py check <phase>`. Exit 1: not finished; fix what it names in the skill.
 5. One stop per phase: the skill's closing checkpoint is this one. Show it as the skill says, plus
@@ -131,7 +131,7 @@ zelf"), at the start or later. Keep those words: every `done <phase> --auto` rec
   fact only the user can give is a `TO-FILL` line, named under "For you" (rules.md section 7).
 - You still stop where `../forge/rules.md` section 7 says: secure's go, a `Verdict: FAIL` of secure, an
   accepted risk, a `[wontfix]`, a rotated secret, the scope question, tests that can empty a database, a level
-  not given, the concept pick, the app's name, the stack profile if two fit, prices, a fix bigger than it looked.
+  not given, the layout, the concept pick, the app's name, the stack profile if two fit, prices, a fix bigger than it looked.
 
 In every mode a failed test, check, scan or build inside a phase is yours to fix: the cause, never
 the check, up to three tries (rules.md section 7). Then stop and say what you tried. secure always
