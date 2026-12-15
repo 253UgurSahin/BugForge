@@ -5,6 +5,7 @@ there with what that level asks for."""
 import filecmp
 import os
 import re
+import subprocess
 import sys
 import unittest
 
@@ -69,27 +70,41 @@ class GalleryTests(unittest.TestCase):
     def test_the_levels_are_there(self):
         levels = os.path.join(EXAMPLES, "levels")
         found = sorted(name for name in os.listdir(levels) if name.isdigit())
-        self.assertEqual(found, ["1", "2", "3", "4", "5"])
+        self.assertEqual(found, ["1", "2", "3"], "one folder per look level of ../plugin/forge/levels.json")
         for name in found:
             with self.subTest(level=name):
                 self.assertTrue(os.path.isfile(os.path.join(levels, name, "index.html")))
-        for name in [name for name in found if int(name) >= 4]:
-            with self.subTest(level=name):
-                page = "".join(read(os.path.join(levels, name, file)) for file in os.listdir(os.path.join(levels, name))
-                               if file.endswith((".html", ".js")))
-                self.assertIn("vendor/scenes/", page, "level %s mounts a scene of the kit" % name)
-                self.assertIn("data-scene-poster", page, "level %s has a poster for no WebGL" % name)
+        page = "".join(read(os.path.join(levels, "3", file)) for file in os.listdir(os.path.join(levels, "3"))
+                       if file.endswith((".html", ".js")))
+        self.assertIn("vendor/scenes/", page, "level 3 mounts a scene of the kit")
+        self.assertIn("data-scene-poster", page, "level 3 has a poster for no WebGL")
+
+    def test_each_level_moves_as_much_as_its_level_asks(self):
+        """motioncount.py on the level's own folder, the levels below it and shared/: what forge-design asks of an app."""
+        script = os.path.join(ROOT, "forge-design", "motioncount.py")
+        levels = os.path.join(EXAMPLES, "levels")
+        for level in (1, 2, 3):
+            with self.subTest(level=level):
+                paths = [os.path.join(levels, str(n)) for n in range(1, level + 1)] + [os.path.join(levels, "shared")]
+                done = subprocess.run([sys.executable, script, *paths, "--level", str(level)], capture_output=True,
+                                      text=True, timeout=120)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_one_typeface_and_its_licence(self):
+        fonts = os.path.join(EXAMPLES, "levels", "shared", "fonts")
+        self.assertEqual(os.listdir(fonts), ["instrument-sans"], "the calm style uses one family")
+        self.assertIn("SIL Open Font License", read(os.path.join(fonts, "instrument-sans", "LICENSE")))
 
     def test_the_start_page_shows_every_level_with_a_preview_and_a_still(self):
         start = read(os.path.join(EXAMPLES, "index.html"))
-        for name in ("1", "2", "3", "4", "5"):
+        for name in ("1", "2", "3"):
             with self.subTest(level=name):
                 self.assertIn('href="levels/%s/index.html"' % name, start)
                 self.assertIn('src="previews/level-%s.webp"' % name, start)
                 self.assertIn('srcset="previews/level-%s-still.webp"' % name, start, "a still for less motion")
                 for preview in ("level-%s.webp" % name, "level-%s-still.webp" % name):
                     self.assertTrue(os.path.isfile(os.path.join(EXAMPLES, "previews", preview)), preview)
-
+        self.assertEqual(start.count("btn--primary"), 1, "one main button")
 
 if __name__ == "__main__":
     unittest.main()

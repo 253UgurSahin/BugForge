@@ -81,7 +81,7 @@ English or Dutch; with none, the skill asks once.
 ## The gallery
 
 The [`examples/`](examples/) folder holds one made-up app, **Tidewatch**, a passage planner for
-small boats, with more and more motion, and the 3D scene kit on its own page. The 3D pages need a
+small boats, at the three look levels, and the 3D scene kit on its own page. The 3D pages need a
 small local server (a browser refuses module scripts from a double-clicked file):
 
 ```bash
@@ -89,15 +89,14 @@ python3 examples/serve.py
 ```
 
 It serves the folder on http://127.0.0.1:8765 (your machine only) and opens the start page.
-The gallery was made before the UX rules: its type and colours are richer than a forge app now
-gets by default. Look at it for the motion and the 3D, not as the default style.
+The gallery follows the UX rules: one typeface, five text sizes, two weights, one accent colour and
+one main button per screen. It passes `forge-ux`'s check at every level, so it shows the default
+style a forge app gets.
 
-| | |
-| --- | --- |
-| ![Calm: the sea chart page; buttons and passage cards answer the pointer](examples/previews/level-1.webp) | ![Lively: the page arrives, the figures count up, the tide curve draws itself](examples/previews/level-2.webp) |
-| **1 Calm** ([open](examples/levels/1/index.html)) | **2 Lively** ([open](examples/levels/2/index.html)) |
-| ![3D: the chart as a live 3D relief, the water rising and falling with the tide](examples/previews/level-4.webp) | ![On request: the camera flies low over the 3D chart along the pencilled course](examples/previews/level-5.webp) |
-| **3 3D** ([open](examples/levels/4/index.html)) | **A scroll journey, only on request** ([open](examples/levels/5/index.html)) |
+| | | |
+| --- | --- | --- |
+| ![Calm: the Tidewatch page; the button and the passage cards answer the pointer](examples/previews/level-1.webp) | ![Lively: the page arrives, the figures count up, the tide line draws itself](examples/previews/level-2.webp) | ![3D: a living 3D chart of the sea floor behind the header; cards lean toward the pointer](examples/previews/level-3.webp) |
+| **1 Calm**, the usual choice ([open](examples/levels/1/index.html)) | **2 Lively**, still no 3D ([open](examples/levels/2/index.html)) | **3 3D**, only when you ask ([open](examples/levels/3/index.html)) |
 
 **The 3D scene kit** on its own page, [`examples/scenes/`](examples/scenes/index.html): every scene
 of the kit, with its colours taken from the page, in light and dark, following the pointer.
@@ -529,7 +528,8 @@ What the suite covers:
   that the script explains every flag it reads, and where Playwright and its Chromium are installed
   it runs the script on small local pages (`FORGE_NO_BROWSER=1` skips that).
   `tests/test_examples.py` checks the gallery:
-  every level is there, nothing loads from another host, and its copy of the kit equals the kit;
+  every level is there, nothing loads from another host, its copy of the kit equals the kit, and
+  each level counts the motion of its level (`motioncount.py`);
 - per stack profile: the container templates, installed in a scratch folder the way forge-build
   pack does, pass `packcheck.py --fail-on low` (`tests/test_packcheck.py`). With Docker installed,
   `docker compose -f <template>/docker-compose.yml config -q` checks a template's compose file too.
@@ -556,5 +556,5 @@ Schincariol ([opusjake.ai](https://opusjake.ai)). The original copyright notice 
 [`LICENSE`](LICENSE).
 
 The gallery ships a copy of [three.js](https://threejs.org) (MIT, its licence in
-`examples/vendor/three/LICENSE`) and three open font families (SIL Open Font License 1.1, each
-licence next to its files in `examples/levels/shared/fonts/`).
+`examples/vendor/three/LICENSE`) and one open font family, Instrument Sans (SIL Open Font License 1.1, its
+licence next to its file in `examples/levels/shared/fonts/`).

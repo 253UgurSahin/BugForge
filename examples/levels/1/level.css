@@ -1,0 +1,36 @@
+/* Tidewatch, level 1: Calm. The only motion: every button, link, field and card answers the pointer
+   with a short fade, a press sinks a pixel, and a card's arrow nudges toward where it leads. Nothing
+   moves on its own. Levels 2 and 3 load this file first and add to it. */
+
+a {
+  transition: color var(--duration-fast) var(--ease-standard),
+              text-decoration-thickness var(--duration-fast) var(--ease-standard);
+}
+
+.nav a {
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+
+.btn {
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
+}
+.btn:active { transform: translateY(1px); }
+
+.pass {
+  transition: border-color var(--duration-fast) var(--ease-standard),
+              box-shadow var(--duration-base) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
+}
+.pass:active { transform: translateY(1px); }
+
+.pass__go svg { transition: transform var(--duration-fast) var(--ease-standard); }
+.pass:hover .pass__go svg,
+.pass:focus-visible .pass__go svg { transform: translateX(3px); }
+
+.field input,
+.field select { transition: border-color var(--duration-fast) var(--ease-standard); }
+
+.toast:not([hidden]) { animation: toast-in var(--duration-base) var(--ease-standard); }
+@keyframes toast-in { from { opacity: 0; } }
