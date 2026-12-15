@@ -760,8 +760,8 @@ class FindingTests(Checks):
         self.assertIn("Write this app's own facts in their place", out)
         plan = re.sub(r"(?m)^Profile: x$", "Profile: static", outside_code(template("forge-plan", "plan.md")))
         write(self.root, "forge-work/plan.md", plan.replace("PWA: x", "PWA: no"))
-        out = self.assert_fails("plan", "forge-work/plan.md still has 4 placeholder(s) of ../forge-plan/plan.md",
-                                "{{Two or three lines", "{{Clone mode:", "{{F01 book an appointment",
+        out = self.assert_fails("plan", "forge-work/plan.md still has 5 placeholder(s) of ../forge-plan/plan.md",
+                                "{{Two or three lines", "{{Clone mode:", "{{Customer", "{{F01 book an appointment",
                                 "{{the first migration")
         self.assertIn("plan.md says Profile: static", out)
 

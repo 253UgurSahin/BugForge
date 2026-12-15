@@ -29,7 +29,7 @@ LOOK = [("Calm", "Rustig"), ("Lively", "Levendig"), ("3D", "3D")]
 DASHBOARD = [("Simple", "Eenvoudig"), ("Standard", "Standaard"), ("Rich", "Uitgebreid")]
 DEPTH = [("Quick", "Snel"), ("Normal", "Normaal"), ("Thorough", "Grondig")]
 NAMES = {"look": LOOK, "header": LOOK, "dashboard": DASHBOARD, "test": DEPTH, "secure": DEPTH}  # the spec, section 2
-MISSING = "level %d asks for a file that holds something (links and node_modules do not count): %s"
+MISSING = "level %d needs, with content (a link or node_modules does not count): %s"
 
 
 def read(path):
@@ -705,7 +705,7 @@ class CheckTests(Project):
         code, data = self.check("secure", "--report", "forge-work/security.md")
         self.assertEqual((code, [check["ok"] for check in data["checks"]]), (1, [True, True, True, False]))
         self.assertEqual(data["checks"][3], {
-            "ok": False, "what": MISSING % (3, "forge-work/security/probe.json, forge-work/security/authz.json"),
+            "ok": False, "what": MISSING % (3, "forge-work/security/probe.json, authz.json"),
             "output": [TABLE["secure"]["levels"][2]["evidence_how"],
                        "Or a line in the report with the words 'no running app' and then why, for "
                        "forge-work/security/probe.json and forge-work/security/authz.json.",
@@ -741,8 +741,7 @@ class CheckTests(Project):
         code, data = self.check("secure", "--report", "forge-work/security.md")
         self.assertEqual((code, [check["ok"] for check in data["checks"]]), (1, [True, True, False, False]))
         self.assertEqual(data["checks"][2]["what"], MISSING % (2, "forge-work/sbom.json"))
-        self.assertEqual(data["checks"][3]["what"], MISSING % (3, "forge-work/security/threats.md, "
-                                                                  "forge-work/security/access.md"))
+        self.assertEqual(data["checks"][3]["what"], MISSING % (3, "forge-work/security/threats.md, access.md"))
         self.assertEqual(data["checks"][3]["output"][0], TABLE["secure"]["levels"][2]["evidence_how"])
 
     def test_level_3_asks_for_the_threat_model_and_the_access_matrix(self):
@@ -809,8 +808,8 @@ class CheckTests(Project):
         self.assertEqual(self.check("secure", "--report", "forge-work/security.md")[0], 0, "without --since")
         code, data = self.check("secure", "--report", "forge-work/security.md", "--since", go)
         self.assertEqual((code, [check["ok"] for check in data["checks"]]), (1, [True, True, False, False]))
-        self.assertEqual(data["checks"][2]["what"], "level 2 asks for a file that holds something (links and "
-                         "node_modules do not count, nor in forge-work/ one older than --since): forge-work/sbom.json")
+        self.assertEqual(data["checks"][2]["what"], "level 2 needs, with content (a link or "
+                         "node_modules does not count, nor in forge-work/ one older than --since): forge-work/sbom.json")
         for name in names:
             os.utime(os.path.join(self.root, *name.split("/")), (at, at))  # the same second passes
         self.assertEqual(self.check("secure", "--report", "forge-work/security.md", "--since", go)[0], 0)
@@ -1158,9 +1157,12 @@ class DocsTests(Project):
                             for block in blocks), "the English question, with `level.py show look` as it prints it")
         self.assertTrue(any(block.startswith("Hoeveel moet de app bewegen?") and dutch in block
                             for block in blocks), "the Dutch question, with `level.py show look --nl` as it prints it")
-        both = ("How far should I go, from 1 to 3?", "Hoe ver moet ik gaan, van 1 tot 3?")
-        self.assertTrue(any(all(line in block for line in both) for block in blocks),
-                        "the question /forge asks for all four, in both languages")
+        for start, lines in (("Before I start", ("How much should the app move?", "Do you want a dashboard?",
+                                                 "Test and security: 2 Normal or 3 Thorough?")),
+                             ("Voor ik begin", ("Hoeveel moet de app bewegen?", "Wil je een dashboard?",
+                                                "Testen en beveiliging: 2 Normaal of 3 Grondig?"))):
+            self.assertTrue(any(block.startswith(start) and all(line in block for line in lines) for block in blocks),
+                            "the one message /forge asks at the start: " + start)
 
     def test_its_commands_run_and_its_record_is_one_level_py_reads(self):
         commands = re.findall(r"(?m)^python3 \.\./forge/level\.py (set .*)$", self.text)

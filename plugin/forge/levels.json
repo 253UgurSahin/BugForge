@@ -49,7 +49,7 @@
             "beweging"
           ],
           "summary": "+ content glides in, pages change smoothly, numbers count up, things appear as you scroll. Still no 3D.",
-          "summary_nl": "+ inhoud schuift in beeld, pagina's wisselen vloeiend, getallen tellen op, dingen verschijnen bij scrollen. Nog steeds geen 3D.",
+          "summary_nl": "+ inhoud schuift in beeld, pagina's wisselen vloeiend, getallen tellen op, dingen verschijnen bij scrollen. Geen 3D.",
           "includes": [
             "content arrives: enter, stagger",
             "page transitions",
@@ -83,8 +83,8 @@
             "maximaal",
             "maximum"
           ],
-          "summary": "+ a living 3D scene made for this app at the top of the first screen, and cards with real depth. Only when you ask for 3D.",
-          "summary_nl": "+ een levende 3D-scene voor deze app bovenaan het eerste scherm, en kaarten met echte diepte. Alleen als je om 3D vraagt.",
+          "summary": "+ a living 3D scene made for this app at the top of the first screen, cards with real depth. Only when you ask.",
+          "summary_nl": "+ een levende 3D-scene voor deze app bovenaan het eerste scherm, kaarten met echte diepte. Alleen als je erom vraagt.",
           "includes": [
             "a WebGL hero scene made for this app's concept: a generative form, a particle field, a shader atmosphere or a contour field",
             "light and depth that follow the pointer",
@@ -255,7 +255,7 @@
             "uitputtend"
           ],
           "summary": "+ click through to the rows behind a number, compare periods, a heat map, live refresh, charts that draw in.",
-          "summary_nl": "+ doorklikken naar de rijen achter een getal, periodes vergelijken, een heatmap, live bijwerken, grafieken die zich tekenen.",
+          "summary_nl": "+ doorklikken naar de rijen achter een getal, periodes vergelijken, heatmap, live bijwerken, grafieken die zich tekenen.",
           "includes": [
             "charts that draw in and morph between periods",
             "drill-down",
@@ -293,8 +293,8 @@
           "name": "Normal",
           "nl": "Normaal",
           "aliases": ["standard", "standaard", "gewoon", "basic", "basis"],
-          "summary": "+ every user flow and the logic that matters tested, wrong input, every page at 3 widths in light and dark, no user sees another's data.",
-          "summary_nl": "+ elke gebruikersflow en de logica die telt getest, foute invoer, elke pagina op 3 breedtes in licht en donker, geen gebruiker ziet andermans data.",
+          "summary": "+ every flow and the logic that matters, wrong input, every page at 3 widths in light and dark, data kept apart.",
+          "summary_nl": "+ elke flow en de logica die telt, foute invoer, elke pagina op 3 breedtes in licht en donker, data gescheiden.",
           "includes": [
             "a happy-path spec per flow",
             "unit tests for the logic that matters",
@@ -321,8 +321,8 @@
             "maximaal",
             "maximum"
           ],
-          "summary": "+ every form with empty, long and hostile input, speed limits, screenshots compared, offline, keyboard only, two tabs, time zones.",
-          "summary_nl": "+ elk formulier met lege, lange en vijandige invoer, snelheidsgrenzen, schermen vergeleken, offline, alleen toetsenbord, twee tabbladen, tijdzones.",
+          "summary": "+ every form with empty, long and hostile input, rate limits, screenshots compared, offline, keyboard only, time zones.",
+          "summary_nl": "+ elk formulier met lege, lange en vijandige invoer, limieten, schermen vergeleken, offline, toetsenbord, tijdzones.",
           "includes": [
             "the edge helpers on every form",
             "the speed budget enforced",
@@ -351,8 +351,8 @@
           "name": "Quick",
           "nl": "Snel",
           "aliases": ["fast", "vlug", "smoke", "minimal", "minimaal", "minimum"],
-          "summary": "Leaked secrets, risky code, known holes in packages, security headers, trackers. Only on its own, never inside a forge project.",
-          "summary_nl": "Gelekte geheimen, riskante code, bekende lekken in pakketten, beveiligingsheaders, trackers. Alleen los, nooit binnen een forge-project.",
+          "summary": "Leaked secrets, risky code, known holes in packages, security headers, trackers. Never inside a forge project.",
+          "summary_nl": "Gelekte geheimen, riskante code, bekende lekken in pakketten, beveiligingsheaders, trackers. Nooit in een forge-project.",
           "includes": [
             "secrets (secretscan)",
             "risky code (codecheck)",
@@ -396,8 +396,8 @@
             "maximaal",
             "maximum"
           ],
-          "summary": "+ your running app probed, two users tried on each other's data, a threat model per way in, every route against every role.",
-          "summary_nl": "+ je draaiende app afgetast, twee gebruikers op elkaars data geprobeerd, een dreigingsmodel per ingang, elke route tegen elke rol.",
+          "summary": "+ the running app probed, two users tried on each other's data, a threat model, every route against every role.",
+          "summary_nl": "+ de draaiende app afgetast, twee gebruikers op elkaars data geprobeerd, een dreigingsmodel, elke route tegen elke rol.",
           "includes": [
             "the active probe on the running app (own app only)",
             "the two-user access check on the running app (own app only)",
@@ -416,7 +416,7 @@
             "forge-work/security/threats.md",
             "forge-work/security/access.md"
           ],
-          "evidence_how": "Run probe.py and authz.py with --json on the user's own running app and save what each prints in its file (> file, never 2>&1): a run cut short prints nothing there. Do the Thorough review of forge-check's frameworks.md: it writes the threat model per entry point in threats.md and the access matrix in access.md.",
+          "evidence_how": "Run probe.py and authz.py --json on the running app, each into its file (> file, never 2>&1). The Thorough review of frameworks.md writes threats.md and access.md.",
           "evidence_or": {
             "no running app": ["forge-work/security/probe.json", "forge-work/security/authz.json"],
             "no accounts at all": ["forge-work/security/authz.json"]

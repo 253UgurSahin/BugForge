@@ -562,7 +562,7 @@ class SkillAgrees(unittest.TestCase):
         step8 = steps[steps.index("## Step 8"):steps.index("## Step 9")]
         for part in ["at 390px with a fixture", "never \"no data\""]:
             self.assertIn(part, step8)
-        self.assertIn("../forge-design/bars3d.css", steps[steps.index("## Step 7"):steps.index("## Step 8")])
+        self.assertIn("../forge-design/bars3d.css", steps[steps.index("**Only on request"):steps.index("## Step 8")])
         self.assertIn("which state the user's own data shows", steps[steps.index("## Next"):])
 
     def test_the_scripts_of_section_15_parse_and_take_the_state_file_they_say(self):
@@ -598,8 +598,8 @@ class SkillAgrees(unittest.TestCase):
 
     def test_the_reference_shows_each_level_the_hud_and_the_data_scene(self):
         reference = read(REFERENCE)
-        for part in ["## 12. What each level looks like", "## 13. The HUD composition (level 4)",
-                     "## 14. The data scene (level 5)", "datascape.js", "setData", "onHover", "aria-keyshortcuts",
+        for part in ["## 12. What each level looks like", "## 13. A dense screen (level 3",
+                     "## 14. A 3D data landscape (only on request)", "datascape.js", "setData", "onHover", "aria-keyshortcuts",
                      "prefers-reduced-motion", "data-scene"]:
             self.assertTrue(part in reference, part)
 

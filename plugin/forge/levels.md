@@ -37,8 +37,10 @@ Two rules sit above the tables:
 | 2 | Lively | Levendig | + content arrives piece by piece, pages change with a transition, numbers count up, an outline shows while loading, messages and dialogs move in and out, things appear as you scroll, charts draw themselves. Still flat: no 3D. | CSS, View Transitions, the Web Animations API, scroll-driven animation |
 | 3 | 3D | 3D | + a living 3D scene made for what this app is about, at the top of the first screen, light and depth that follow the pointer, cards and panels with real depth. The content stays as calm and readable as at level 1. | + Three.js (installed locally), the scene kit |
 
-Also understood: subtle, subtiel, clean, strak, simple, simpel, minimal (1); animated, polished,
-verzorgd, netjes, expressive (2); showpiece, pronkstuk, cinematic, filmisch, 4d, wow, max (3).
+Also understood: subtle, subtiel, clean, strak, simple, simpel, eenvoudig, minimal, minimaal,
+minimum, flat, plat (1); animated, geanimeerd, polished, verzorgd, netjes, expressive, expressief,
+motion, beweging (2); 3 d, showpiece, pronkstuk, show piece, cinematic, cinematisch, film, filmisch,
+4d, wow, max, maximal, maximaal, maximum (3).
 
 - Levels 1 and 2 add no library. At level 3 Three.js is installed (through the app's own package
   manager, never a CDN), loaded only on the screens that use it and only when needed, with a still
@@ -80,6 +82,11 @@ and `level.py set header 3`. Not chosen: the header follows the look.
 | 2 | Lively | Levendig | + the title, the sentence and the button arrive gently; a slow shift of colour or light that never pulls the eye from the button |
 | 3 | 3D | 3D | + a living 3D scene behind the header, made for this app, that turns toward the pointer; a still picture for weak devices and less motion |
 
+Also understood: subtle, subtiel, clean, strak, simple, simpel, eenvoudig, minimal, minimaal,
+minimum, flat, plat (1); animated, geanimeerd, polished, verzorgd, netjes, expressive, expressief,
+motion, beweging (2); 3 d, showpiece, pronkstuk, show piece, cinematic, cinematisch, film, filmisch,
+4d, wow, max, maximal, maximaal, maximum (3).
+
 The text, the button and the way in stay as plain as `../forge-design/plain.md` asks at every level.
 The rest of the app is checked at the look's level; the header's scene by its own frames.
 
@@ -93,6 +100,11 @@ Only when the user said yes to a dashboard.
 | 2 | Standard | Standaard | + each number as a tile with its change and a small trend line, 2 or 3 charts, a filter for the period, every state designed (loading, empty, error) |
 | 3 | Rich | Uitgebreid | + charts that draw in and change shape between periods, a click through to the rows behind a number, comparison, a heat map, live refresh |
 
+Also understood: calm, rustig, subtle, subtiel, clean, strak, simpel, minimal, minimaal, minimum,
+flat, plat (1); normal, normaal, gewoon, basic, basis, levendig, animated, geanimeerd, polished,
+verzorgd, netjes, expressive, expressief, motion, beweging (2); full, volledig, extensive, thorough,
+grondig, deep, diep, exhaustive, uitputtend (3).
+
 Never 3D charts, gauges or a control-room look: they read worse. A 3D data landscape
 (`scenes/datascape.js`) only when the user asks for one by name.
 
@@ -104,10 +116,11 @@ Never 3D charts, gauges or a control-room look: they read worse. A 3D data lands
 | 2 | Normal | Normaal | + a test per user flow, unit tests for the logic that matters, the plain walk (a newcomer does the main tasks from screenshots), edge cases and cases that must fail, the walk (every page at 3 widths, light and dark: errors, links, accessibility, layout, speed), a second user cannot reach the first one's data | `forge-work/test/walk.json` |
 | 3 | Thorough | Grondig | + the edge helpers on every form, the speed budget enforced, screenshots compared between rounds, offline and PWA, keyboard only, every route in every state, hostile and huge input (own app only), two tabs, time zones and summer time, slow networks, each spec run three times | an edge spec, `**/edge.spec.*` (`e2e/edge.spec.ts`, or beside the app's own Playwright specs; never in node_modules or a dot folder; `edge-config.spec.ts` is not it), and two rounds of screenshots, `forge-work/test/shots/r1/*.png` and `forge-work/test/shots/r2/*.png` |
 
-Also understood: fast, vlug, smoke (1); standard, standaard, basic, basis, gewoon (2); deep, diep,
-uitgebreid, exhaustive, uitputtend, max (3).
+Also understood: fast, vlug, smoke, minimal, minimaal, minimum (1); standard, standaard, gewoon,
+basic, basis (2); deep, diep, uitgebreid, exhaustive, uitputtend, max, maximal, maximaal, maximum
+(3).
 
-The floor: inside a forge project testing never runs below Normal. Quick is for a check on its own.
+The floor: inside a forge project testing never runs below level 2 (Normal). Quick is for a check on its own.
 
 ## secure
 
@@ -117,11 +130,12 @@ The floor: inside a forge project testing never runs below Normal. Quick is for 
 | 2 | Normal | Normaal | + flowcheck, the supply chain with a parts list (SBOM), the framework checks, the AVG/GDPR list, the OWASP coverage table | `forge-work/sbom.json` |
 | 3 | Thorough | Grondig | + the active probe and the two-user access check on the running app (own app only), semgrep when installed, the container checks, a threat model per entry point, an access matrix of every route against every role, abuse and rate-limit cases, the git history scanned for secrets, a licence review; each finding told as an attack story | `forge-work/security/probe.json` and `forge-work/security/authz.json` (the `--json` output of probe.py and authz.py; or a line in the report with the words `no running app` and why; for authz.json alone `no accounts at all` and why), `forge-work/security/threats.md` and `forge-work/security/access.md` |
 
-Also understood: fast, vlug (1); standard, standaard, basic, basis, gewoon (2); deep, diep,
-uitgebreid, exhaustive, uitputtend, max (3).
+Also understood: fast, vlug, smoke, minimal, minimaal, minimum (1); standard, standaard, gewoon,
+basic, basis (2); deep, diep, uitgebreid, exhaustive, uitputtend, max, maximal, maximaal, maximum
+(3).
 
 The floor: inside a forge project (a `forge-work/state.json` is there) secure never runs below
-Normal. The line about no running app goes under `## Not checked` of security.md, the words first
+level 2 (Normal). The line about no running app goes under `## Not checked` of security.md, the words first
 and then the reason, for example `- probe.py and authz.py: no running app, the user runs no
 containers on this machine`. An app with no sign-in anywhere: `- authz.py: no accounts at all, the
 app keeps its data in the browser`; probe.py still runs, so its file is still asked for.
@@ -186,9 +200,10 @@ and simple. 3D is named as its own choice, never slipped in:
 ```text
 How much should the app move? Most business apps use 1.
 
-  1 Calm      Clean, modern and simple. Buttons, links and fields react when you point at them or press them. No 3D.
-  2 Lively    + content glides in, pages change smoothly, numbers count up, things appear as you scroll. Still no 3D.
-  3 3D        + a living 3D scene made for this app at the top of the first screen, and cards with real depth.
+look: how much the app moves. 3D only when you pick it.
+  1 Calm (Rustig)      Clean, modern and simple. Buttons, links and fields react when you point at them or press them. No 3D.
+  2 Lively (Levendig)  + content glides in, pages change smoothly, numbers count up, things appear as you scroll. Still no 3D.
+  3 3D                 + a living 3D scene made for this app at the top of the first screen, cards with real depth. Only when you ask.
 
 Only a 3D header with calm screens? Say "look 1, header 3".
 ```
@@ -196,9 +211,10 @@ Only a 3D header with calm screens? Say "look 1, header 3".
 ```text
 Hoeveel moet de app bewegen? De meeste zakelijke apps kiezen 1.
 
-  1 Rustig    Strak, modern en simpel. Knoppen, links en velden reageren als je erop wijst of drukt. Geen 3D.
-  2 Levendig  + inhoud schuift in beeld, pagina's wisselen vloeiend, getallen tellen op, dingen verschijnen bij scrollen. Nog steeds geen 3D.
-  3 3D        + een levende 3D-scene voor deze app bovenaan het eerste scherm, en kaarten met echte diepte.
+look: hoeveel de app beweegt. 3D alleen als je het kiest.
+  1 Rustig (Calm)      Strak, modern en simpel. Knoppen, links en velden reageren als je erop wijst of drukt. Geen 3D.
+  2 Levendig (Lively)  + inhoud schuift in beeld, pagina's wisselen vloeiend, getallen tellen op, dingen verschijnen bij scrollen. Geen 3D.
+  3 3D                 + een levende 3D-scene voor deze app bovenaan het eerste scherm, kaarten met echte diepte. Alleen als je erom vraagt.
 
 Alleen een 3D-kop met rustige schermen? Zeg "look 1, kop 3".
 ```
@@ -216,9 +232,24 @@ A yes: the table of `level.py show dashboard`, "How much should it show? 1, 2 or
 **Test and secure.** "How deep should I test? 1 Quick, 2 Normal or 3 Thorough." and the same for
 the security check, with the table. Inside a forge project only 2 and 3 are offered.
 
-`/forge` asks once at the start, for the parts the request left open, in one message: the look
-question, the dashboard yes or no, and one line for test and secure ("Test and security: 2 Normal
-or 3 Thorough?"). Record the request's own level first, then each answer with the user's words.
+`/forge` asks once at the start, only for what the request left open, in one message. Record the
+request's own level first, then each answer with the user's words:
+
+```text
+Before I start, a few short questions. Answer with a number or a word.
+1. How much should the app move? 1 Calm (most business apps), 2 Lively, 3 3D.
+2. Do you want a dashboard? Yes or no.
+3. Test and security: 2 Normal or 3 Thorough?
+4. Which language should the app speak? (only when it is not clear)
+```
+
+```text
+Voor ik begin, een paar korte vragen. Antwoord met een cijfer of een woord.
+1. Hoeveel moet de app bewegen? 1 Rustig (de meeste zakelijke apps), 2 Levendig, 3 3D.
+2. Wil je een dashboard? Ja of nee.
+3. Testen en beveiliging: 2 Normaal of 3 Grondig?
+4. In welke taal moet de app praten? (alleen als het niet duidelijk is)
+```
 
 ## The record
 

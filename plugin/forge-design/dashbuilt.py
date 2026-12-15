@@ -6,8 +6,8 @@ item of the dashboard level table, up to the level: a path from the project root
 
     | item | where | how |
     | --- | --- | --- |
-    | crosshair | app/stats/Crosshair.tsx:32 | one month index moves the line on every chart of that axis |
-    | leader lines | none: the side panels are not parts of the main chart | |
+    | period filter | app/stats/Period.tsx:12 | GET ?period=, the same scoped query |
+    | draws in and morphs | app/stats/Line.tsx:41 | stroke-dashoffset, then a transition between periods |
 
 A table row, a list item (with the lines under it) or a paragraph is one entry. A table row names an item by its
 first cell only: the rows whose first cell is the item's name decide it, whatever other entries say; else the rows
@@ -20,9 +20,8 @@ line of the app's own (no-place): a file under the project root that has that li
 node_modules, a build or a test folder, not a note (.md, .txt) and not one of the scene kit's own files (name
 the app's file that mounts or styles it); for two items, no file named for it holds the code it needs
 (no-code): draws in (an animation, a transition, @keyframes, stroke-dashoffset, .animate) and live refresh (a
-timer, EventSource, WebSocket, a refresh interval, visibilitychange). An item the app cannot have writes "none"
-and why, in three words or more. A report
-without ## Built is no-built. The project root is the folder that holds forge-work, for a report inside it;
+timer, EventSource, WebSocket, a refresh interval, visibilitychange). Every item of the level is built: "none" never
+stands in for a place. A report without ## Built is no-built. The project root is the folder that holds forge-work, for a report inside it;
 else the current folder. Next to a dashboard.md every dashboard-<screen>.md is read too: one report per screen
 of numbers, each checked the same way. Comments and code blocks are not read.
 
@@ -77,7 +76,6 @@ WORDS = [re.compile(r"(?<![\w-])(?:%s)(?!\w)" % words, re.I) for _, _, words, _,
 NAMES = {item.lower() for _, item, _, _, _ in ITEMS}  # a row of another item's own name never stands in
 CODE = [re.compile(code, re.I) if code else None for _, _, _, code, _ in ITEMS]
 PLACE = re.compile(r"(?<![\w/.-])([\w@+~()\[\].-]+(?:/[\w@+~()\[\].-]+)*\.[A-Za-z]\w*):(\d+)")  # app/x.tsx:41
-NONE = re.compile(r"\bnone\b\W+\w+(?:\W+\w+){2,}", re.I)  # "none" and why, in three words or more
 UNSEEN = re.compile(r"<!--.*?(?:-->|\Z)|^ {0,3}(`{3,}|~{3,}).*?(?:^ {0,3}\1|\Z)", re.S | re.M)  # comments, code
 
 
@@ -179,8 +177,7 @@ def check(path, text, level, root, kit):
                 else:
                     places.append(shown)
                     code = code or bool(CODE[index] and CODE[index].search(data))
-        loose = item == "leader lines" and any(NONE.search(entry) for _, entry in own)
-        built = bool(places and (code or not CODE[index])) or loose
+        built = bool(places and (code or not CODE[index]))
         items.append({"level": number, "item": item, "built": built, "places": places})
         at = own[0][0] if own else heading
         if not own:
@@ -188,12 +185,11 @@ def check(path, text, level, root, kit):
                 "the level promises it, and only the report ties it to the code (a table row names its item in "
                 "its first cell)", "build it, then add the row | %s | <path from the project root>:<line> | how "
                 "it works |" % item)
-        elif not places and not loose:
+        elif not places:
             add(at, "no-place", "the %s (level %d) has no file and line of the app: %s" % (
                 item, number, "; ".join(missed)[:300] or "no path:line in its entry"),
                 "a place nobody can open cannot prove the item is built",
-                "write where it is built as a path from the project root and a line, such as app/stats/Chart.tsx:41"
-                + ("; a screen without it writes none and why" if item == "leader lines" else ""))
+                "write where it is built as a path from the project root and a line, such as app/stats/Chart.tsx:41")
         elif not built:
             add(at, "no-code", "no file named for the %s (level %d) holds %s" % (item, number, needs),
                 "the %s needs that code; the files named (%s) do not have it" % (item, ", ".join(places)[:200]),

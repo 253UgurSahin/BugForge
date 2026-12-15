@@ -223,6 +223,12 @@ def cmd_set(table, root, args):
     return 0
 
 
+def short(paths):
+    """The paths, one in the folder of the one before by its file name only, so a FAIL line fits the gate."""
+    return ", ".join(p.rpartition("/")[2] if i and p.rpartition("/")[0] == paths[i - 1].rpartition("/")[0] else p
+                     for i, p in enumerate(paths))
+
+
 def cmd_check(table, root, args):
     """get: the chosen level. check: also that the report says the same one and the evidence up to it is there."""
     name, text, fits = args.domain, "", lambda item: find(root, item.split("/"), args.since and args.since.timestamp())
@@ -241,9 +247,9 @@ def cmd_check(table, root, args):
         why = {item: [line.strip() for words in ways if item in ways[words] for line in text.splitlines()
                       if re.search(re.escape(words) + r"(\W+\w+){3}", line, re.I)] for item in missing}
         if left := [item for item in missing if not why[item]]:  # its words, then why: three words or more
-            checks.append((False, "level %d asks for a file that holds something (links and node_modules do not "
-                           "count%s): %s" % (row["level"], args.since and ", nor in forge-work/ one older than "
-                           "--since" or "", ", ".join(left)), [row["evidence_how"]] + ["Or a line in the report with "
+            checks.append((False, "level %d needs, with content (a link or node_modules does not count%s): %s" % (
+                           row["level"], args.since and ", nor in forge-work/ one older than --since" or "",
+                           short(left)), [row["evidence_how"]] + ["Or a line in the report with "
                            "the words '%s' and then why, for %s." % (way, " and ".join(ways[way])) for way in ways]))
         elif row["evidence"]:
             said = missing and "%s not there, the report says why: %s" % (", ".join(missing), why[missing[0]][0][:120])

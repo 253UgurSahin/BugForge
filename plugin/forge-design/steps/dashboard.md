@@ -9,17 +9,13 @@ level asks and no richer. Reads `forge-work/plan.md` (or, on the user's own app,
 styles and stack: `python3 ../forge-check/detect.py .`); writes the screen and `forge-work/dashboard.md`
 (Step 3.1). Recipes, densities, the shots' sign-in: `../forge-design/dashboard.md`.
 
-**First: does the user want a dashboard?** A dashboard is never a default. It is wanted when the
-user asked for one in their own words, or a dashboard level is on record (`python3
-../forge/level.py get dashboard` exits 0). Otherwise ask once, also in auto mode, in their language:
-"Do you want a dashboard (key numbers and charts on the app's own data)? Yes or no." (Dutch: "Wil
-je een dashboard (kerncijfers en grafieken op de eigen data van de app)? Ja of nee."). No yes:
-stop here, build nothing and write nothing; in `/forge` the dashboard phase is skipped with their
-words as the reason. A yes: go on.
-
-Then a level in the user's request ("niveau 2", "uitgebreid") is recorded at once,
-`python3 ../forge/level.py set dashboard 2 --said '<their words>'`. This part asks for the dashboard
-level only, never for the look's.
+**First: does the user want a dashboard?** Never a default. Wanted when the user asked for one in
+their own words or a dashboard level is on record (`python3 ../forge/level.py get dashboard` exits
+0). Otherwise ask ONE question, once, also in auto mode, in their language: "Do you want a dashboard
+(key numbers and charts on the app's own data)? Yes or no." No yes: build and write nothing; in
+`/forge` the dashboard phase is skipped with their words as the reason. A level in the request
+("niveau 2", "uitgebreid") is recorded at once: `python3 ../forge/level.py set dashboard 2 --said
+'<their words>'`. This part asks for the dashboard level only, never for the look's.
 
 - **Honest numbers.** Every number on the screen traces back to a table and a query. Never a number
   that cannot be traced, never invented data shown as real. Seed data is fine in development: the
@@ -50,12 +46,10 @@ Follow `../forge/rules.md` section 9 from the start.
 ## Step 2: the level
 
 1. `python3 ../forge/level.py get dashboard`. It prints the number and the name: work at that level.
-2. Exit 1: do Step 3.1, then ask the level question of `../forge/levels.md` ("The questions"),
-   "How much should the dashboard show? 1, 2 or 3" (Dutch: "Hoeveel moet het dashboard laten zien?
-   1, 2 of 3"), with the lines that
-   `python3 ../forge/level.py show dashboard` prints (`--nl` in Dutch; the gallery in the BugForge
-   repo has no dashboard example yet), and the reader of Step 3.2 in the same message.
-   Record it: `python3 ../forge/level.py set dashboard N --said '<their words>'`. Asked in auto mode too.
+2. Exit 1: do Step 3.1, then ask ONE question, "How much should the dashboard show? 1, 2 or 3", with
+   the lines of `python3 ../forge/level.py show dashboard` (`--nl` in Dutch) and the reader of Step
+   3.2 in the same message. Record it: `python3 ../forge/level.py set dashboard N --said '<their
+   words>'`. Asked in auto mode too.
 3. Write `Level: N (Name)` as the first line of `forge-work/dashboard.md` (and of each other
    report), `Served:` under it; no other line starts with `Level:`. Build every row up to that level
    and nothing of the rows above.
@@ -68,8 +62,7 @@ What each level adds to the ones below it (how each looks: `../forge-design/dash
 | 2 | Standard | Standaard | + tiles with delta and sparkline; 2 or 3 charts; a period filter; every state designed | up to 7 | + skeletons and count-up with CSS and the Web Animations API |
 | 3 | Rich | Uitgebreid | + charts that draw in and morph between periods; drill-down; comparison; a value matrix or heat map; live refresh | up to 9 | + the motion tokens; no library |
 
-Never 3D charts, gauges or a control-room look: they read worse. A 3D data landscape (reference
-section 14) only when the user asks for one by name.
+Never 3D charts, gauges or a control-room look: they read worse.
 
 ## Step 3: who looks, which numbers, and "before"
 
@@ -120,16 +113,14 @@ in", "morphs", "drill-down"). A pipe inside a cell goes in backticks. Run `pytho
 Read `../forge-design/dashboard.md` (grid recipes, densities). Write `## Layout`:
 
 - **Reading order**: the most important number top left; tiles, then the main chart, then tables.
-- **Density**: `calm` at 1, `standard` at 2 and 3 (`dense` at 3 only if watched all day). Fewer
-  numbers and more space beat more panels (`../forge-ux/SKILL.md`).
+- **Density**: `calm` at 1, `standard` at 2 and 3 (`dense` at 3 only if watched all day; its
+  structure: `../forge-design/dashboard.example.html`). Fewer numbers, more space (`../forge-ux/SKILL.md`).
 - **Responsive** to 390px: tiles in two columns, then one; panels stack in reading order; wide tables
-  scroll in their own box. **Light and dark** from the tokens, the brief's default first, a dense screen too.
-  A worked dense example (its structure, not its looks): `../forge-design/dashboard.example.html`.
+  scroll in their own box. **Light and dark** from the tokens, the brief's default first.
 
 ## Step 5: the form per number
 
-Write `## Charts` from the chart chooser in the reference (section 1): per number the form and why.
-Flat forms only: a 3D chart is a finding.
+Write `## Charts` from the chart chooser (reference section 1): per number the form and why. Flat only.
 
 ## Step 6: colours
 
@@ -167,7 +158,7 @@ meaning alone, and every series is told apart in greyscale (reference section 10
   are cut in the business's time zone (SQLite has none: compute the edges in the app and pass them).
 - **Inline SVG charts**: `python3 ../forge-design/chart.py`, or a component in the app's templates with
   the anatomy of reference section 6. A library only for zoom or thousands of points, local, licence noted.
-- **Reachable.** Link the dashboard from the app's own menu, so the user can click to it.
+- **Reachable.** Link the dashboard from the app's own menu.
 
 **Level 2 adds** the tiles with change and sparkline, the period filter (GET parameters) and the
 skeleton and count-up of reference section 12. **Level 3 adds** draw-in and morph, drill-down
@@ -179,7 +170,7 @@ every 30 to 60 seconds that stops in a hidden tab and has a pause control.
 `../forge-design/motion.md` section 5; read its licence, run `python3 ../forge-check/deps.py .`),
 `../forge-design/scenes/datascape.js` and the kit files it needs copied into the app's scripts, fed
 through `setData` by the table's scoped query, mounted with `lazyScene`, next to the flat chart and
-its table. Write their words under `## Built`.
+its table; without WebGL `../forge-design/bars3d.css`. Write their words under `## Built`.
 
 ## Step 8: every state
 
@@ -207,15 +198,13 @@ marks 3:1. `aria-live="polite"` on a short summary at most. Reduced motion: the 
 2. "After": each state file made again (signin.mjs: a session expires), then the before command of
    Step 3.4 exactly, into `forge-work/dashboard/after`. Then the motion, in a second run: `node
    forge-work/design/shots.mjs <URL> forge-work/dashboard/motion --viewport-only --state
-   forge-work/design/alice.json --frames --video <dashboard path>` (other screens as in Step 3.4;
-   a 3D data landscape the user asked for: `--scene-frames` too). Look at each at 390px and 1440px, light and dark: no overlap, no
-   cut-off number, reading order holds.
+   forge-work/design/alice.json --frames --video <dashboard path>` (other screens as in Step 3.4; a 3D
+   data landscape: `--scene-frames` too). At 390px and 1440px, light and dark: no overlap, no cut-off number.
 3. `python3 ../forge-design/changed.py forge-work/dashboard/before forge-work/dashboard/after` must
    say VISIBLE CHANGE. From level 2, `python3 ../forge-design/changed.py --moves
    forge-work/dashboard/motion/<name>-390-f[1-4].png` (`<name>` as in Step 3.4; the entrance frames
-   only: f5 to f7 differ by scrolling alone) must say that something moves; with a 3D data
-   landscape also `--moves` on its `<name>-1440-s*.png`: the scene moves. "No visible change" is never a finished run: find
-   which reason of rules.md section 9 it is, fix that first.
+   only: f5 to f7 differ by scrolling alone) must say that something moves (a 3D data landscape: also
+   on its `<name>-1440-s*.png`). "No visible change" is never finished: find the reason of rules.md section 9.
 4. No console errors: `DEMO_EMAIL=<the demo user's email> DEMO_PASSWORD=<its password> node
    forge-work/design/signin.mjs <URL> <dashboard path>` prints each error of that page and exits 1
    on any (per screen, its own reader's state file third). By hand: the "show as table" control,

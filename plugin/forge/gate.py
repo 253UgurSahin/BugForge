@@ -239,7 +239,7 @@ def cmd_mark(root, args):
     got = subprocess.run([sys.executable, os.path.join(HERE, "level.py"), "get", "look"], cwd=root, timeout=120,
                          input=b"", capture_output=True) if skipping and phase in ONLY else None
     if got and (got.returncode, got.stdout[:2] if got.returncode == 0 else got.stderr) not in ((0, b"1 "), (1, b"")):
-        said = " ".join((got.stderr or got.stdout).decode("utf-8", "replace").split())  # "4 Showpiece", or why not
+        said = " ".join((got.stderr or got.stdout).decode("utf-8", "replace").split())  # "3 3D", or why not
         return refuse(STEPS["held"].format(said[:1]) if got.returncode == 0 else STEPS["unread"].format(said[:400]))
     if not shows(words) or PLACEHOLDER.match(words):
         return refuse("--reason needs the user's reason for skipping it." if skipping else "--approved and --auto "
