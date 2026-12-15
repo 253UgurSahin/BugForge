@@ -52,6 +52,31 @@ See [the compose file](../docker-compose.yml).
 """.format(f=FENCE)
 
 
+OVERVIEW = """# Shop in one page
+
+A shop where customers book a table.
+
+## What it does
+| you want to | you go to | what happens |
+| --- | --- | --- |
+| book a table | Book | you get an email |
+
+## How it works
+{f}mermaid
+flowchart LR
+  customer([Customer]) -- books --> app[The shop app]
+{f}
+
+## Who can do what
+| who | can |
+| --- | --- |
+| Customer | book a table |
+
+## Your data
+Your name and email are stored in the shop's database.
+""".format(f=FENCE)
+
+
 class Project(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
@@ -68,6 +93,7 @@ class Project(unittest.TestCase):
     def complete(self):
         self.write("README.md", "# Shop\n\nRead [the architecture](docs/architecture.md). Code in `app/Http/BookingController.php`.\n")
         self.write("docs/architecture.md", ARCHITECTURE)
+        self.write("docs/overview.md", OVERVIEW)
         self.write("docs/api.md", "# API\n\n| method | path |\n| --- | --- |\n| POST | /bookings |\n")
         self.write("docs/glossary.md", "# Glossary\n\n| word | meaning |\n| --- | --- |\n| Booking | a reservation |\n")
         self.write("docs/decisions/0001-laravel.md", "# 0001. Laravel\n\n## Context\nx\n\n## Decision\ny\n\n## Consequences\nz\n")
@@ -83,9 +109,9 @@ class LintTests(Project):
         self.complete()
         found, summary = self.found()
         self.assertEqual(found, {})
-        self.assertEqual(summary["diagrams"], 3)
+        self.assertEqual(summary["diagrams"], 4)  # the overview's plain picture too
         self.assertEqual(summary["kinds"], ["classDiagram", "flowchart", "sequenceDiagram"])
-        self.assertEqual(summary["docs"], 6)
+        self.assertEqual(summary["docs"], 7)
 
     def test_missing_parts_headings_and_diagrams(self):
         self.write("README.md", "# Shop\n")

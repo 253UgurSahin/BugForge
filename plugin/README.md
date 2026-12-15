@@ -1,8 +1,8 @@
 # BugForge
 
 Claude skills that turn an app idea, a URL or a repo into a working, tested, container-ready web app,
-and that audit and improve apps you already have, with a look from the app's own world at a level from
-1 (Subtle) to 5 (Cinematic), up to living 3D. Clean-room and safe by default: nothing is deployed, and
+and that audit and improve apps you already have, with a look from the app's own world: 1 Calm (clean, modern and
+simple, the default), 2 Lively or 3 3D, the last only when you pick it. Clean-room and safe by default: nothing is deployed, and
 every change shows on your own localhost first.
 
 | skill | what it does |

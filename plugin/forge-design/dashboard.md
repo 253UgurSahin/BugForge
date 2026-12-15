@@ -3,7 +3,9 @@
 For the dashboard part of `/forge-design` (`../forge-design/steps/dashboard.md`). Sizes are px and
 come from the design tokens where a token exists (`--space-*`, `--text-*`, `--color-*`); the numbers
 here are starting points, not a house style. `../forge-design/dashboard.example.html` shows the dense
-layout built from these recipes. What each dashboard level looks like: sections 12 to 14. Shots of a signed-in dashboard: section 15.
+layout built from these recipes. What each dashboard level looks like: section 12. Sections 13 and 14 are no level: a dense screen for
+people who watch it all day, and a 3D data landscape only when the user asks for one by name. Shots
+of a signed-in dashboard: section 15. A dashboard is only built when the user said yes to one.
 
 ## 1. The chart chooser
 
@@ -25,9 +27,9 @@ First ask what the reader wants to know, then pick the form. Go down the table; 
 
 Never: 3D, a gauge or speedometer, two y axes in one chart, a pie over 5 parts, a y axis cut off for
 bars, smoothed lines that invent values between points, a chart for one or two values, a legend when
-a direct label fits, rainbow colours, a red and green pair as the only difference. The one exception
-is depth at dashboard level 4 and 5 (sections 13 and 14): a view on top of a flat, honest form, with
-every value printed or in a table next to it, never the only way to read a number.
+a direct label fits, rainbow colours, a red and green pair as the only difference. A 3D chart is
+always a finding: it reads worse. A 3D data landscape (section 14) only when the user asks for one
+by name, and then next to the flat form and its table, never in their place.
 
 chart.py draws `line`, `area`, `bar`, `spark` and `donut`, and refuses the nonsense above: no points,
 values that are not numbers, a donut with negative values or over 6 parts, stacked series of
@@ -107,9 +109,9 @@ locale write the component in the app's templates (section 6).
 
 ## 5. The three densities
 
-| | calm | standard | dense (HUD) |
+| | calm | standard | dense |
 | --- | --- | --- | --- |
-| dashboard level | 1 | 2 and 3 | 4 and 5 (3 when the reader watches it all day) |
+| dashboard level | 1 | 2 and 3 | 3, only when the reader watches it all day |
 | for | an owner who looks once a day or week | a team that works in it daily | people who watch it all day, on a big screen |
 | numbers on screen | 3 to 5 | 5 to 7 | 7 to 9, in groups |
 | page padding / gap | 32 / 24 | 24 / 16 | 16 / 12 |
@@ -158,13 +160,14 @@ Every chart, from chart.py or written in the app's templates, has the same parts
   `aria-label`; the tooltip opens on focus as well as hover and closes on Escape. Thousands of
   points or zooming: then a library, bundled locally, with the table still next to it.
 
-## 7. The HUD pattern
+## 7. The dense pattern
 
-A dense screen. It works when every element is data; it fails when it is costume. Its parts (the
-strip, the panels, the leader lines, the crosshair, the log, the charts with depth) are what
-dashboard level 4 asks for. How they look is the brief's: its type, colours, default theme and
-ornament. A warm or calm concept gets a warm, calm HUD, never a control room pasted on (a higher
-level is more of the app's own taste: `../forge/levels.md`). Monospace values, capitals, panel
+A dense screen, only at level 3 and only for people who watch it all day. Most dashboards need
+none of this: calm or standard first (`../forge-ux/SKILL.md`). It works when every element is
+data; it fails when it is costume. Use only the parts the numbers need (the strip, the panels, the
+leader lines, the crosshair, the log); none is required. How they look is the brief's: its type,
+colours, default theme and ornament. A warm or calm concept gets a warm, calm screen, never a
+control room pasted on. Monospace values, capitals, panel
 numbers, corner ticks and dark first belong to a technical concept (an instrument, a chart room, a lab).
 
 - **Readout strip** across the top: 5 to 8 small tiles in one row (`auto-fit, minmax(150px, 1fr)`),
@@ -260,35 +263,35 @@ A level includes everything below it, and nothing above it (`../forge/levels.md`
 curves come from the motion tokens; under `prefers-reduced-motion: reduce` nothing draws in, morphs
 or counts: the final values show at once, and no information is lost.
 
-- **1 Subtle**: calm. One row of 3 to 5 tiles (value, label, the comparison as text), under it one
+- **1 Simple**: calm. One row of 3 to 5 tiles (value, label, the comparison as text), under it one
   chart that answers the main question (usually a line over time), under that one table with the
   rows behind the numbers. The default period only. Motion: hover and focus feedback, a fade in.
   At 1440px it fits on one screen without scrolling.
-- **2 Polished**: standard. Tiles with their change and a sparkline (section 2), 2 or 3 charts on
+- **2 Standard**: standard. Tiles with their change and a sparkline (section 2), 2 or 3 charts on
   the 12-column board (8 and 4), a period filter as a form with GET parameters (7 days, 30 days,
   this month, a range of your own), so a period has a link. Every state of the steps file is
   designed. Motion: skeleton to content, numbers count up once (at most 600 ms, the final value is
   in the markup from the start), a period change fades the panels across.
-- **3 Expressive**: standard, or dense for a screen that is watched all day. Charts draw in (a
+- **3 Rich**: standard, or dense for a screen that is watched all day (section 13). Charts draw in (a
   line by its `stroke-dashoffset`, bars grow from the zero baseline) and morph between periods
   (the same number of points: move each point; else fade across). **Drill-down**: a tile, bar or
   cell is a link to the rows behind it, with its own URL, served by the same scoped query plus one
   filter. **Comparison**: the earlier period as a faint second line, or a change column. A value
   matrix (section 9). **Live refresh**: every 30 to 60 seconds, or server-sent events; it stops in
   a hidden tab, has a pause control, and only a short summary is `aria-live="polite"`.
-- **4 Showpiece**: dense: the HUD composition of section 13. Its parts are the level; its type,
-  colours, theme and ornament are the concept's (section 7), dark first only when the concept is.
-- **5 Cinematic**: section 13 plus the data scene of section 14, which shows the same data as the
-  table and the matrix in 3D. The table stays one key press away.
+
+Never 3D charts, gauges or a control-room look at any level. A 3D data landscape only on request
+(section 14).
 
 Name what moves or drills down in the form column of `## Numbers` ("line, draws in, morphs
-between periods; drill-down to the orders"): `dashcheck.py --level 3` and up looks for it.
+between periods; drill-down to the orders"): `dashcheck.py --level 3` looks for it.
 
-## 13. The HUD composition (level 4)
+## 13. A dense screen (level 3, for all-day use only)
 
-Everything that matters on one screen, at 1440 by 900. Every element is data. The parts below are
-the level; their type, colour, theme and ornament come from the brief (section 7), so the sketch
-shows the structure, not a look:
+Everything that matters on one screen, at 1440 by 900, for a reader who watches it all day. Every
+element is data. The parts below are options, never a checklist: take only those the numbers
+need. Their type, colour, theme and ornament come from the brief (section 7), so the sketch shows
+the structure, not a look:
 
 ```
 +--------------------------------------------------------------------------------+
@@ -298,7 +301,7 @@ shows the structure, not a look:
 |      the crosshair runs here      | -- | P-03 detail                           |
 |                                   |  \ | P-04 detail                           |
 +-----------------------------------+----+---------------------------------------+
-| P-05 value matrix or depth chart        | P-06 sequence log, newest first      |
+| P-05 value matrix                       | P-06 sequence log, newest first      |
 +-----------------------------------------+--------------------------------------+
 ```
 
@@ -314,29 +317,21 @@ shows the structure, not a look:
   ("on 7 Nov: 4"). Charts on another axis do not follow it. Move the line on the compositor: an
   overlay with `container-type: inline-size`, the line at `translate: calc((var(--i) + .5) /
   var(--n) * 100cqw) 0` with a transition on `translate`; never `left` with a transition (layout).
-- **Charts with a 3D look**: CSS 3D (a panel tilted by at most 12 degrees with `perspective` on its
-  parent, bars as faces with a side and a top: `../forge-design/bars3d.css` is the recipe) or canvas
-  2D drawn with depth (an isometric grid of bars). The depth is a view: no strong perspective (a
-  near bar must never look bigger than a far bar of the same value), one baseline, every value
-  printed or in the table next to it. Write it in the form column with its table: "bars with depth
-  (CSS 3D) + table". The bars grow by `translateY`, never by `scaleY` (it squashes the top and side
-  faces) or `height` (layout); the crosshair runs behind them; the kit's `depth.js` may lean the
-  plane, with the bars inside a `data-depth-layer` wrapper (depth.js writes `transform` on a layer).
 - **Leader lines** and the **sequence log**: section 7. The log takes the events the readouts
   react to (an import finished, a threshold crossed), with the panel number.
 - **Motion**: a readout that changes tints its background once (300 ms, never a blink), a new log
   row slides in, the crosshair follows the pointer without lag.
 - **390px**: the strip in two columns, panels stacked in source order, the leader column hidden,
   the crosshair moved by tapping the chart and by two buttons (earlier, later).
-- **The look's scene on the same screen.** At look level 4 or 5 the app's first screen holds the
-  living scene (`../forge/levels.md`, "What each look level shows": a third of the height at 1440,
-  the full width at 390). When that first screen is this data screen, the scene is the HUD's top
-  band, fed by the screen's own numbers (the kit scene's `setData`, values 0 to 1, from the same
-  scoped query), with the readout strip right under it (or on it over a scrim, text 4.5:1); the
-  panels start below, so the HUD may run past 900px. When the app's first screen is another one,
-  the scene stays there and the HUD keeps its 1440 by 900.
+- **The look's scene.** At look level 3 the scene lives on the app's first screen. When that is a
+  data screen, the scene is a quiet band above the tiles (`../forge/levels.md`, "What each look
+  level shows"), the numbers flat and readable below it; it never stands in for a chart.
 
-## 14. The data scene (level 5)
+## 14. A 3D data landscape (only on request)
+
+No level. Only when the user asks for a 3D data landscape by name, next to the flat chart and its
+table. Without WebGL, bars with depth in CSS: `../forge-design/bars3d.css` (its comment has the
+markup; every value printed, the table next to it, no strong perspective).
 
 - **What**: `../forge-design/scenes/datascape.js` from the scene kit shows a matrix of the app's
   own values (region by week, hour by weekday) as a 3D field of bars or ridgelines. It needs three

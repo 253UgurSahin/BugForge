@@ -1,170 +1,113 @@
 # BugForge
 
 Claude skills that build working web apps for you, and that read, audit and improve the apps you
-already have. Safe by default, clean-room, and written for people to read.
+already have. Modern, clean and simple by default. Safe, clean-room, and written for people to read.
 
 BugForge is a fork of [replica-skill](https://github.com/Jakeschincariol/replica-skill) by Jake
 Schincariol (MIT). It keeps the idea (map an app, rebuild it, test it, make it your own) and
-changes the rest:
+changes the rest.
 
-- **It builds.** From a URL, an idea or your repo to a running, tested app, not a to-do list.
-- **It reads apps that exist.** Your codebase, your live site, and competitors side by side. Fixes
-  go on a separate branch, one small commit per finding, with a test where one can be written.
-- **You pick the level.** How far it goes, from 1 (Subtle) to 5 (Cinematic), for the look, the
-  dashboards, the tests and the security check. Say "niveau 4" or "showpiece"; with no level it
-  asks you once.
-- **A look from the app's own world.** Three moving concepts drawn from what your app is about,
-  you pick one, and that look is built into your app; what is yours and good (a logo, a colour, a
-  font, a voice) stays. From level 4 a living 3D scene made for the app follows the pointer; at
-  level 5 the page becomes a 3D journey as you scroll.
-- **You see the result on your own screen.** Every change shows on your localhost, with before
-  and after screenshots, a pixel count that proves it changed, and a short film. For the look, the
-  gate checks that proof.
-- **Your stack.** Four stack profiles, and any web profile can be a PWA.
-- **Containers, not hosting.** You get a Dockerfile, a compose file and a RUN.md. BugForge never deploys.
-- **Stripe with iDEAL**, in test mode only.
-- **Safety is a gate.** Scripts check secrets, risky code, dependencies, headers, trackers and the
-  container setup, and the work stops until they pass.
-- **Tested like a user would.** A browser walks every page at phone, tablet and desktop width, in
-  light and dark: console errors, broken links, accessibility, speed against a budget, edge cases.
-- **You decide.** A checkpoint after every phase, or auto mode: say "run it all" and it goes from
-  phase to phase on its own and fixes what fails. The security go is always yours.
+| | |
+| --- | --- |
+| **It builds** | From a URL, an idea or your repo to a running, tested app in containers, not a to-do list. |
+| **Calm by default** | Modern, clean, simple screens: one main action, a short menu, one typeface and one accent. The UX laws (Hick, Miller, Jakob, Fitts, the paradox of choice and more) are rules with a check, not taste. |
+| **3D only when you ask** | How much the app moves is your choice: 1 Calm, 2 Lively, 3 3D. A dashboard is built only when you say you want one. |
+| **Your house style, made usable** | Give your logo, colours or brand book: what is yours stays, what hurts readability is adapted and explained. Literal only when you say so. |
+| **Code by the book** | Clean Code, SOLID, GRASP, design patterns, enterprise patterns and UML, in [`forge-check/craft.md`](plugin/forge-check/craft.md): the build writes by them, the audit reads by them. |
+| **Docs people understand** | A one-page overview with pictures for everyone, then the exact technical docs for developers. |
+| **You see the result** | Every change shows on your own localhost, with before and after screenshots and proof that it changed. |
+| **Safe by default** | Secrets, risky code, dependencies, headers, trackers and the containers are checked; the work stops until they pass. Nothing is ever deployed. |
+| **You decide** | A checkpoint after every phase, or auto mode: "run it all". The security go is always yours. |
+| **Your language** | Files in English by default; BugForge talks to you, and writes your app's words, in the language you write in. Unsure, it asks. |
 
-BugForge has 8 skills. `/forge` runs a whole project; the other seven each do one kind of work.
-Four of them have parts you can call on their own, such as `/forge-design motion` or
-`/forge-check secure`. The skills' scripts are standard-library Python 3.9+, each with its tests.
+BugForge has 10 skills. `/forge` runs a whole project; the others each do one kind of work, such as
+`/forge-design`, `/forge-ux` or `/forge-check secure`. The scripts are standard-library Python 3.9+,
+each with its tests.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md): the layers, the domain model, the main flows and how it is installed, with diagrams.
+- [Overview](docs/overview.md): BugForge in one page, with pictures. Start here.
+- [User guide](docs/user-guide.md): how to use it, step by step.
+- [Architecture](docs/architecture.md): the layers, the domain model, the main flows, with diagrams.
 - [Glossary](docs/glossary.md): BugForge's words, one meaning each.
 - [Decisions](docs/decisions/): why it is built as it is.
-- [User guide](docs/user-guide.md): how to use it, step by step.
 
 ## Quick start
 
 1. Install BugForge (below).
 2. Open Claude Code in a new, empty folder (a new app) or in your repo (an existing app).
 3. Type `/forge` (installed as a plugin: `/bugforge:forge`) and say what you want:
-   - `/forge rebuild https://example.com as my own app` (clone mode)
    - `/forge a booking app for my hair salon` (idea mode)
+   - `/forge rebuild https://example.com as my own app` (clone mode)
    - `/forge improve this app` (improve mode)
 
-Or ask one skill for one thing, with a level if you like:
+Or ask one skill for one thing:
 
-- `/forge-design maak mijn app mooier, niveau 4`: three concepts to pick from, then the new look,
-  motion and a 3D hero built into your app.
-- `/forge-design motion level 3`: scroll storytelling and real depth, no library.
-- `/forge-check test grondig`: the tests at level 4 (Thorough).
-- `/forge-check secure`: the security gate; it asks how deep.
+- `/forge-design maak mijn app mooier`: three calm concepts to pick from, then the new look built in.
+- `/forge-design motion 3D`: a 3D scene at the top of your app, the rest stays calm.
+- `/forge-ux is dit te druk?`: measures how busy your screens are and makes them calm.
+- `/forge-check test grondig`: the tests at level 3 (Thorough).
+- `/forge-docs`: the overview, README and technical docs of your app.
 
-Claude asks a few questions, runs the first phase, shows you a checkpoint of at most 5 lines plus
-the gate's result, and waits. Say "go" to continue, or ask for changes first. Say "run it all on
-your own" for auto mode (below). Say "where were we" in a new session to pick up where you left off.
+Claude asks a few short questions, runs the first phase, shows you a checkpoint of at most 5 lines,
+and waits. Say "go" to continue, or ask for changes first. Say "where were we" in a new session to
+pick up where you left off.
 
 ## Levels
 
-Each level includes the ones below it. A level is a promise both ways: never less than it asks,
-never more.
+Three levels everywhere: 1 the plainest, 2 normal, 3 the most. Say the number or the name, in
+English or Dutch; with none, the skill asks once.
 
-| level | look: design, motion and 3D |
-| --- | --- |
-| 1 Subtle (Subtiel) | Clean and calm. Every button, link and field reacts when you point at it or press it. |
-| 2 Polished (Verzorgd) | + content glides in, pages change smoothly, numbers count up, messages slide in and out. |
-| 3 Expressive (Expressief) | + scrolling tells a story, cards tilt with real depth, charts draw themselves, one moment only this app has. |
-| 4 Showpiece | + a living 3D scene made for this app that follows your pointer, and 3D cards, objects and charts. |
-| 5 Cinematic (Cinematisch) | + a 3D journey as you scroll, like a film; the forms react to you and to the app's live data. |
-
-The other three scales:
-
-| level | dashboard | test | secure |
+| | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| 1 | Subtle (Subtiel): 3 to 5 key numbers, one chart, one table | Quick (Snel): the app starts, the main flow works once | Quick (Snel): leaked secrets and risky code |
-| 2 | Polished (Verzorgd): tiles with trends, a period filter, every state | Basic (Basis): every user flow, unit tests for the logic | Basic (Basis): known holes in packages, headers, trackers |
-| 3 | Expressive (Expressief): charts that draw in, drill down, compare periods | Standard (Standaard): odd input, every page at 3 widths, no data leaks | Standard (Standaard): input traced to risky code, OWASP, AVG/GDPR |
-| 4 | Showpiece: a control-room screen, linked panels, charts with depth | Thorough (Grondig): every form, speed limits, offline, keyboard only | Thorough (Grondig): your running app probed, two users tried on each other's data |
-| 5 | Cinematic (Cinematisch): your data as a 3D landscape | Exhaustive (Uitputtend): every state, hostile input, slow networks | Exhaustive (Uitputtend): a threat model, every route against every role |
+| **look** | **Calm** (Rustig): clean, modern, simple; every control reacts to hover, focus and press | **Lively** (Levendig): + content glides in, pages change smoothly, numbers count up, things appear as you scroll. No 3D. | **3D**: + a living 3D scene made for the app at the top of the first screen, cards with real depth. The content stays calm. |
+| **dashboard** (only when you want one) | **Simple** (Eenvoudig): 3 to 5 numbers, a chart, a table | **Standard** (Standaard): tiles with trends, 2 or 3 charts, a period filter, every state | **Rich** (Uitgebreid): click through, compare periods, a heat map, live refresh |
+| **test** | **Quick** (Snel): starts, main flow once, no console errors | **Normal** (Normaal): every flow, odd input, every page at 3 widths, no data leaks | **Thorough** (Grondig): every form, hostile input, offline, keyboard only, slow networks |
+| **secure** | **Quick** (Snel): secrets, risky code, known holes, headers | **Normal** (Normaal): input traced to risky code, OWASP, AVG/GDPR, SBOM | **Thorough** (Grondig): your running app probed, two users tried on each other's data, a threat model |
 
-- **Only the header.** A striking header with calm, clear screens below: "look 2, header 4" (Dutch:
-  "look 2, kop 4"). The header at the top of the first screen gets that level's effect (up to a
-  living 3D scene behind it), every other part of the app stays at the look's level. Not chosen, the
-  header follows the look.
-- **Clear for everyone, at every level.** Every screen follows
-  [`forge-design/plain.md`](plugin/forge-design/plain.md): a button says what it does ("Afspraak
-  maken", not "Verzenden"), an icon always has a word, a label above each field, one main button,
-  plain words, text and buttons big enough, forms in steps, empty screens and errors that say what
-  to do. `plaincheck.py` checks the pages at every test level; from test level 2 a fresh tester
-  plays a newcomer of 75 and does the main tasks from screenshots alone.
-- Say it in any words, English or Dutch: "niveau 4", "showpiece", "level 2", "grondig", "snel".
-  With no level, the skill asks one question with the table above, also in auto mode. `/forge`
-  asks once at the start, only for the parts that have no level yet.
-- A look level shows on the first screen at rest (no scroll, no click), in the default theme, at
-  1440 and 390 wide, and it keeps all of the level below. There you see at least: one consistent
-  design in the app's own taste, its controls with a focus ring, hover and press you notice (1);
-  the screen arriving in steps, its numbers counting up (2); real depth: cards that lean in the
-  still and 6 degrees or more toward the pointer, layers that stand apart (3); the living 3D scene
-  made for the app, at least a third of the screen high at 1440 and full width at 390 (4); the
-  journey's first chapter with the app's live data, the camera moving on the first scroll (5). The
-  look review checks this on the after shots, with a separate judge when the session can start one.
-- `forge/level.py` records your choice with your own words in `forge-work/levels.json`. The report
-  of the work carries a `Level: N (Name)` line. The gate checks that line and the files the level
-  asks for, and for the look and dashboards the work itself: the motion in your app's own code,
-  frames that move, the dashboard items built (see "The gate" below; in improve mode too).
-- Inside a forge project, secure never runs below 3 and test never below 2: test level 1 and
-  secure levels 1 and 2 are for a check on its own.
-- At level 4 and 5 the look installs Three.js (MIT) with your app's own package manager (npm,
-  pnpm, yarn or bun), never from a CDN, and loads it only on the screens that use it, after the
-  page is idle. Weak devices, no WebGL and reduced motion get a still picture of the scene. Levels
-  1 to 3 add no library.
+- **3D only in the header:** "look 1, header 3": a 3D scene behind the header, calm screens below.
+- **Calm is the usual pick.** Most people and companies want software that is modern, clean and
+  simple; the look question says so. 3D is never chosen for you and never added as a bonus.
+- **Clear for everyone, at every level.** Every screen follows [`forge-design/plain.md`](plugin/forge-design/plain.md)
+  (plain words, a label above each field, an icon always with a word) and the UX laws of
+  [`forge-ux/laws.md`](plugin/forge-ux/laws.md) (one main button, a short menu, one type scale,
+  one accent, related things grouped). `uxcheck.py` measures it on the running app.
+- Inside a forge project, test and secure never run below 2: level 1 is for a check on its own.
+- At look level 3 Three.js (MIT) is installed with your app's own package manager, never from a
+  CDN, and loaded only where it is used. Weak devices, no WebGL and reduced motion get a still picture.
 
 [`forge/levels.md`](plugin/forge/levels.md) has every level in full, and what each one must show.
 
-## See it: the gallery
+## The gallery
 
-The [`examples/`](examples/) folder holds one made-up app at every look level, and the 3D scene kit
-on its own page. They are plain files; the 3D ones need a small local server, because a browser
-refuses module scripts from a double-clicked file. From the root of this repo:
+The [`examples/`](examples/) folder holds one made-up app, **Tidewatch**, a passage planner for
+small boats, with more and more motion, and the 3D scene kit on its own page. The 3D pages need a
+small local server (a browser refuses module scripts from a double-clicked file):
 
 ```bash
 python3 examples/serve.py
 ```
 
-It serves the folder on http://127.0.0.1:8765 (your machine only) and opens the gallery's start page,
-[`examples/index.html`](examples/index.html): the five levels side by side, the scene kit, and how to
-open it all.
-
-**Tidewatch**, a passage planner for small boats, at the five levels. The page is a paper sea chart
-under a lamp; at night the lamp turns red, as it does on a boat. The words, the colours and the
-type stay the same at every level; what changes is how much it moves and how deep it goes. Each
-level keeps everything of the level below it.
+It serves the folder on http://127.0.0.1:8765 (your machine only) and opens the start page.
+The gallery was made before the UX rules: its type and colours are richer than a forge app now
+gets by default. Look at it for the motion and the 3D, not as the default style.
 
 | | |
 | --- | --- |
-| ![Level 1, Subtle: the sea chart page; buttons and passage cards answer the pointer](examples/previews/level-1.webp) | ![Level 2, Polished: the page arrives, the figures count up, the tide curve draws itself](examples/previews/level-2.webp) |
-| **1 Subtle** ([open](examples/levels/1/index.html)): the clean design; every control reacts to hover, focus and press | **2 Polished** ([open](examples/levels/2/index.html)): content arrives, the day's figures count up, the tide curve draws itself, the dialog glides |
-| ![Level 3, Expressive: the chart as a sheet in 3D on the table under a swinging lamp, then the red night lamp](examples/previews/level-3.webp) | ![Level 4, Showpiece: the chart as a live 3D relief, the water rising and falling with the tide](examples/previews/level-4.webp) |
-| **3 Expressive** ([open](examples/levels/3/index.html)): the chart lies on the table as a sheet in 3D; a lamp swings over it on its own and follows your hand; the tide week stays pinned while its days go by | **4 Showpiece** ([open](examples/levels/4/index.html)): the printed chart becomes a live 3D relief of its own sea bed; the water rises and falls with the tide under a raking lamp |
-| ![Level 5, Cinematic: the camera flies low over the 3D chart along the pencilled course](examples/previews/level-5.webp) | |
-| **5 Cinematic** ([open](examples/levels/5/index.html)): "Sail the pencil line", a 3D journey along the course as you scroll, with its own shaders and the wind as streaks | |
-
-These clips were recorded on a machine without a graphics card, where WebGL runs in software; on your
-own computer levels 4 and 5 run smoothly.
-
-[`examples/levels/README.md`](examples/levels/README.md) explains the concept, the type, the
-colours and what each level adds.
+| ![Calm: the sea chart page; buttons and passage cards answer the pointer](examples/previews/level-1.webp) | ![Lively: the page arrives, the figures count up, the tide curve draws itself](examples/previews/level-2.webp) |
+| **1 Calm** ([open](examples/levels/1/index.html)) | **2 Lively** ([open](examples/levels/2/index.html)) |
+| ![3D: the chart as a live 3D relief, the water rising and falling with the tide](examples/previews/level-4.webp) | ![On request: the camera flies low over the 3D chart along the pencilled course](examples/previews/level-5.webp) |
+| **3 3D** ([open](examples/levels/4/index.html)) | **A scroll journey, only on request** ([open](examples/levels/5/index.html)) |
 
 **The 3D scene kit** on its own page, [`examples/scenes/`](examples/scenes/index.html): every scene
-of the kit, with its colours taken from the page, in light and dark, following the pointer. These
-clips were recorded from that page:
+of the kit, with its colours taken from the page, in light and dark, following the pointer.
 
 | | |
 | --- | --- |
 | ![form.js: strands of light that breathe, turn and lean toward the pointer](examples/previews/scene-form.webp) | ![field.js: tens of thousands of points in a slow current](examples/previews/scene-field.webp) |
 | `form.js`: an object made of strands of light | `field.js`: points adrift in a current |
-| ![aurora.js in water mode: clear shallow water seen from above](examples/previews/scene-water.webp) | ![aurora.js: soft curtains of light in the app's colours](examples/previews/scene-aurora.webp) |
-| `aurora.js`, mode water: shallow water with caustics | `aurora.js`, mode aurora: curtains of light |
-| ![contour.js: living contour lines, as on a sea chart](examples/previews/scene-contour.webp) | ![datascape.js: the app's numbers as columns of light](examples/previews/scene-datascape.webp) |
-| `contour.js`: living contour lines | `datascape.js`: the app's numbers as a sculpture |
+| ![aurora.js in water mode: clear shallow water seen from above](examples/previews/scene-water.webp) | ![contour.js: living contour lines, as on a sea chart](examples/previews/scene-contour.webp) |
+| `aurora.js`, mode water: shallow water with caustics | `contour.js`: living contour lines |
 
 ## How /forge works
 
@@ -177,8 +120,8 @@ clips were recorded from that page:
 | improve | your own repo | audit, inspect\*, improve, test, secure |
 
 \* optional: skipped only when you say so, and your reason is recorded. secure is never skipped.
-motion is skipped only at look level 1: from level 2 the motion phase builds what the level adds,
-so to leave it out you first record look level 1, and the app then stays near level 1.
+The dashboard runs only when you said yes to one. motion is skipped only at look level 1 (Calm):
+from level 2 the motion phase builds what the level adds.
 
 In improve mode, `/forge-improve` offers the look next to the findings, for you to pick: a redesign
 (three concepts first), motion and 3D, and a dashboard when you name one or the app has a data
@@ -208,7 +151,7 @@ on your own repo too.
      original's text.
    - The change shows: `changed.py` says VISIBLE CHANGE between the before and after shots of
      build, dashboard, motion, brand and launch, and from look level 2 a screen's entrance frames
-     move, from look level 4 (dashboard level 5) a scene's frames too (`lookcheck.py moved`).
+     move, at look level 3 (3D) a scene's frames too (`lookcheck.py moved`).
    - In improve mode the same for each part of the look the run picked: its report and its level,
      VISIBLE CHANGE on its before and after shots (`lookcheck.py looked`), and that part's scripts
      and frames. A finding needs no shots at the gate.
@@ -243,7 +186,8 @@ records each phase with the words you asked for auto mode with; you get each che
 report. It still stops for:
 
 - the go of the secure phase, always, and any `Verdict: FAIL`;
-- the level, when you named none, and your pick of the three concepts: taste is yours;
+- the level and whether you want a dashboard, when you said nothing, and your pick of the three
+  concepts: taste is yours;
 - a risk to accept, a bug to leave unfixed, a secret to rotate;
 - the question whether a domain is yours, before any active test on it;
 - a choice only you can make and that is costly to undo: the app's name, the stack profile when
@@ -304,7 +248,7 @@ it out of git and out of every image. The reports you will read most:
 
 ## The skills
 
-The nine skills are the folders in [`plugin/`](plugin), which is all the plugin holds. The
+The ten skills are the folders in [`plugin/`](plugin), which is all the plugin holds. The
 gallery (`examples/`) and the tests stay outside it, so an install holds only what the skills run.
 
 | skill | parts | what it does |
@@ -316,12 +260,13 @@ gallery (`examples/`) and the tests stay outside it, so an install holds only wh
 | `/forge-build` | build, pack | Scaffolds with the official installer, then builds screen by screen: auth, data access, Stripe with iDEAL, email, jobs; shows the first slice and the finished app on your localhost; fits the container templates and runs the stack until it is healthy. In clone mode it checks that no text is copied from the original. |
 | `/forge-check` | test, diff, secure, audit, inspect | Tests at your level (unit, Playwright, a walk of every page at three widths in light and dark, edge cases, a fix loop); scores a clone against the original; the security gate with a verdict PASS or FAIL; reads your codebase without changing it, including how well it is made (Clean Code, SOLID, GRASP, design patterns: [`forge-check/craft.md`](plugin/forge-check/craft.md)); looks at a live URL like a visitor. |
 | `/forge-improve` | | One list of what to improve, from the audits and from the look (a redesign, motion and 3D, dashboards, each at a level), and the tests at a level; fixed on a new branch, one small commit each, tested where possible, then the security check. |
+| `/forge-ux` | | Keeps every screen calm, clear and consistent: the UX laws as checkable rules ([`forge-ux/laws.md`](plugin/forge-ux/laws.md)), a measure of how busy each screen is (`uxmeasure.mjs` and `uxcheck.py`), the fixes, and your house style turned into a usable design. Runs inside design, build and audit too. |
 | `/forge-launch` | | Landing page in your concept at your look level, prices in EUR with VAT, privacy policy, terms, cookie check, basic SEO, launch checklist. |
-| `/forge-docs` | readme, architecture, api, glossary, decisions, guide, comments | Documents an app that exists from its own code: a README that gets it running, the architecture in views with Mermaid diagrams that render on GitHub (context, layers, domain model, database, main flows as sequence diagrams, containers), the API, a glossary, decision records and a user guide in plain words. `docslint.py` checks diagrams, links, file names and placeholders. |
+| `/forge-docs` | readme, overview, architecture, api, glossary, decisions, guide, comments | Documents an app that exists from its own code, in two layers: for everyone a one-page overview with a screenshot and one plain picture of how it works, and the top of the README; then for developers a README that gets it running, the architecture in views with Mermaid diagrams that render on GitHub (context, layers, domain model, database, main flows as sequence diagrams, containers), the API, a glossary, decision records and a user guide in plain words. `docslint.py` checks diagrams, links, file names and placeholders. |
 
 ## The 3D scene kit
 
-`forge-design/scenes/` holds the scenes the look uses from level 4. Each is a starting point that
+`forge-design/scenes/` holds the scenes the look uses at level 3 (3D), and only then. Each is a starting point that
 the concept changes until it could only belong to your app; when no scene of the kit draws the
 concept's thing, your app gets a scene of its own on `stage.js`. A scene draws only what the app
 knows, puts life into what the screen already shows instead of covering it, and gets its own
@@ -339,9 +284,9 @@ copy and how to mount one in each stack.
 | `contour.js` | living contour lines, a map or a depth chart: flat or tilted in 3D (`view: "tilt"`), of invented land or of the app's own place from its `outline` (one lake, one trail, one plot), with places for the page's labels and a `phone` option |
 | `field.js` | tens of thousands of GPU particles in a slow current: round points, or streaks that turn with their path (`streak`: wind, rain, traffic, a school of fish), and a `phone` option |
 | `form.js` | a sculptural form of glowing strands (a ring, a knot, a coil) that breathes, turns and leans to the pointer |
-| `datascape.js` | the app's own numbers as 3D bars or ridgelines, with hover (look level 5, dashboard level 5) |
-| `depth.js`, `depth.css` | real depth with CSS 3D, no WebGL, no library: tilting cards, stacked panels, folds, a layered hero (from level 3) |
-| `journey.js` | the level-5 director: a scroll trip with a camera through chapters, of `form.js`, `field.js`, `datascape.js` or the app's own scene |
+| `datascape.js` | the app's own numbers as 3D bars or ridgelines, with hover (only when the user asks for a 3D data landscape) |
+| `depth.js`, `depth.css` | real depth with CSS 3D, no WebGL, no library: tilting cards, stacked panels, folds, a layered hero (look level 3) |
+| `journey.js` | the scroll-journey director, only on request: a scroll trip with a camera through chapters, of `form.js`, `field.js`, `datascape.js` or the app's own scene |
 
 ## The scripts
 
@@ -357,7 +302,7 @@ never a pass. `--json` gives machine-readable output.
 | --- | --- |
 | `gate.py {init,status,check,done,skip} ...` | the gate (above); 1 = refused |
 | `phasecheck.py PHASE [--since TIME] [--until TIME] [--mode MODE] [--json]` | the exit checks of one phase, from `phasecheck.json`; gate.py runs it |
-| `level.py {show,set,get,check} ...` | the levels: shows the table, records your choice with your words (`set look 4 --said 'niveau 4'`), checks a report and its evidence against it (`check look --report FILE --since TIME`; the gate gives its last go); 1 = no level yet, or the work is below it |
+| `level.py {show,set,get,check} ...` | the levels: shows the table, records your choice with your words (`set look 1 --said 'rustig graag'`), checks a report and its evidence against it (`check look --report FILE --since TIME`; the gate gives its last go); 1 = no level yet, or the work is below it |
 | `doccheck.py FILE [--template T] [--section S] [--no-sections] [--cases BUGS] [--specs P] [--rows A,B] [--names L] [--moved S] [--json]` | is a report filled in: no placeholder of its template left, text of its own in each section, the test cases, a file a line names, no item left in a section that must end empty; phasecheck runs it |
 | `workcheck.py {features,built,tokens,specs,compared,named,components} ... [--json]` | a phase's work files: the feature list, the design tokens, the end-to-end specs, the compared screenshots, the app's new name, a block per component with its states; phasecheck runs it |
 | `lookcheck.py looked FILE FOLDER [--since TIME] [--json]` or `lookcheck.py moved FOLDER... --level N\|auto [--domain look\|dashboard] [--since TIME] [--json]` | does the new look show? `looked`: each look item of improve.md names its report, and changed.py says VISIBLE CHANGE on its before and after shots; `moved`: the frames the level asks for are there, and they move; 1 = missing or still; phasecheck runs it |
@@ -389,7 +334,7 @@ never a pass. `--json` gives machine-readable output.
 
 Next to them: `restyle.md` is the method for building a picked look into an app that exists (the
 theme, the fonts, each component, one left edge, then screen by screen), `bars3d.css` draws bars
-with depth for dashboards at level 4 and 5, and `motioncount.json` and `motioncheck.json` hold the
+with depth for a dashboard when the user asks for it by name, and `motioncount.json` and `motioncheck.json` hold the
 rules of the two motion checks.
 
 **forge-build/**
@@ -434,6 +379,13 @@ rules of the two motion checks.
 | usage | what it does |
 | --- | --- |
 | `docslint.py PATH [--parts readme,architecture,...] [--json] [--fail-on L]` | the docs forge-docs wrote: each part's file, headings and diagrams, known and non-empty Mermaid blocks, links and file names that exist, no placeholder or secret-looking value; TO-FILL lines counted for the user |
+
+**forge-ux/**
+
+| usage | what it does |
+| --- | --- |
+| `uxmeasure.example.mjs BASE OUT.json [PATH ...] [--width PX] [--state FILE]` | copied into a project and run with node: opens each page at 1440 and 390 and counts what a person sees in the first screen (filled buttons, menu items, things to click, typefaces, text sizes and weights, strong colours, radii, shadows, endless motion, line length, fields) |
+| `uxcheck.py MEASURE.json [--fail-on L] [--allow RULE] [--json]` | holds those numbers to `ux.json`, each rule resting on a UX law of `laws.md`, with why and the fix; 1 = too busy or not consistent |
 
 **examples/**
 

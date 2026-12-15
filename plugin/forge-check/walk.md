@@ -11,14 +11,14 @@ Go down this list for every flow in Step 1 and keep the cases that apply, up to 
 
 | from level | cases |
 | --- | --- |
-| 3 | empty input; very long input (a 60 character name, a 300 character text); emoji and accents; wrong input for the field (letters in a number, "abc" as an email) |
-| 3 | text that looks like HTML or SQL: it comes back as plain text and never runs |
-| 3 | double click on submit (one record); back button and refresh mid-flow; an expired session |
-| 3 | a second user's data (must be invisible: 403 or 404; no accounts: a second browser sees none); mobile width (390px) |
-| 4 | the same form cases on every form of the app, built from the helpers below; slow network; offline; keyboard only; screen reader labels |
-| 5 | two tabs at once; time zones and summer time; hostile and oversized input on every field; the slow-network matrix ("Level 5" below) |
+| 2 | empty input; very long input (a 60 character name, a 300 character text); emoji and accents; wrong input for the field (letters in a number, "abc" as an email) |
+| 2 | text that looks like HTML or SQL: it comes back as plain text and never runs |
+| 2 | double click on submit (one record); back button and refresh mid-flow; an expired session |
+| 2 | a second user's data (must be invisible: 403 or 404; no accounts: a second browser sees none); mobile width (390px) |
+| 3 | the same form cases on every form of the app, built from the helpers below; slow network; offline; keyboard only; screen reader labels |
+| 3 | two tabs at once; time zones and summer time; hostile and oversized input on every field; the slow-network matrix ("Every route, every input" below) |
 
-At level 3 the cases go into the flow specs. From level 4, `../forge-check/edge.example.spec.ts`
+At level 2 the cases go into the flow specs. At level 3, `../forge-check/edge.example.spec.ts`
 gives a helper for each form case and one worked form: copy it to `e2e/edge.spec.ts`, or beside
 the specs of the app's own Playwright setup (the gate looks for `**/edge.spec.*`, never in
 node_modules or a folder whose name starts with a dot), change `FORM`, and add one `describe` per
@@ -45,16 +45,16 @@ form. A case that fails leaves `forge-work/test/evidence/<case>.png`: name it on
 | medium | broken with a workaround, or visibly wrong |
 | low | cosmetic |
 
-## PWA and offline (level 4)
+## PWA and offline (level 3)
 
 - `PWA: yes`: install, the offline page styled offline (its `/offline.css` comes from the worker's
   cache), and no signed-in page from the cache after logging out.
 - When plan.md says a static app works offline (profiles.md, "Working offline"), its pages open
   offline after one online visit.
 
-Both have a test in `../forge-check/e2e.example.spec.ts`. Below level 4 they go under "Not tested".
+Both have a test in `../forge-check/e2e.example.spec.ts`. Below level 3 they go under "Not tested".
 
-## Keyboard only (level 4)
+## Keyboard only (level 3)
 
 Every flow once with the keyboard alone: Tab and Shift+Tab to move, Enter and Space to press,
 Escape to close a dialog, the arrow keys in menus and tabs. Each control can be reached, in an
@@ -185,7 +185,7 @@ password), never on a seed or demo account: a locked demo account stops the othe
 user may use it themselves. No sign-up in the app: leave the case out and write it under "Not
 tested".
 
-## Level 5
+## Every route, every input (level 3)
 
 Each of these is a case in test-plan.md and, where a browser can do it, a spec:
 
@@ -303,8 +303,8 @@ last bug; `--build` fills in the commit. Paste the blocks above `## To check`, a
 
 ## The budget
 
-The walk measures speed from level 3, and a page over budget is a bug like any other. From level
-4 the budget is enforced: at the end no speed or size finding is left open, whatever its severity
+The walk measures speed from level 2, and a page over budget is a bug like any other. At level
+3 the budget is enforced: at the end no speed or size finding is left open, whatever its severity
 (`walkcheck.py --json --fail-on low` lists none with the rule `lcp_ms`, `cls`, `ttfb_ms`,
 `load_ms`, `transfer_bytes` or `requests`), unless the user agreed a looser limit (below). The
 other rules are medium or high already, but a page over the request budget is low: to file it as
@@ -335,7 +335,7 @@ when walkcheck.py finds nothing else. For real numbers, walk a production build 
 copy of the folder: `git worktree add --detach ../<app>-walk HEAD`, then there install, build and
 start it (next: `npm ci`, `npx next build`, `npx next start -p 3100`), with a copy of their `.env`
 files (never printed), and walk `http://localhost:3100`. Never `next build` in the folder whose dev
-server is running. Level 4 enforces the budget, and inside a `/forge` project the gate runs
+server is running. Level 3 enforces the budget, and inside a `/forge` project the gate runs
 walkcheck.py on walk.json: in both cases every walk is of such a production build, never of the
 dev server, and Step 7 takes its before and after shots with shots.mjs from the `Served:` address.
 The copy stays at the commit it was made from, and the fixes are new commits in the user's folder.
@@ -349,9 +349,9 @@ and write their words in test-plan.md under "Not tested".
 
 ## Rounds of screenshots
 
-Comparing rounds is level 4 and up. `FORGE_ROUND` names the folder of a walk's screenshots: `r1` for the first walk (the baseline),
-`r2` after the first round of fixes, and so on. walk.json is always the last walk. At level 4 and
-up there is always a round r2, also when nothing was fixed: the gate asks for both folders.
+Comparing rounds is level 3. `FORGE_ROUND` names the folder of a walk's screenshots: `r1` for the first walk (the baseline),
+`r2` after the first round of fixes, and so on. walk.json is always the last walk. At level 3
+there is always a round r2, also when nothing was fixed: the gate asks for both folders.
 
 `python3 ../forge-check/shotcheck.py forge-work/test/shots/r1 forge-work/test/shots/r2` compares
 the shots with the same name through `../forge-check/imgdiff.py`. A pair under `--min` (default 90)

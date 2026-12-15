@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Order desk: dense dashboard example</title>
-<!-- forge-design dashboard example: the dense "HUD" level. One file, no script, no external request.
+<!-- forge-design dashboard example: the dense layout (level 3, a screen watched all day). One file, no script, no external request.
      Every value on this page is example data for a made-up product and adds up: 606 orders in the
      strip, in the main chart, in the matrix and in the bars with depth (P-06, ../forge-design/bars3d.css).
      In a real app each number comes from a query. -->
@@ -112,7 +112,7 @@ th:first-child, td:first-child, .log td:nth-child(3), .log th:nth-child(3) { tex
   --bars3d-shade: black;
   --bars3d-on: var(--color-surface);       /* the panel's background: the crosshair passes behind a value */
   position: relative;
-  box-shadow: none;                        /* depth.css gives a tilt card a shadow; a HUD has none */
+  box-shadow: none;                        /* depth.css gives a tilt card a shadow; a dense panel has none */
 }
 .bars3d-plot {
   position: relative;

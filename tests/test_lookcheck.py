@@ -54,9 +54,9 @@ class LookedTests(Look):
     (VG1-N5: `report: package.json` passed), and with --since nothing of an earlier round counts (R63)."""
     SHOTS = "forge-work/improve/shots"
     IMPROVE = ("# Improve: Slotwise\n## To do\n## Fixed\n### A001 [high] Any user can open any invoice\ncommit: 9b1e2f4\n"
-               "### design [look] A redesign at level 4 (Showpiece)\nreport: forge-work/design/redesign.md   commits: "
+               "### design [look] A redesign at level 3 (3D)\nreport: forge-work/design/redesign.md   commits: "
                "4c1d2e0..a7f3b19\nproof:  changed.py: VISIBLE CHANGE on 8 of 8 pairs\n%s## Skipped\n"
-               "### motion [look] Motion and 3D at level 4\nwhy: the user chose design only\n## For you\n")
+               "### motion [look] Motion and 3D at level 3\nwhy: the user chose design only\n## For you\n")
 
     def looked(self, *more):
         code, checks, err = self.check("looked", "forge-work/improve.md", self.SHOTS, *more)
@@ -74,7 +74,7 @@ class LookedTests(Look):
         code, check, _ = self.looked()
         self.assertEqual((code, check["what"]), (1, "forge-work/improve.md: 1 look item(s) under ## Fixed, not built "
                                                     "and shown as forge-improve says"))
-        self.assertEqual(check["output"][0], "design [look] A redesign at level 4 (Showpiece): its report "
+        self.assertEqual(check["output"][0], "design [look] A redesign at level 3 (3D): its report "
                                              "forge-work/design/redesign.md is not a file in the project that holds "
                                              "something")
         self.assertRegex(check["output"][1], r"^changed\.py forge-work/improve/shots/before forge-work/improve/shots/"
@@ -148,8 +148,8 @@ class LookedTests(Look):
         """V3G1-N1: the gate runs each part's checks only for a heading that starts with design, motion or dashboard
         (picked() in phasecheck.py), so `### [look] The whole look` skipped every level and motion check."""
         self.shots("before", "after")
-        write(self.root, "forge-work/motion.md", "Level: 4 (Showpiece)\n")
-        for heading in ("[look] The whole look at level 4", "3D and motion [look]", "The look [look]", "Designs [look]"):
+        write(self.root, "forge-work/motion.md", "Level: 3 (3D)\n")
+        for heading in ("[look] The whole look at level 3", "3D and motion [look]", "The look [look]", "Designs [look]"):
             with self.subTest(heading=heading):
                 write(self.root, "forge-work/improve.md", "## Fixed\n### %s\nreport: forge-work/motion.md\n" % heading)
                 code, check, _ = self.looked()
@@ -171,7 +171,7 @@ class LookedTests(Look):
         self.assertEqual(self.looked()[0], 0)  # without --since: no round is known
         code, check, _ = self.looked("--since", SINCE)
         self.assertEqual((code, check["output"][:2]), (1, [
-            "design [look] A redesign at level 4 (Showpiece): its report forge-work/design/redesign.md is older than "
+            "design [look] A redesign at level 3 (3D): its report forge-work/design/redesign.md is older than "
             "the last go: it is an earlier round's",
             "changed.py %s/before %s/after: no pair of shots newer than the last go, so none of this round"
             % (self.SHOTS, self.SHOTS)]))
@@ -200,8 +200,8 @@ class LookedTests(Look):
 
 class MovedTests(Look):
     """W-forge-2: no check proved that anything moves or that a scene went live. From level 2 the entrance frames of a
-    screen (f1 to f4 at 390) must move; from look level 4, and at dashboard level 5, a scene's frames (s1 to s6 at
-    1440) too. One screen that moves is enough for each: a form may stay still."""
+    screen (f1 to f4 at 390) must move; at look level 3 (3D) a scene's frames (s1 to s6 at 1440) too, and a dashboard
+    never asks for them. One screen that moves is enough for each: a form may stay still."""
 
     def moved(self, *args):
         return self.check("moved", *args)
@@ -209,7 +209,7 @@ class MovedTests(Look):
     def test_entrance_frames_from_level_2(self):
         frames(self.root, "after")
         frames(self.root, "after", name="settings", moving=False)
-        for level in "234":  # at dashboard level 5 a scene too
+        for level in "23":  # a dashboard never asks for scene frames
             code, checks, _ = self.moved("after", "--level", level, "--domain", "dashboard")
             self.assertEqual((code, checks[0]["ok"]), (0, True), checks)
             self.assertEqual(checks[0]["what"], "dashboard level %s asks for the entrance frames f1 to f4 at 390, from "
@@ -243,21 +243,23 @@ class MovedTests(Look):
                 handle.write(png((30 * number, 0, 0)))
         self.assertEqual(self.moved("after", "--level", "2")[0], 1)
 
-    def test_a_live_scene_that_moves_from_look_level_4(self):
+    def test_a_live_scene_that_moves_at_look_level_3(self):
         frames(self.root, "after")
-        self.assertEqual([check["ok"] for check in self.moved("after", "--level", "3")[1]], [True])
-        code, checks, _ = self.moved("after", "--level", "4")
+        self.assertEqual([check["ok"] for check in self.moved("after", "--level", "2")[1]], [True])
+        code, checks, _ = self.moved("after", "--level", "3")
         self.assertEqual((code, [check["ok"] for check in checks]), (1, [True, False]))
-        self.assertEqual(checks[1]["what"], "look level 4 asks for the scene frames s1 to s6 at 1440, from level 4: none "
+        self.assertEqual(checks[1]["what"], "look level 3 asks for the scene frames s1 to s6 at 1440, from level 3: none "
                                             "in after")
         self.assertIn("--scene-frames <paths>, then changed.py --moves on its <name>-1440-s*.png", checks[1]["output"][-1])
         frames(self.root, "after", kind="s", moving=False)  # a scene stuck on its poster stands still
-        self.assertEqual(self.moved("after", "--level", "5")[1][1]["output"][0], "home-1440: nothing moves")
+        self.assertEqual(self.moved("after", "--level", "3")[1][1]["output"][0], "home-1440: nothing moves")
         frames(self.root, "after", name="map", kind="s")
-        code, checks, _ = self.moved("after", "--level", "5")
-        self.assertEqual((code, checks[1]["what"]), (0, "look level 5 asks for the scene frames s1 to s6 at 1440, from "
-                                                        "level 4: 1 of 2 screen(s) move in after"))
-        self.assertEqual(len(self.moved("after", "--level", "4", "--domain", "dashboard")[1]), 1)  # a scene at 5 only
+        code, checks, _ = self.moved("after", "--level", "3")
+        self.assertEqual((code, checks[1]["what"]), (0, "look level 3 asks for the scene frames s1 to s6 at 1440, from "
+                                                        "level 3: 1 of 2 screen(s) move in after"))
+        shutil.rmtree(os.path.join(self.root, "after"))
+        frames(self.root, "after")
+        self.assertEqual(len(self.moved("after", "--level", "3", "--domain", "dashboard")[1]), 1)  # never a scene
 
     def test_frames_of_an_earlier_round_do_not_count(self):
         frames(self.root, "after")
@@ -342,7 +344,7 @@ class CommandLineTests(Look):
         self.assertIn("café-\\u2192-390: something moves", out)
 
     def test_usage(self):
-        for argv in ([], ["moved", "after"], ["moved", "after", "--level", "6"], ["looked", "x"], ["judged", "x"],
+        for argv in ([], ["moved", "after"], ["moved", "after", "--level", "4"], ["looked", "x"], ["judged", "x"],
                      ["moved", "after", "--level", "2", "--since", "yesterday"]):
             with self.subTest(argv=argv), self.assertRaises(SystemExit) as stop, \
                     contextlib.redirect_stderr(io.StringIO()):

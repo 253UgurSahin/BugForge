@@ -7,10 +7,18 @@ are in `../forge/levels.md`): read them first.
 Changes the app: at the end the user opens a dashboard on their own data, as rich as the dashboard
 level asks and no richer. Reads `forge-work/plan.md` (or, on the user's own app, its schema, screens,
 styles and stack: `python3 ../forge-check/detect.py .`); writes the screen and `forge-work/dashboard.md`
-(Step 3.1). Recipes, the HUD, 3D bars, the data scene, the shots' sign-in: `../forge-design/dashboard.md`.
+(Step 3.1). Recipes, densities, the shots' sign-in: `../forge-design/dashboard.md`.
 
-The first thing you do: a level in the user's request ("niveau 3", "showpiece") is recorded at once,
-`python3 ../forge/level.py set dashboard 3 --said '<their words>'`. This part asks for the dashboard
+**First: does the user want a dashboard?** A dashboard is never a default. It is wanted when the
+user asked for one in their own words, or a dashboard level is on record (`python3
+../forge/level.py get dashboard` exits 0). Otherwise ask once, also in auto mode, in their language:
+"Do you want a dashboard (key numbers and charts on the app's own data)? Yes or no." (Dutch: "Wil
+je een dashboard (kerncijfers en grafieken op de eigen data van de app)? Ja of nee."). No yes:
+stop here, build nothing and write nothing; in `/forge` the dashboard phase is skipped with their
+words as the reason. A yes: go on.
+
+Then a level in the user's request ("niveau 2", "uitgebreid") is recorded at once,
+`python3 ../forge/level.py set dashboard 2 --said '<their words>'`. This part asks for the dashboard
 level only, never for the look's.
 
 - **Honest numbers.** Every number on the screen traces back to a table and a query. Never a number
@@ -42,8 +50,9 @@ Follow `../forge/rules.md` section 9 from the start.
 ## Step 2: the level
 
 1. `python3 ../forge/level.py get dashboard`. It prints the number and the name: work at that level.
-2. Exit 1: do Step 3.1, then ask the ONE question of `../forge/rules.md` section 10, "How far should
-   I go with the dashboard?" (Dutch: "Hoe ver moet ik gaan met het dashboard?"), with the lines that
+2. Exit 1: do Step 3.1, then ask the level question of `../forge/levels.md` ("The questions"),
+   "How much should the dashboard show? 1, 2 or 3" (Dutch: "Hoeveel moet het dashboard laten zien?
+   1, 2 of 3"), with the lines that
    `python3 ../forge/level.py show dashboard` prints (`--nl` in Dutch; the gallery in the BugForge
    repo has no dashboard example yet), and the reader of Step 3.2 in the same message.
    Record it: `python3 ../forge/level.py set dashboard N --said '<their words>'`. Asked in auto mode too.
@@ -51,15 +60,16 @@ Follow `../forge/rules.md` section 9 from the start.
    report), `Served:` under it; no other line starts with `Level:`. Build every row up to that level
    and nothing of the rows above.
 
-What each level adds to the ones below it (how each looks: `../forge-design/dashboard.md` sections 12 to 14):
+What each level adds to the ones below it (how each looks: `../forge-design/dashboard.md` section 12):
 
 | level | name | Dutch | what it adds | numbers | built with |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Subtle | Subtiel | 3 to 5 numbers, one chart, one table; calm | 3 to 5 | inline SVG (chart.py or the app's templates), CSS |
-| 2 | Polished | Verzorgd | + tiles with delta and sparkline; 2 or 3 charts; a period filter; every state designed | up to 7 | + skeletons and count-up with CSS and the Web Animations API |
-| 3 | Expressive | Expressief | + charts that draw in and morph between periods; drill-down; comparison; a value matrix or heat map; live refresh | up to 9 | + the motion tokens; no library |
-| 4 | Showpiece | Showpiece | + a dense HUD composition: a readout strip, panels joined by leader lines, a crosshair linked across charts, 3D-styled charts: CSS 3D or canvas, a sequence log | up to 9 | + CSS 3D or canvas 2D; no library |
-| 5 | Cinematic | Cinematisch | + a WebGL data scene: the app's own data as a 3D field (scenes/datascape.js of the scene kit); the camera moves when a filter changes; a plain table of the same data is always one key press away | up to 9 | + Three.js (installed locally) and the scene kit |
+| 1 | Simple | Eenvoudig | 3 to 5 numbers, one chart, one table; calm | 3 to 5 | inline SVG (chart.py or the app's templates), CSS |
+| 2 | Standard | Standaard | + tiles with delta and sparkline; 2 or 3 charts; a period filter; every state designed | up to 7 | + skeletons and count-up with CSS and the Web Animations API |
+| 3 | Rich | Uitgebreid | + charts that draw in and morph between periods; drill-down; comparison; a value matrix or heat map; live refresh | up to 9 | + the motion tokens; no library |
+
+Never 3D charts, gauges or a control-room look: they read worse. A 3D data landscape (reference
+section 14) only when the user asks for one by name.
 
 ## Step 3: who looks, which numbers, and "before"
 
@@ -107,18 +117,19 @@ in", "morphs", "drill-down"). A pipe inside a cell goes in backticks. Run `pytho
 
 ## Step 4: the layout
 
-Read `../forge-design/dashboard.md` (grid recipes, densities, the HUD). Write `## Layout`:
+Read `../forge-design/dashboard.md` (grid recipes, densities). Write `## Layout`:
 
 - **Reading order**: the most important number top left; tiles, then the main chart, then tables.
-- **Density**: `calm` at 1, `standard` at 2 and 3 (`dense` if watched all day), `dense` (the HUD) at 4, 5.
+- **Density**: `calm` at 1, `standard` at 2 and 3 (`dense` at 3 only if watched all day). Fewer
+  numbers and more space beat more panels (`../forge-ux/SKILL.md`).
 - **Responsive** to 390px: tiles in two columns, then one; panels stack in reading order; wide tables
-  scroll in their own box. **Light and dark** from the tokens, the brief's default first, a HUD too.
+  scroll in their own box. **Light and dark** from the tokens, the brief's default first, a dense screen too.
   A worked dense example (its structure, not its looks): `../forge-design/dashboard.example.html`.
 
 ## Step 5: the form per number
 
 Write `## Charts` from the chart chooser in the reference (section 1): per number the form and why.
-3D only from level 4, as a view next to a table ("bars with depth (CSS 3D) + table").
+Flat forms only: a 3D chart is a finding.
 
 ## Step 6: colours
 
@@ -161,13 +172,14 @@ meaning alone, and every series is told apart in greyscale (reference section 10
 **Level 2 adds** the tiles with change and sparkline, the period filter (GET parameters) and the
 skeleton and count-up of reference section 12. **Level 3 adds** draw-in and morph, drill-down
 through the same scoped query plus one filter, the comparison, the value matrix, and live refresh
-every 30 to 60 seconds that stops in a hidden tab and has a pause control. **Level 4 adds** the HUD
-of reference section 13, with no library; bars with depth from `../forge-design/bars3d.css`.
+every 30 to 60 seconds that stops in a hidden tab and has a pause control.
 
-**Level 5 adds** the data scene of reference section 14, without asking again: `npm install three`
-(or the app's own package manager, `../forge-design/motion.md` section 5; read its licence, run `python3
-../forge-check/deps.py .`), `../forge-design/scenes/datascape.js` and the kit files it needs copied into
-the app's scripts, fed through `setData` by the table's scoped query, mounted with `lazyScene`.
+**Only on request, never a level**: a 3D data landscape, when the user asked for one by name
+(reference section 14): `npm install three` (or the app's own package manager,
+`../forge-design/motion.md` section 5; read its licence, run `python3 ../forge-check/deps.py .`),
+`../forge-design/scenes/datascape.js` and the kit files it needs copied into the app's scripts, fed
+through `setData` by the table's scoped query, mounted with `lazyScene`, next to the flat chart and
+its table. Write their words under `## Built`.
 
 ## Step 8: every state
 
@@ -195,19 +207,20 @@ marks 3:1. `aria-live="polite"` on a short summary at most. Reduced motion: the 
 2. "After": each state file made again (signin.mjs: a session expires), then the before command of
    Step 3.4 exactly, into `forge-work/dashboard/after`. Then the motion, in a second run: `node
    forge-work/design/shots.mjs <URL> forge-work/dashboard/motion --viewport-only --state
-   forge-work/design/alice.json --frames --video <dashboard path>` (level 5: `--scene-frames` too;
-   other screens as in Step 3.4). Look at each at 390px and 1440px, light and dark: no overlap, no
+   forge-work/design/alice.json --frames --video <dashboard path>` (other screens as in Step 3.4;
+   a 3D data landscape the user asked for: `--scene-frames` too). Look at each at 390px and 1440px, light and dark: no overlap, no
    cut-off number, reading order holds.
 3. `python3 ../forge-design/changed.py forge-work/dashboard/before forge-work/dashboard/after` must
    say VISIBLE CHANGE. From level 2, `python3 ../forge-design/changed.py --moves
    forge-work/dashboard/motion/<name>-390-f[1-4].png` (`<name>` as in Step 3.4; the entrance frames
-   only: f5 to f7 differ by scrolling alone) must say that something moves; at level 5 also `--moves`
-   on its `<name>-1440-s*.png`: the scene moves. "No visible change" is never a finished run: find
+   only: f5 to f7 differ by scrolling alone) must say that something moves; with a 3D data
+   landscape also `--moves` on its `<name>-1440-s*.png`: the scene moves. "No visible change" is never a finished run: find
    which reason of rules.md section 9 it is, fix that first.
 4. No console errors: `DEMO_EMAIL=<the demo user's email> DEMO_PASSWORD=<its password> node
    forge-work/design/signin.mjs <URL> <dashboard path>` prints each error of that page and exits 1
    on any (per screen, its own reader's state file third). By hand: the "show as table" control,
-   the keyboard path; from level 5 also WebGL off (the poster shows) and reduced motion (one still).
+   the keyboard path; with a 3D data landscape also WebGL off (the poster shows) and reduced motion
+   (one still).
 
 ## Step 11: check and commit
 
@@ -215,8 +228,7 @@ marks 3:1. `aria-live="polite"` on a short summary at most. Reduced motion: the 
    name in the first cell), its where the file (from the project root) and line that does it (`| draws
    in and morphs | app/app/statistieken/Line.tsx:41 | stroke-dashoffset |`). Items: 1 numbers, chart,
    table; 2 sparkline, period filter, states; 3 draws in and morphs, drill-down, comparison, value
-   matrix, live refresh; 4 readout strip, leader lines, crosshair, 3D-styled charts, sequence log; 5
-   data scene, camera, table one key away. No file: build it. Leader lines: `none:` and why (section 7).
+   matrix, live refresh. No file: build it.
 2. `python3 ../forge-design/dashcheck.py forge-work/dashboard.md --level auto` and
    `python3 ../forge-design/dashbuilt.py forge-work/dashboard.md --level auto` exit 0 (each also reads
    every `dashboard-<screen>.md`; dashbuilt.py opens each place under `## Built`).

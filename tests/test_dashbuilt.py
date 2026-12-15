@@ -1,8 +1,8 @@
-"""Tests for forge-design/dashbuilt.py: each item of the dashboard level is named under ## Built with a file and
-line of the app's own, and the seven items that need certain code have it in a file named for them; what does not
+"""Tests for forge-design/dashbuilt.py: each item of the dashboard level (1 to 3) is named under ## Built with a file
+and line of the app's own, and the two items that need certain code have it in a file named for them; what does not
 count as a place (no such file, a line past the end, forge-work, node_modules, the scene kit's own files, outside
-the project); leader lines that a screen leaves out with why; one report per screen of numbers; --level N|auto; the
-exit codes and the JSON shape; and that steps/dashboard.md names every item."""
+the project); "none" never stands in for a place; one report per screen of numbers; --level N|auto; the exit codes
+and the JSON shape; and that steps/dashboard.md names every item."""
 
 import contextlib
 import io
@@ -33,17 +33,13 @@ APP = {  # a small app: each file holds the code its items need
                            "  return <button aria-keyshortcuts=\"t\">Show as table (T)</button>;\n}\n",
     "app/stats/scenes/datascape.js": "// the kit's own file, copied in\nexport function mount() {}\n",
 }
-ROWS = [  # item, where, how: every item of level 5 and below
+ROWS = [  # item, where, how: every item of level 3 and below
     ("numbers", "app/stats/page.tsx:3", "tiles"), ("chart", "app/stats/page.tsx:4", "orders per day"),
     ("table", "app/stats/page.tsx:5", "the orders behind it"), ("sparkline", "app/stats/Tiles.tsx:4", "per tile"),
     ("period filter", "app/stats/page.tsx:2", "GET ?period="), ("states", "app/stats/page.tsx:6", "skeleton, empty"),
     ("draws in and morphs", "app/stats/stats.css:2", "translateY"), ("drill-down", "app/stats/page.tsx:4", "a link"),
     ("comparison", "app/stats/page.tsx:4", "last week"), ("value matrix", "app/stats/page.tsx:5", "5 tints"),
-    ("live refresh", "app/stats/useLive.ts:2", "every 60 s"), ("readout strip", "app/stats/Tiles.tsx:2", "a dl"),
-    ("leader lines", "app/stats/page.tsx:3", "an SVG"), ("crosshair", "app/stats/page.tsx:4", "one index"),
-    ("3D-styled charts", "app/stats/stats.css:3", "faces with a side and a top"),
-    ("sequence log", "app/stats/page.tsx:5", "newest first"), ("data scene", "app/stats/Scene.tsx:3", "the kit's"),
-    ("camera", "app/stats/Scene.tsx:5", "eased"), ("table one key away", "app/stats/Scene.tsx:6", "T"),
+    ("live refresh", "app/stats/useLive.ts:2", "every 60 s"),
 ]
 
 
@@ -51,7 +47,7 @@ def built(rows=ROWS, head="| item | where | how |\n| --- | --- | --- |\n"):
     return "## Built\n\n" + head + "".join("| %s | %s | %s |\n" % row for row in rows)
 
 
-def report(section, level=5):
+def report(section, level=3):
     return "Level: %d\n\n## Numbers\n\nSee the table.\n\n%s\n## Checks\n\nAll exit 0.\n" % (level, section)
 
 
@@ -75,13 +71,13 @@ class Case(unittest.TestCase):
             code = dashbuilt.main(list(args))
         return code, out.getvalue(), err.getvalue()
 
-    def check(self, section, level=5, name="forge-work/dashboard.md"):
+    def check(self, section, level=3, name="forge-work/dashboard.md"):
         """(exit code, JSON report) for a report holding SECTION, at LEVEL."""
         code, out, err = self.run_main(self.write(name, report(section, level)), "--level", str(level), "--json")
         self.assertIn(code, (0, 1), err)
         return code, json.loads(out)
 
-    def rules(self, section, level=5):
+    def rules(self, section, level=3):
         return [(item["rule"], item["what"]) for item in self.check(section, level)[1]["findings"]]
 
     def without(self, item):
@@ -96,39 +92,40 @@ class Items(Case):
     def test_every_item_built_where_the_report_says_passes(self):
         code, data = self.check(built())
         self.assertEqual((code, data["findings"]), (0, []))
-        self.assertEqual(data["summary"], {"reports": 1, "items": 19, "built": 19, "high": 0, "failed": False})
-        self.assertEqual(data["level"], 5)
+        self.assertEqual(data["summary"], {"reports": 1, "items": 11, "built": 11, "high": 0, "failed": False})
+        self.assertEqual(data["level"], 3)
+        self.assertEqual({number for number, _, _, _, _ in dashbuilt.ITEMS}, {1, 2, 3})
         items = data["reports"][0]["items"]
         self.assertEqual([item["item"] for item in items], [item for _, item, _, _, _ in dashbuilt.ITEMS])
         self.assertEqual(sorted(items[0]), ["built", "item", "level", "places"])
         self.assertIn("app/stats/page.tsx:3", items[0]["places"])
 
     def test_only_the_items_up_to_the_level_count(self):
-        for level, count in ((1, 3), (2, 6), (3, 11), (4, 16), (5, 19)):
+        for level, count in ((1, 3), (2, 6), (3, 11)):
             with self.subTest(level=level):
                 code, data = self.check(built([row for row in ROWS if row[0] in [
                     item for number, item, _, _, _ in dashbuilt.ITEMS if number <= level]]), level)
                 self.assertEqual((code, data["summary"]["items"], data["summary"]["built"]), (0, count, count))
 
     def test_an_item_no_entry_names(self):
-        for item in ("crosshair", "data scene", "sparkline", "sequence log", "3D-styled charts", "drill-down"):
+        for item in ("comparison", "live refresh", "sparkline", "value matrix", "table", "drill-down"):
             with self.subTest(item=item):
                 found = self.rules(built(self.without(item)))
                 self.assertEqual([rule for rule, _ in found], ["no-item"])
                 self.assertIn("names the %s" % item, found[0][1])
-        self.assertEqual(self.rules(built(self.without("data scene")), 4), [], "level 5's items are not asked at 4")
+        self.assertEqual(self.rules(built(self.without("comparison")), 2), [], "level 3's items are not asked at 2")
 
     def test_a_report_without_built_is_a_finding(self):
         code, data = self.check("## Charts\n\nA line.\n")
         self.assertEqual((code, [item["rule"] for item in data["findings"]]), (1, ["no-built"]))
         self.assertIn("one row per item", data["findings"][0]["fix"])
 
-    def test_three_numbers_that_draw_in_are_not_level_5(self):
-        """The review's case: Level 5, three numbers whose forms draw in, nothing else: dashcheck passes it, this does not."""
+    def test_three_numbers_that_draw_in_are_not_level_3(self):
+        """The review's case: Level 3, three numbers whose forms draw in, nothing else: dashcheck passes it, this does not."""
         numbers = "## Numbers\n\n| number | definition | source | unit | form |\n| --- | --- | --- | --- | --- |\n" + \
                   "".join("| N%d | rows | `t` | rows | line, draws in |\n" % index for index in range(3))
-        code, out, _ = self.run_main(self.write("forge-work/dashboard.md", "Level: 5 (Cinematic)\n\n" + numbers),
-                                     "--level", "5")
+        code, out, _ = self.run_main(self.write("forge-work/dashboard.md", "Level: 3 (Rich)\n\n" + numbers),
+                                     "--level", "3")
         self.assertEqual(code, 1)
         self.assertIn("no ## Built section", out)
 
@@ -151,7 +148,7 @@ class Places(Case):
         cases["../outside.tsx:1"] = "outside the project"
         for place, why in cases.items():
             with self.subTest(place=place):
-                found = self.rules(built(self.replaced("crosshair", place)))
+                found = self.rules(built(self.replaced("comparison", place)))
                 self.assertEqual([rule for rule, _ in found], ["no-place"], found)
                 self.assertIn(why, found[0][1])
 
@@ -160,7 +157,7 @@ class Places(Case):
                       "./app/stats/page.tsx:4", "app\\stats\\page.tsx:4", "app/stats/page.tsx:4-6",
                       "app/stats/page.tsx:4:12"):
             with self.subTest(place=place):
-                self.assertEqual(self.rules(built(self.replaced("crosshair", place))), [])
+                self.assertEqual(self.rules(built(self.replaced("comparison", place))), [])
 
     def test_a_link_out_of_the_project_is_not_a_place(self):
         outside = tempfile.mkdtemp()
@@ -168,35 +165,30 @@ class Places(Case):
         with open(os.path.join(outside, "Chart.tsx"), "w", encoding="utf-8") as handle:
             handle.write("one\ntwo\n")
         symlink(self, os.path.join(outside, "Chart.tsx"), os.path.join(self.root, "app", "Chart.tsx"))
-        found = self.rules(built(self.replaced("crosshair", "app/Chart.tsx:1")))
+        found = self.rules(built(self.replaced("comparison", "app/Chart.tsx:1")))
         self.assertEqual([rule for rule, _ in found], ["no-place"])
         self.assertIn("outside the project", found[0][1])
 
     def test_the_code_an_item_needs_is_in_a_file_named_for_it(self):
-        cases = {"3D-styled charts": "app/stats/page.tsx:2", "data scene": "app/stats/page.tsx:2",
-                 "readout strip": "app/stats/page.tsx:2", "live refresh": "app/stats/stats.css:1",
-                 "draws in and morphs": "app/stats/page.tsx:1", "camera": "app/stats/Tiles.tsx:1",
-                 "table one key away": "app/stats/page.tsx:1"}
+        cases = {"live refresh": "app/stats/stats.css:1", "draws in and morphs": "app/stats/page.tsx:1"}
+        self.assertEqual(sorted(item for _, item, _, code, _ in dashbuilt.ITEMS if code), sorted(cases))
         for item, place in cases.items():
             with self.subTest(item=item):
                 found = self.rules(built(self.replaced(item, place)))
                 self.assertEqual([rule for rule, _ in found], ["no-code"], found)
                 self.assertIn("for the %s" % item, found[0][1])
-        both = "app/stats/page.tsx:2, app/stats/stats.css:3"
-        self.assertEqual(self.rules(built(self.replaced("3D-styled charts", both))), [], "any file named will do")
-        self.write("app/stats/Bars.tsx", "export const Bars = () => <canvas ref={(c) => c && c.getContext('2d')} />;\n")
-        self.assertEqual(self.rules(built(self.replaced("3D-styled charts", "app/stats/Bars.tsx:1"))), [], "a canvas")
+        both = "app/stats/page.tsx:2, app/stats/stats.css:2"
+        self.assertEqual(self.rules(built(self.replaced("draws in and morphs", both))), [], "any file named will do")
+        self.write("app/stats/Bars.tsx", "export const Bars = () => <rect ref={(r) => r && r.animate([{}], 300)} />;\n")
+        self.assertEqual(self.rules(built(self.replaced("draws in and morphs", "app/stats/Bars.tsx:1"))), [], ".animate(")
 
-    def test_leader_lines_a_screen_leaves_out_with_why(self):
-        for place in ("none: the side panels are not parts of the main chart", "none, P-02 to P-04 are not its splits"):
-            with self.subTest(place=place):
-                self.assertEqual(self.rules(built(self.replaced("leader lines", place)), 4), [])
-        for place in ("none", "none here", "not on this screen"):
-            with self.subTest(place=place):
-                found = self.rules(built(self.replaced("leader lines", place, how="")), 4)
-                self.assertEqual([rule for rule, _ in found], ["no-place"])
-        found = self.rules(built(self.replaced("crosshair", "none: there is no time axis on this screen")), 4)
-        self.assertEqual([rule for rule, _ in found], ["no-place"], "only leader lines may be left out")
+    def test_none_never_stands_in_for_a_place(self):
+        """No item of levels 1 to 3 may be left out: "none" and why is still no file and line of the app."""
+        for item in ("comparison", "sparkline", "value matrix"):
+            for place in ("none: there is no time axis on this screen", "none", "not on this screen"):
+                with self.subTest(item=item, place=place):
+                    found = self.rules(built(self.replaced(item, place, how="")))
+                    self.assertEqual([rule for rule, _ in found], ["no-place"])
 
 
 class Writing(Case):
@@ -205,10 +197,10 @@ class Writing(Case):
                  "  app/stats/page.tsx:4 and the table app/stats/page.tsx:5.\n"
                  "* Level 2: sparkline, period filter and states: app/stats/page.tsx:2\n\n"
                  "Level 3: draws in app/stats/stats.css:2; drill-down, comparison and the value matrix\n"
-                 "app/stats/page.tsx:4; live refresh app/stats/useLive.ts:2.\n\n"
-                 "1. Level 4: leader lines, the crosshair and the sequence log app/stats/page.tsx:3; charts in 3D\n"
-                 "   app/stats/stats.css:3.\n")
-        self.assertEqual(self.rules(prose, 4), [])
+                 "app/stats/page.tsx:4.\n\n"
+                 "1. Level 3, the rest: live refresh, every minute and on a return to the tab\n"
+                 "   app/stats/useLive.ts:2.\n")
+        self.assertEqual(self.rules(prose, 3), [])
 
     def test_a_table_row_names_its_item_by_its_first_cell_only(self):
         """The verifier's case: the period filter's and the states' own rows point nowhere, while the table row's how
@@ -221,11 +213,11 @@ class Writing(Case):
         self.assertIn("the period filter (level 2) has no file and line of the app: app/Filter.tsx:4 (no such file",
                       found[0][1])
         self.assertIn("the states (level 2)", found[1][1])
-        found = self.rules(built(self.replaced("chart", "app/stats/Nowhere.tsx:1")))
-        self.assertEqual([rule for rule, _ in found], ["no-place"], "the row of the 3D-styled charts does not stand in")
-        loose = [("the crosshair (P-01)" if name == "crosshair" else name, where, how) for name, where, how in ROWS]
+        found = self.rules(built(self.replaced("chart", "app/stats/Nowhere.tsx:1", how="tiles, table and comparison")))
+        self.assertEqual([rule for rule, _ in found], ["no-place"], "no other row stands in for the chart's own")
+        loose = [("the comparison (P-01)" if name == "comparison" else name, where, how) for name, where, how in ROWS]
         self.assertEqual(self.rules(built(loose)), [], "a first cell that holds the item's words names it")
-        other = [("P-01" if name == "crosshair" else name, where, "the crosshair" if name == "crosshair" else how)
+        other = [("P-01" if name == "comparison" else name, where, "the comparison" if name == "comparison" else how)
                  for name, where, how in ROWS]
         found = self.rules(built(other))
         self.assertEqual([rule for rule, _ in found], ["no-item"], "only the first cell of a row names its item")
@@ -233,9 +225,9 @@ class Writing(Case):
 
     def test_a_row_of_another_items_name_never_stands_in(self):
         """The verifier's near misses: the chart's row is "main chart", the numbers' "tiles", the table's "data table",
-        each pointing nowhere. The rows of the 3D-styled charts, the readout strip and the table one key away hold
-        their words, but are named for their own item: each near miss gives no-place, never a pass."""
-        for item, cell, level in (("chart", "main chart", 4), ("numbers", "tiles", 4), ("table", "data table", 5)):
+        each pointing nowhere. Other rows that hold their words are named for their own item: each near miss gives
+        no-place, never a pass."""
+        for item, cell, level in (("chart", "main chart", 3), ("numbers", "tiles", 3), ("table", "data table", 3)):
             with self.subTest(item=item):
                 rows = [(cell, "app/stats/Nowhere.tsx:1", how) if name == item else (name, where, how)
                         for name, where, how in ROWS]
@@ -245,63 +237,64 @@ class Writing(Case):
                               found[0][1])
         near = [("main chart" if name == "chart" else "tiles" if name == "numbers" else name, where, how)
                 for name, where, how in ROWS]
-        self.assertEqual(self.rules(built(near), 4), [], "a near miss that points to the app still names its item")
+        self.assertEqual(self.rules(built(near), 3), [], "a near miss that points to the app still names its item")
         alone = [row for row in ROWS if row[0] != "numbers"]
-        self.assertEqual([rule for rule, _ in self.rules(built(alone), 4)], ["no-item"], "the readout strip's row is "
-                         "its own, so the numbers need a row of theirs")
+        self.assertEqual([rule for rule, _ in self.rules(built(alone), 3)], ["no-item"], "the numbers need a row of "
+                         "their own")
 
     def test_comments_code_blocks_and_other_sections_do_not_count(self):
         hidden = "## Built\n\n<!--\n%s-->\n```\n%s```\n" % (built()[10:], built()[10:])
         self.assertEqual({rule for rule, _ in self.rules(hidden)}, {"no-item"})
         elsewhere = "## Notes\n\n" + built()[10:] + "\n## Built\n\nNothing yet.\n"
         self.assertEqual({rule for rule, _ in self.rules(elsewhere)}, {"no-item"})
-        self.assertEqual(self.rules(built() + "\n### Left\n\nThe camera: later.\n"), [])
+        self.assertEqual(self.rules(built() + "\n### Left\n\nThe comparison: later.\n"), [])
 
     def test_the_human_report(self):
-        path = self.write("forge-work/dashboard.md", report(built(self.without("crosshair")), 4))
-        code, out, err = self.run_main(path, "--level", "4")
+        path = self.write("forge-work/dashboard.md", report(built(self.without("comparison")), 3))
+        code, out, err = self.run_main(path, "--level", "3")
         self.assertEqual((code, err), (1, ""))
-        for part in ("HIGH", "where: %s:" % path, "why:", "fix:", "names the crosshair (level 4)",
-                     "15 of 16 items of dashboard level 4", "FAIL: 1 finding"):
+        for part in ("HIGH", "where: %s:" % path, "why:", "fix:", "names the comparison (level 3)",
+                     "10 of 11 items of dashboard level 3", "FAIL: 1 finding"):
             self.assertIn(part, out)
-        self.write("forge-work/dashboard.md", report(built(), 4))
-        code, out, _ = self.run_main(path, "--level", "4")
+        self.write("forge-work/dashboard.md", report(built(), 3))
+        code, out, _ = self.run_main(path, "--level", "3")
         self.assertEqual(code, 0)
-        self.assertIn("PASS: every item of level 4 and below is built", out)
+        self.assertIn("PASS: every item of level 3 and below is built", out)
 
 
 class Reports(Case):
     def test_each_screen_of_numbers_has_its_own_report_and_each_is_checked(self):
-        main = self.write("forge-work/dashboard.md", report(built(), 4))
-        self.write("forge-work/dashboard-admin.md", report(built(self.without("sequence log")), 4))
+        main = self.write("forge-work/dashboard.md", report(built(), 3))
+        self.write("forge-work/dashboard-admin.md", report(built(self.without("value matrix")), 3))
         self.write("forge-work/dashboard-old.txt", "not a report")
-        code, out, _ = self.run_main(main, "--level", "4", "--json")
+        code, out, _ = self.run_main(main, "--level", "3", "--json")
         data = json.loads(out)
         self.assertEqual(code, 1)
         self.assertEqual([os.path.basename(item["file"]) for item in data["reports"]], ["dashboard.md", "dashboard-admin.md"])
         self.assertEqual([os.path.basename(item["where"]).split(":")[0] for item in data["findings"]], ["dashboard-admin.md"])
         self.assertEqual(data["summary"]["reports"], 2)
-        other = self.run_main(os.path.join(self.root, "forge-work", "dashboard-admin.md"), "--level", "4", "--json")[1]
+        other = self.run_main(os.path.join(self.root, "forge-work", "dashboard-admin.md"), "--level", "3", "--json")[1]
         self.assertEqual(len(json.loads(other)["reports"]), 1, "only dashboard.md brings the others")
 
     def test_a_report_elsewhere_is_read_from_the_current_folder(self):
-        path = self.write("notes/dashboard.md", report(built(), 5))
+        path = self.write("notes/dashboard.md", report(built(), 3))
         here = os.getcwd()
         os.chdir(self.root)
         self.addCleanup(os.chdir, here)
-        self.assertEqual(self.run_main(path, "--level", "5")[0], 0)
+        self.assertEqual(self.run_main(path, "--level", "3")[0], 0)
 
 
 class Levels(Case):
     def test_auto_reads_the_dashboard_level_on_record(self):
-        self.write("forge-work/levels.json", json.dumps({"look": {"level": 5}, "dashboard": {"level": 2}}))
+        self.write("forge-work/levels.json", json.dumps({"look": {"level": 3}, "dashboard": {"level": 2}}))
         code, out, err = self.run_main(self.write("forge-work/dashboard.md", report(built(), 2)), "--level", "auto",
                                        "--json")
         self.assertEqual((code, json.loads(out)["level"]), (0, 2), err)
 
     def test_no_level_is_exit_2(self):
         path = self.write("forge-work/dashboard.md", report(built()))
-        for record in (None, {"look": {"level": 4}}, {"dashboard": {"level": 7}}, "{broken"):
+        for record in (None, {"look": {"level": 3}}, {"dashboard": {"level": 4}}, {"dashboard": {"level": 5}},
+                       {"dashboard": {"level": 7}}, "{broken"):
             with self.subTest(record=record):
                 if record is not None:
                     self.write("forge-work/levels.json", record if isinstance(record, str) else json.dumps(record))
@@ -331,10 +324,10 @@ class Exits(Case):
     def test_help_and_a_cp1252_pipe(self):
         code, out, _ = run_cp1252(SCRIPT, "--help")
         self.assertEqual(code, 0)
-        for part in ("Usage:", "Exit codes:", "## Built", "dashboard-<screen>.md", "leader lines"):
+        for part in ("Usage:", "Exit codes:", "## Built", "dashboard-<screen>.md", "live refresh"):
             self.assertIn(part, out)
-        path = self.write("forge-work/dashboard.md", report(built(self.replaced("crosshair", "app/café数.tsx:1"))))
-        code, out, err = run_cp1252(SCRIPT, path, "--level", "5")
+        path = self.write("forge-work/dashboard.md", report(built(self.replaced("comparison", "app/café数.tsx:1"))))
+        code, out, err = run_cp1252(SCRIPT, path, "--level", "3")
         self.assertEqual((code, err), (1, ""))
         self.assertIn("app/café\\u6570.tsx:1 (no such file", out)
 

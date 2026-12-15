@@ -9,7 +9,7 @@ Pages: / {{/pricing | none: prices on the service or product list | none: free}}
 Testimonials: {{none | the person, and the date of their written OK}}
 Runs at: {{http://localhost:8080, the compose stack built from this folder on branch forge/launch; service worker: none}}
 Concept: {{B (Bridge at night), as the Concept line of forge-work/design/brief.md names it}}
-Level: {{4 (Showpiece)}}
+Level: {{1 (Calm)}}
 
 <!-- Replace every {{...}}, then delete this comment. A business detail nobody gave you stays TO-FILL.
      Level: the look level as `python3 ../forge/level.py get look` prints it (level.py check look reads it).
@@ -21,8 +21,8 @@ Level: {{4 (Showpiece)}}
 
 In the brand voice, in the concept and at the level above. Tick each part once you saw it on the rebuilt stack.
 
-- [ ] Hero: the angle as headline (what, for whom), one line, one button. Levels 1 to 3: a screenshot of the new
-      app. Levels 4 and 5: the concept's 3D scene, loaded lazily, with a poster; the headline readable over it.
+- [ ] Hero: the angle as headline (what, for whom), one line, one button. Levels 1 and 2: a screenshot of the new
+      app. Level 3: the concept's 3D scene, loaded lazily, with a poster; the headline readable over it.
 - [ ] The problem: the top two "hate" themes from feedback.md (or the user's words), in your own words.
 - [ ] How it works: three steps of the core flow.
 - [ ] Features: the rows with original = no first (what others lack), then the rest; only rows with clone = yes.
@@ -120,9 +120,9 @@ What the user sees on their own screen (rules.md section 9 of the forge pack).
 
 - Before and after: forge-work/launch/shots/before and after; changed.py: {{VISIBLE CHANGE, 41% of home-1440-light.png}};
   --overflow and --contrast: {{no line}}
-- Moves: {{changed.py --moves on f1 to f4 of / (home-390-f[1-4].png): something moves; levels 4 and 5 also on
+- Moves: {{changed.py --moves on f1 to f4 of / (home-390-f[1-4].png): something moves; level 3 also on
   home-1440-s*.png: the hero scene moves | level 1: no frames taken}}
 - Clip: {{forge-work/launch/shots/motion/home-1440.webm | none (level 1)}}
 - motioncount.py --level auto: {{exit 0}}; level.py check look: {{exit 0}}
-- Walk of the new pages: {{round r2, walkcheck.py exit 0 | test level under 3: not walked}}
+- Walk of the new pages: {{round r2, walkcheck.py exit 0 | test level under 2: not walked}}
 - Told the user: {{the branch, the address, where to look first, the reduced-motion setting, how to go back}}

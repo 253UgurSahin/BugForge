@@ -8,12 +8,12 @@ does, or Tailwind's transition and animate- classes); a script that animates or 
 objects). An m- class no element carries is only on offer, and listed. Templates count (Blade, Twig, ERB, Pug ...).
 Several PATHs are one app (a monorepo's app and its packages). Skips node_modules, build and such, symlinks, 1 MB+.
 
---level N (the look level, 1 to 5) also asks for the features of that level and those below it (motioncount.json):
-1 reduced motion; 2 an entrance, a page transition or a count-up; 3 scroll-driven motion, CSS 3D or depth.js; 4 a
-WebGL scene (not depth.js), the pointer reaching it, a fallback (a data-scene-poster in the scene's container, up to
-six elements down or in a partial placed there; a branch for no WebGL); 5 journey.js, a shader of its own, a data
-hook. Comments, strings (but GLSL) and the kit's own files (in a *scene* folder) never count. --level sets --min (1:
-5, 2: 12, 3 to 5: 20); auto reads forge-work/levels.json in the first PATH or above it in its repo. MISSING first.
+--level N (the look level: 1 Calm, 2 Lively, 3 3D) also asks for the features of that level and those below it
+(motioncount.json): 1 reduced motion; 2 an entrance, a page transition or a count-up, and scroll-driven motion; 3 CSS
+3D or depth.js, a WebGL scene (not depth.js), the pointer reaching it, a fallback (a data-scene-poster in the scene's
+container, up to six elements down or in a partial placed there; a branch for no WebGL). Comments, strings (but GLSL)
+and the kit's own files (in a *scene* folder) never count. --level sets --min (1: 5, 2: 12, 3: 20); auto reads
+forge-work/levels.json in the first PATH or above it in its repo. MISSING first.
 
 Usage: python3 motioncount.py PATH [PATH ...] [--min N] [--level N|auto] [--json]   (. or apps/web packages/ui)
 Exit codes: 0 enough places move (--min, in 2 files or more) and every feature up to --level is there; 1 too few
@@ -71,8 +71,8 @@ def load_rules(path):
             sig["also"]), rule=re.compile(sig["rule"]) if "rule" in sig else None) for sig in item["signals"]])
             for item in data["features"]]
         signals = [((i, n), sig) for i, item in enumerate(features) for n, sig in enumerate(item["signals"])]
-        if set(data["min"]) != set("12345") or {s["view"] for _, s in signals} - {"style", "script", "markup"}:
-            raise ValueError("each level 1 to 5 needs a minimum and features, each with signals of a known view")
+        if set(data["min"]) != set("123") or {s["view"] for _, s in signals} - {"style", "script", "markup"}:
+            raise ValueError("each level 1 to 3 needs a minimum and features, each with signals of a known view")
         return {"min": {int(key): int(value) for key, value in data["min"].items()}, "kit": set(data["kit_files"]),
                 "features": features, "signals": signals, "ask": data["ask"],
                 "places": re.compile("|".join("(?:%s)" % item for item in data["places"] if item) or "(?!)", re.M)}
@@ -93,9 +93,9 @@ def level_on_record(root, ask):
         if linked or not os.path.isfile(path) or os.path.getsize(path) > MAX_BYTES:
             raise ValueError("it is a link, so it was not read: tell the user" if linked else "not there, or over 1 MB")
         level = json.loads(read(path))["look"]["level"]
-        if type(level) is int and 1 <= level <= 5:
+        if type(level) is int and 1 <= level <= 3:
             return level
-        raise ValueError("its look level is %r, not 1 to 5" % (level,))
+        raise ValueError("its look level is %r, not 1 to 3" % (level,))
     except (OSError, ValueError, LookupError, TypeError, RecursionError) as error:
         raise ValueError("No look level on record in forge-work/levels.json (%s). %s" % (error, ask))
 
@@ -264,7 +264,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("path", nargs="+", help="the app's folder (in a monorepo: also its workspace packages)")
     parser.add_argument("--min", type=int, metavar="N", help="places that must move (default: 5, or the level's)")
-    parser.add_argument("--level", choices=list("12345") + ["auto"], metavar="N|auto", help="the look level, or auto")
+    parser.add_argument("--level", choices=list("123") + ["auto"], metavar="N|auto", help="the look level, or auto")
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
     args = parser.parse_args(argv)
     try:

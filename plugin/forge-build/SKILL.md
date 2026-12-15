@@ -96,9 +96,16 @@ The build is not finished until the user has seen it on their own screen (rules.
   from, never in a worktree or a copy. Small commits, and
   `python3 ../forge-check/secretscan.py .` exits 0 before each one.
 - forge builds containers and never touches a server: no deploy, no SSH, no hosting account.
+- **Code by the book**: `../forge-check/craft.md`, "How the build uses this": use cases and domain
+  words first, a thin controller over one service method per use case, rules in the domain, data
+  behind the ORM or a repository, small named functions, a pattern only where its problem shows,
+  tests with the code. `python3 ../forge-check/craftcheck.py . --json` before each checkpoint: no
+  `medium` finding left.
+- **Screens by the UX rules**: one main action per screen, a short menu, one type scale and accent
+  (`../forge-ux/laws.md`); `../forge-ux/uxcheck.py` exits 0 on the main screens before the checkpoint.
 
 ## Next
 
 Each steps file ends with its own checkpoint: show it, at most 5 plain lines, and wait for the
-user's go. After build: the dashboard and motion parts of `/forge-design`, then
+user's go. After build: the dashboard (only after the user's yes) and motion parts of `/forge-design`, then
 `/forge-check test`. After pack: back to `/forge`, or done.

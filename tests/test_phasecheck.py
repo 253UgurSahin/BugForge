@@ -24,6 +24,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # so `-m unittest tests.x` works too
 from _load import ROOT, load, run_cp1252  # noqa: E402
 from test_motioncount import sample_app  # noqa: E402  (an app at each look level, as motioncount.py counts it)
+from test_walkcheck import walk as clean_walk  # noqa: E402  (a clean walk.json, as walk.spec.ts writes it)
 
 phasecheck = load("forge", "phasecheck")
 gate = load("forge", "gate")
@@ -137,7 +138,8 @@ PLAN = filled("forge-plan/plan.md", Profile="static", PWA="no", Mode="clone")
 CASES = "| case | flow | type | steps | expected | auto | result |\n| --- | --- | --- | --- | --- | --- | --- |\n" \
         "| F01-H1 | book a slot | happy | pick 10:00 | booked | e2e | pass |\n" \
         "| F01-E1 | | edge: slot taken | | message | e2e | fail B001 |\n"
-TEST_PLAN = re.sub(r"(?m)^\| case \|.*\n(?:\|.*\n)*", CASES, filled("forge-check/test-plan.md")).replace("Level: 3 (Standard)", "Level: 2 (Basic)")
+TEST_PLAN = re.sub(r"(?m)^\| case \|.*\n(?:\|.*\n)*", CASES, filled("forge-check/test-plan.md", Level="2 (Normal)"))
+WALK = json.dumps(clean_walk())  # the walk of every page, which test level 2 asks for (walkcheck.py exits 0)
 SPEC = "import { test } from '@playwright/test';\ntest('F01-H1 book a slot', async ({ page }) => {});\n"
 TOKENS = json.dumps(dict(json.loads(template("forge-design", "tokens.json")),
                          font={"sans": "IBM Plex Sans, system-ui, sans-serif", "mono": "ui-monospace, monospace"}))
@@ -148,9 +150,9 @@ CONCEPT = "<!doctype html><title>Slotwise: concept A</title><main><h1>Today: 12 
 REVIEW = "# Look review: Slotwise\nServed: docker compose on http://localhost:8080\n\n" \
          "## Round 1 (2026-10-27, commit 3f2a1c9, judge: fresh eyes)\n| screen | score / 22 | no | weakest things | " \
          "fixes |\n| --- | --- | --- | --- | --- |\n| home | 19 | | the stat row is loud | stat row in text-muted |\n"
-BUILD_LOG = "# Build log\nLevel: 2 (Polished)\n\n| ID | date | status | what | notes |\n| --- | --- | --- | --- | --- |\n" \
+BUILD_LOG = "# Build log\nLevel: 2 (Lively)\n\n| ID | date | status | what | notes |\n| --- | --- | --- | --- | --- |\n" \
             "| S01 | 2026-10-27 | done | booking page | |\n"
-SECURITY = "# Security check\nDate: 2026-10-27\nLevel: 3 (Standard)\nVerdict: PASS\nCounts: 0 critical, 0 high, 1 medium, 0 low\n\n" \
+SECURITY = "# Security check\nDate: 2026-10-27\nLevel: 2 (Normal)\nVerdict: PASS\nCounts: 0 critical, 0 high, 1 medium, 0 low\n\n" \
            "## What was checked\n- secretscan, codecheck, deps (npm), headers (http://localhost:8080), trackers\n\n" \
            "## Coverage\n| OWASP 2021 | result |\n| --- | --- |\n| A03 Injection | ok: codecheck, flowcheck |\n\n" \
            "## Findings\n### X001 [medium] Login has no rate limit\nwhere: app/login.ts:12\n\n" \
@@ -191,7 +193,7 @@ INSPECT = "# Inspect: slotwise.example\nDate: 2026-10-27   Pages: 1   Mode: own 
           "has no label.\n\n## What was checked\n- Pages: https://slotwise.example/. headers.py, pagecheck.py\n\n" \
           "## Findings\n### I001 [medium] The email field has no label\nwhere: https://slotwise.example/, line 40\n\n" \
           "## Not checked\n- Lighthouse: Chrome is not installed.\n"
-DASHBOARD = "Level: 2 (Polished)\n# Dashboard: Slotwise\nDate: 2026-10-27\n\n## Audience\nThe salon owner, each morning.\n\n" \
+DASHBOARD = "Level: 2 (Standard)\n# Dashboard: Slotwise\nDate: 2026-10-27\n\n## Audience\nThe salon owner, each morning.\n\n" \
             "## Numbers\n| number | definition | source | unit | period | compared with | form |\n" \
             "|---|---|---|---|---|---|---|\n| Bookings | confirmed bookings | bookings.status | count | this week | " \
             "last week | number with a sparkline |\n\n## Layout\nStandard density, 12 columns, one column at 390px.\n\n" \
@@ -204,16 +206,16 @@ DASHBOARD = "Level: 2 (Polished)\n# Dashboard: Slotwise\nDate: 2026-10-27\n\n## 
 DASHBOARD_HTML = "<form method=get><select name=week></select></form>\n<dl><dt>Bookings</dt><dd>12</dd></dl>\n" \
                  "<svg role=img><title>Bookings this week</title></svg>\n<svg role=img><title>Per day</title></svg>\n" \
                  "<table><caption>Bookings</caption></table>\n<p class=empty>No bookings yet.</p>\n"
-MOTION ="Level: 2 (Polished)\n# Motion: Slotwise\nDate: 2026-10-27\n\n## Direction\nCalm: motion only where a state changes.\n\n" \
+MOTION ="Level: 2 (Lively)\n# Motion: Slotwise\nDate: 2026-10-27\n\n## Direction\nCalm: motion only where a state changes.\n\n" \
          "## Inventory\n| screen | moment | motion | why |\n|---|---|---|---|\n| S03 | booking saved | toast slides " \
          "in | feedback |\n\n## Tokens\nduration fast 120ms, base 200ms; ease out.\n\n## Libraries\nNone: CSS " \
          "only.\n\n## Checks\nmotioncheck.py exit 0. Reduced motion checked at 390px and 1440px.\n"
 LEVELS = json.dumps({part: {"level": level, "said": "niveau %d" % level, "at": "2026-10-27T09:00:00+00:00"}
-                     for part, level in (("look", 2), ("dashboard", 2), ("test", 2), ("secure", 3))})
+                     for part, level in (("look", 2), ("dashboard", 2), ("test", 2), ("secure", 2))})
 
 
 def levels(**chosen):
-    """LEVELS with the levels CHOSEN (look=4) in place of its own."""
+    """LEVELS with the levels CHOSEN (look=3) in place of its own."""
     return json.dumps(dict(json.loads(LEVELS), **{part: {"level": level, "said": "niveau %d" % level,
                                                          "at": "2026-10-27T09:00:00+00:00"}
                                                   for part, level in chosen.items()}))
@@ -221,7 +223,8 @@ MOTION_CSS = "@keyframes rise { from { opacity: 0; transform: translateY(8px); }
              "@media (prefers-reduced-motion: no-preference) {\n" + "".join(
                  "  .%s { transition: opacity 200ms; }\n" % name for name in
                  ("btn", "card", "toast", "dialog", "tab", "nav", "chip", "row", "m-enter", "m-stagger", "m-lift")) + \
-             "  .hero { animation: rise 400ms both; }\n  @view-transition { navigation: auto; }\n}\n"
+             "  .hero { animation: rise 400ms both; }\n  @view-transition { navigation: auto; }\n" \
+             "  .reveal { animation: rise linear both; animation-timeline: view(); }\n}\n"
 MOTION_HTML = "<title>Slotwise</title>\n<main class=\"m-enter\"><ul class=\"m-stagger\"><li class=\"m-lift\">10:00</li></ul></main>\n"
 IMPROVE = "# Improve: Slotwise\nDate: 2026-10-27   Branch: forge/improve-20261027   Started from: main at 3f2a1c9\n" \
           "Picked: A001. The user said: \"fix A001\"\n\n## To do\n## Fixed\n### A001 [high] Any logged-in user can " \
@@ -260,7 +263,7 @@ PASSING = {
     "plan": lambda root: (write(root, "forge-work/plan.md", PLAN),
                           write(root, "forge-work/features.csv", FEATURES)),
     "design": lambda root: (write(root, "forge-work/design/tokens.json", TOKENS),
-                            write(root, "forge-work/design/brief.md", filled("forge-design/brief.md", Level="2 (Polished)")),
+                            write(root, "forge-work/design/brief.md", filled("forge-design/brief.md", Level="2 (Lively)")),
                             write(root, "forge-work/levels.json", LEVELS),
                             write(root, "forge-work/design/components.md", COMPONENTS),
                             write(root, "forge-work/design/world.md", "# The world of Slotwise\nA salon's week.\n"),
@@ -278,13 +281,14 @@ PASSING = {
                             write(root, "index.html", MOTION_HTML), write(root, "src/style.css", MOTION_CSS),
                             shown(root, "forge-work/motion-shots"), frames(root, "forge-work/motion-shots/after")),
     "test": lambda root: (write(root, "forge-work/test-plan.md", TEST_PLAN), write(root, "forge-work/bugs.md", BUGS),
-                          write(root, "e2e/f01-book.spec.ts", SPEC), write(root, "forge-work/levels.json", LEVELS)),
+                          write(root, "e2e/f01-book.spec.ts", SPEC), write(root, "forge-work/levels.json", LEVELS),
+                          write(root, "forge-work/test/walk.json", WALK)),
     "diff": lambda root: (write(root, "forge-work/features.csv", FEATURES), write(root, "forge-work/bugs.md", BUGS),
                           write(root, "forge-work/parity.md", PARITY)),  # Step 4 writes parity.md last
     "brand": lambda root: (write(root, "forge-work/brand.json", BRAND_JSON), write(root, "forge-work/brand.md", BRAND),
                            write(root, "forge-work/design/tokens.json", TOKENS),
                            write(root, "index.html", "<title>Slotwise</title>\n"), shown(root, "forge-work/brand/shots")),
-    "launch": lambda root: (write(root, "forge-work/launch.md", filled("forge-launch/launch.md", Level="2 (Polished)")),
+    "launch": lambda root: (write(root, "forge-work/launch.md", filled("forge-launch/launch.md", Level="2 (Lively)")),
                             write(root, "public/og.png", "not really a PNG\n"),
                             write(root, "forge-work/brand.json", BRAND_JSON),  # forge-design brand's, for the sweep
                             write(root, "forge-work/levels.json", LEVELS),  # the look level, and the app at that level
@@ -613,12 +617,12 @@ class PhaseTests(Checks):
                 self.finish(phase)
                 write(self.root, "forge-work/%s.md" % phase, example(phase))
                 if phase == "improve":
-                    write(self.root, "forge-work/levels.json", levels(look=4))
-                    write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 4 (Showpiece)\n")
+                    write(self.root, "forge-work/levels.json", levels(look=3))
+                    write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 3 (3D)\n")
                     shown(self.root, "forge-work/improve/shots")
-                    # design at level 4 builds motion and 3D too (forge-improve Step 2): its report and the app
-                    write(self.root, "forge-work/motion.md", MOTION.replace("Level: 2 (Polished)", "Level: 4 (Showpiece)"))
-                    for name, text in sample_app(4, 20).items():
+                    # design at level 3 builds motion and 3D too (forge-improve Step 2): its report and the app
+                    write(self.root, "forge-work/motion.md", MOTION.replace("Level: 2 (Lively)", "Level: 3 (3D)"))
+                    for name, text in sample_app(3, 20).items():
                         write(self.root, name, text)
                     shown(self.root, "forge-work/improve/shots", parts=("before-frames", "after-frames"),
                           name="home-390-f2.png")
@@ -628,7 +632,7 @@ class PhaseTests(Checks):
                 if phase == "improve":  # with that motion as its own item, as Step 2 asks, the example passes too
                     text = example(phase)
                     write(self.root, "forge-work/improve.md", text if "### motion" in text else text.replace(
-                        "## Skipped\n", "### motion [look] Motion at level 4, with the redesign\nreport: "
+                        "## Skipped\n", "### motion [look] Motion at level 3, with the redesign\nreport: "
                                         "forge-work/motion.md\n## Skipped\n"))
                     out = self.assert_passes(phase)
                     self.assertIn("forge-design/motioncount.py . --level auto exits 0", out)
@@ -638,7 +642,7 @@ class PhaseTests(Checks):
         self.assert_passes("compare")
 
     def test_dashboard_names_where_each_item_of_its_level_is_built(self):
-        """A Level line and a numbers table are not a level 4 or 5 dashboard: ## Built must tie each item of the
+        """A Level line and a numbers table are not a level 2 or 3 dashboard: ## Built must tie each item of the
         level to a file and line of the app, in dashboard.md and in each dashboard-<screen>.md next to it."""
         self.finish("dashboard")
         self.assert_passes("dashboard")
@@ -653,7 +657,7 @@ class PhaseTests(Checks):
         self.assert_fails("dashboard", "dashbuilt.py forge-work/dashboard.md --level auto exits 1")
         write(self.root, "forge-work/dashboard-admin.md", DASHBOARD)
         self.assert_passes("dashboard")
-        write(self.root, "forge-work/levels.json", levels(dashboard=4))
+        write(self.root, "forge-work/levels.json", levels(dashboard=3))
         self.assert_fails("dashboard", "dashbuilt.py forge-work/dashboard.md --level auto exits 1")
 
     def test_brand(self):
@@ -695,7 +699,7 @@ class PhaseTests(Checks):
                 self.assert_fails("secure", "needs exactly one line `Verdict: PASS`")
         report = template("forge-check", "steps/secure.md").split("```markdown\n")[1].split("```\n")[0]
         report = re.sub(r"\d+ high", "0 high", report.replace("Verdict: FAIL", "Verdict: PASS"))
-        report = re.sub(r"(?m)^Level: .*$", "Level: 3 (Standard)", report)  # the level on record in LEVELS
+        report = re.sub(r"(?m)^Level: .*$", "Level: 2 (Normal)", report)  # the level on record in LEVELS
         write(self.root, "forge-work/security.md", report)
         self.assert_passes("secure")  # forge-check secure's own report format passes
 
@@ -1032,8 +1036,8 @@ class ShownTests(Checks):
 
 class MovedTests(Checks):
     """W-forge-2: stills never proved that anything moves, or that a scene went live: a plain landing page passed the
-    motion, dashboard and launch gates. From level 2 a screen's entrance frames must move (lookcheck.py moved); from
-    look level 4, and at dashboard level 5, a scene's frames too."""
+    motion, dashboard and launch gates. From level 2 a screen's entrance frames must move (lookcheck.py moved); at
+    look level 3 (3D) a scene's frames too, never for a dashboard."""
 
     def test_entrance_frames_that_are_missing_or_still_fail(self):
         for phase, folder in (("dashboard", "forge-work/dashboard/motion"), ("motion", "forge-work/motion-shots/after"),
@@ -1051,27 +1055,23 @@ class MovedTests(Checks):
                     os.remove(path)
                 self.assert_fails(phase, "from level 2: none in %s" % folder, "--frames <paths>")
 
-    def test_a_scene_must_go_live_and_move_from_look_level_4(self):
+    def test_a_scene_must_go_live_and_move_at_look_level_3(self):
         self.finish("motion")
-        write(self.root, "forge-work/levels.json", levels(look=4))
-        write(self.root, "forge-work/motion.md", MOTION.replace("Level: 2 (Polished)", "Level: 4 (Showpiece)"))
-        self.assert_fails("motion", "look level 4 asks for the scene frames s1 to s6 at 1440, from level 4: none in "
+        write(self.root, "forge-work/levels.json", levels(look=3))
+        write(self.root, "forge-work/motion.md", MOTION.replace("Level: 2 (Lively)", "Level: 3 (3D)"))
+        self.assert_fails("motion", "look level 3 asks for the scene frames s1 to s6 at 1440, from level 3: none in "
                                     "forge-work/motion-shots/after", "--scene-frames <paths>")
         frames(self.root, "forge-work/motion-shots/after", kind="s", moving=False)  # a scene stuck on its poster
-        self.assert_fails("motion", "from level 4: nothing moves in them", "home-1440: nothing moves")
+        self.assert_fails("motion", "from level 3: nothing moves in them", "home-1440: nothing moves")
         frames(self.root, "forge-work/motion-shots/after", kind="s")
-        self.assertIn("ok    look level 4 asks for the scene frames s1 to s6 at 1440, from level 4: 1 of 1 screen(s) "
+        self.assertIn("ok    look level 3 asks for the scene frames s1 to s6 at 1440, from level 3: 1 of 1 screen(s) "
                       "move", self.run_main("motion")[1])  # motioncount still fails: this app has no WebGL scene
 
-    def test_the_dashboard_asks_for_a_scene_at_level_5_only(self):
+    def test_the_dashboard_never_asks_for_a_scene(self):
         self.finish("dashboard")
-        write(self.root, "forge-work/levels.json", levels(dashboard=4))
-        self.assertNotIn("scene frames", self.run_main("dashboard")[1])
-        write(self.root, "forge-work/levels.json", levels(dashboard=5))
-        self.assertIn("FAIL  dashboard level 5 asks for the scene frames s1 to s6 at 1440, from level 5: none in "
-                      "forge-work/dashboard/motion", self.run_main("dashboard")[1])
-        frames(self.root, "forge-work/dashboard/motion", kind="s")
-        self.assertIn("ok    dashboard level 5 asks for the scene frames", self.run_main("dashboard")[1])
+        for number in (2, 3):
+            write(self.root, "forge-work/levels.json", levels(dashboard=number, look=3))
+            self.assertNotIn("scene frames", self.run_main("dashboard")[1])
 
 
 class DesignWorkTests(Checks):
@@ -1116,14 +1116,14 @@ class DesignWorkTests(Checks):
 class LookLevelTests(Checks):
     """The look level is a promise in both directions (rules.md section 10), and the gate checks it in each report of
     the look (R09): the brief in every mode, build-log.md, motion.md and launch.md. Launch also counts the motion of
-    that level in the app, so motion skipped at level 4 cannot end in an app without its 3D (R64)."""
+    that level in the app, so motion skipped at level 3 cannot end in an app without its 3D (R64)."""
 
     def test_design_needs_the_brief_in_every_mode_at_the_level_on_record(self):
         self.finish("design")
         for mode in ("clone", "idea"):
             self.assert_passes("design", "--mode", mode)
-        write(self.root, "forge-work/design/brief.md", filled("forge-design/brief.md", Level="4 (Showpiece)"))
-        self.assert_fails("design", "forge-work/design/brief.md needs exactly one line `Level: 2 (Polished)`",
+        write(self.root, "forge-work/design/brief.md", filled("forge-design/brief.md", Level="3 (3D)"))
+        self.assert_fails("design", "forge-work/design/brief.md needs exactly one line `Level: 2 (Lively)`",
                           "why: forge-design design, Output: level.py check look", args=("--mode", "clone"))
         self.remove("forge-work/design/brief.md")
         out = self.assert_fails("design", "forge-work/design/brief.md is missing", args=("--mode", "clone"))
@@ -1136,22 +1136,22 @@ class LookLevelTests(Checks):
                 shutil.rmtree(self.root, ignore_errors=True)
                 os.makedirs(self.root)
                 self.finish(phase)
-                write(self.root, name, read(os.path.join(self.root, name)).replace("Level: 2 (Polished)", "Level: 3"))
-                self.assert_fails(phase, "%s needs exactly one line `Level: 2 (Polished)`" % name, args=("--mode", "idea"))
+                write(self.root, name, read(os.path.join(self.root, name)).replace("Level: 2 (Lively)", "Level: 3"))
+                self.assert_fails(phase, "%s needs exactly one line `Level: 2 (Lively)`" % name, args=("--mode", "idea"))
 
     def test_a_build_on_the_users_own_app_in_its_own_look_has_no_look_level(self):
         """forge-build build, The level: a feature added to the user's own app in its own look logs `Level: none`.
         That build runs outside the gate's modes, so with no mode known the gate does not ask for the level."""
         self.finish("build")
-        write(self.root, "forge-work/build-log.md", BUILD_LOG.replace("Level: 2 (Polished)", "Level: none, the app's "
+        write(self.root, "forge-work/build-log.md", BUILD_LOG.replace("Level: 2 (Lively)", "Level: none, the app's "
                                                                        "own look"))
         self.assert_passes("build")
-        self.assert_fails("build", "needs exactly one line `Level: 2 (Polished)`", args=("--mode", "clone"))
+        self.assert_fails("build", "needs exactly one line `Level: 2 (Lively)`", args=("--mode", "clone"))
 
     def test_launch_counts_the_motion_and_3d_of_the_look_level(self):
         self.finish("launch")
-        write(self.root, "forge-work/levels.json", levels(look=4))
-        write(self.root, "forge-work/launch.md", filled("forge-launch/launch.md", Level="4 (Showpiece)"))
+        write(self.root, "forge-work/levels.json", levels(look=3))
+        write(self.root, "forge-work/launch.md", filled("forge-launch/launch.md", Level="3 (3D)"))
         self.assert_fails("launch", "motioncount.py . --level auto exits 1: it found problems",
                           "why: forge-launch, Step 2: build exactly what that level asks")  # no WebGL scene
 
@@ -1161,14 +1161,14 @@ class ImproveLookTests(Checks):
     """Improve mode has no design, motion or dashboard phase: forge-improve builds the look the user picked, and the
     gate checks what each look item under ## Fixed names (R37, R63). R63: a redesign at level 4 listed there, with no
     report, no shots and the app unchanged, passed."""
-    DESIGN = ("### design [look] A redesign at level 4 (Showpiece)\nreport: forge-work/design/redesign.md   commits: "
+    DESIGN = ("### design [look] A redesign at level 3 (3D)\nreport: forge-work/design/redesign.md   commits: "
               "4c1d2e0..a7f3b19\nproof:  changed.py: VISIBLE CHANGE on 1 of 1 pairs\n")
-    MOTION_ITEM = "### motion [look] Motion and 3D at level 4 (Showpiece)\nreport: forge-work/motion.md\n"
+    MOTION_ITEM = "### motion [look] Motion and 3D at level 3 (3D)\nreport: forge-work/motion.md\n"
 
     def setUp(self):
         super().setUp()
         self.finish("improve")
-        write(self.root, "forge-work/levels.json", levels(look=4))
+        write(self.root, "forge-work/levels.json", levels(look=3))
 
     def pick(self, *items):
         write(self.root, "forge-work/improve.md", IMPROVE.replace("## Skipped\n", "".join(items) + "## Skipped\n"))
@@ -1181,26 +1181,26 @@ class ImproveLookTests(Checks):
                           "why: forge-improve, Step 6")
 
     def test_a_design_pick_with_its_report_shots_and_frames_passes(self):
-        """Design at level 2 to 5 builds motion too (forge-improve Step 4: also --frames): its entrance frames move and
-        from level 4 its scene's frames too (W-forge-2). The motion count runs for a motion item only."""
+        """Design at level 2 and 3 builds motion too (forge-improve Step 4: also --frames): its entrance frames move and
+        at level 3 its scene's frames too (W-forge-2). The motion count runs for a motion item only."""
         self.pick(self.DESIGN)
-        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 4 (Showpiece)\n")
+        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 3 (3D)\n")
         shown(self.root, "forge-work/improve/shots")
-        self.assert_fails("improve", "look level 4 asks for the entrance frames f1 to f4 at 390, from level 2: none in "
+        self.assert_fails("improve", "look level 3 asks for the entrance frames f1 to f4 at 390, from level 2: none in "
                                      "forge-work/improve/shots/after-frames", "why: forge-improve, Step 7: --moves")
         frames(self.root, "forge-work/improve/shots/after-frames")
         frames(self.root, "forge-work/improve/shots/after-frames", kind="s")
         out = self.assert_passes("improve")
         self.assertIn("forge-design/motioncount.py . --level auto skipped: no ### motion under ## Fixed of "
                       "forge-work/improve.md", out)
-        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 2 (Polished)\n")
-        self.assert_fails("improve", "forge-work/design/redesign.md needs exactly one line `Level: 4 (Showpiece)`")
+        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 2 (Lively)\n")
+        self.assert_fails("improve", "forge-work/design/redesign.md needs exactly one line `Level: 3 (3D)`")
 
     def test_only_the_parts_this_run_picked_are_checked(self):
         """VG5-N1: an older dashboard.md or motion.md, from a run before, is not this run's pick. Their checks wait for
         a look item of that part under ## Fixed; one under ## Skipped does not count."""
         write(self.root, "forge-work/dashboard.md", DASHBOARD.replace("src/dashboard.html:4", "Chart.tsx:4"))
-        write(self.root, "forge-work/motion.md", MOTION.replace("Level: 2 (Polished)", "Level: 5"))
+        write(self.root, "forge-work/motion.md", MOTION.replace("Level: 2 (Lively)", "Level: 3"))
         write(self.root, "forge-work/improve.md", IMPROVE.replace("## For you\n", self.MOTION_ITEM + "why: the user "
                                                                   "chose the findings only\n## For you\n"))
         out = self.assert_passes("improve")
@@ -1220,7 +1220,7 @@ class ImproveLookTests(Checks):
         frames(self.root, "forge-work/improve/shots/after-frames", kind="s")
         self.assert_fails("improve", "its report package.json is not its look report, forge-work/design/redesign.md")
         self.pick(self.DESIGN)
-        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 4 (Showpiece)\n")
+        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 3 (3D)\n")
         self.assert_passes("improve")
         old = glob.glob(os.path.join(self.root, "forge-work", "improve", "shots", "*", "*.png"))
         for path in old + [os.path.join(self.root, "forge-work", "design", "redesign.md")]:
@@ -1229,7 +1229,7 @@ class ImproveLookTests(Checks):
         self.assert_fails("improve", "its report forge-work/design/redesign.md is older than the last go",
                           "forge-work/improve/shots/after: no pair of shots newer than the last go",
                           "home-390: from before the last go", args=since)
-        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 4 (Showpiece)\n")
+        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 3 (3D)\n")
         shown(self.root, "forge-work/improve/shots")
         frames(self.root, "forge-work/improve/shots/after-frames")
         frames(self.root, "forge-work/improve/shots/after-frames", kind="s")
@@ -1239,7 +1239,7 @@ class ImproveLookTests(Checks):
         """VG1-N1: forge-design motion Step 9.2 leaves a finding in the app's older code under ## Checks when it is
         not small and safe to fix, so on the user's own app the gate stops at a high one only. /forge's motion
         phase, on an app forge built, keeps --fail-on medium."""
-        self.pick(self.MOTION_ITEM.replace("level 4 (Showpiece)", "level 2 (Polished)"))
+        self.pick(self.MOTION_ITEM.replace("level 3 (3D)", "level 2 (Lively)"))
         write(self.root, "forge-work/levels.json", LEVELS)
         for name, text in (("forge-work/motion.md", MOTION), ("index.html", MOTION_HTML), ("src/style.css", MOTION_CSS),
                            ("src/old/bar.css", ".bar { transition: width 200ms; }\n")):  # the last: from before
@@ -1254,19 +1254,19 @@ class ImproveLookTests(Checks):
         """V3G1-N1: `### [look] The whole look` counted as a look item, but the part checks run only for a heading
         that starts with design, motion or dashboard: a redesign.md at level 2, with look 4 on record and no frames,
         passed. Two spaces after ### read as one, in lookcheck.py and in the part checks alike."""
-        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 2 (Polished)\n")
+        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 2 (Lively)\n")
         shown(self.root, "forge-work/improve/shots")
         self.pick(self.DESIGN.replace("### design [look] A redesign", "### [look] The whole look"))
-        self.assert_fails("improve", "[look] The whole look at level 4 (Showpiece): name its part first: ### design "
+        self.assert_fails("improve", "[look] The whole look at level 3 (3D): name its part first: ### design "
                                      "[look], ### motion [look] or ### dashboard [look] (forge-improve Step 2)")
         self.pick(self.DESIGN.replace("### design", "###  design"))
-        self.assert_fails("improve", "forge-work/design/redesign.md needs exactly one line `Level: 4 (Showpiece)`",
+        self.assert_fails("improve", "forge-work/design/redesign.md needs exactly one line `Level: 3 (3D)`",
                           "the entrance frames f1 to f4 at 390, from level 2: none in")
 
     def test_a_high_motion_finding_stops_improve(self):
         """V3G1-N5: at --fail-on high an older medium finding may stay (Step 9.2), but an animation with no
         prefers-reduced-motion rule anywhere in the app still stops the run."""
-        self.pick(self.MOTION_ITEM.replace("level 4 (Showpiece)", "level 2 (Polished)"))
+        self.pick(self.MOTION_ITEM.replace("level 3 (3D)", "level 2 (Lively)"))
         write(self.root, "forge-work/levels.json", LEVELS)
         write(self.root, "forge-work/motion.md", MOTION)
         write(self.root, "index.html", MOTION_HTML)
@@ -1289,7 +1289,7 @@ class ImproveLookTests(Checks):
 
     def test_after_shots_that_are_missing_or_show_no_change_fail(self):
         self.pick(self.DESIGN)
-        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 4 (Showpiece)\n")
+        write(self.root, "forge-work/design/redesign.md", "# Redesign: Slotwise\nLevel: 3 (3D)\n")
         shown(self.root, "forge-work/improve/shots", after=(255, 255, 255))
         self.assert_fails("improve", "forge-work/improve/shots/after exits 1: NO VISIBLE CHANGE in any pair",
                           "the app was not rebuilt or restarted", "why: forge-improve, Step 6")
@@ -1303,7 +1303,7 @@ class ImproveLookTests(Checks):
 
     def test_a_motion_pick_is_counted_at_the_look_level(self):
         self.pick(self.MOTION_ITEM)
-        write(self.root, "forge-work/motion.md", MOTION.replace("Level: 2 (Polished)", "Level: 4 (Showpiece)"))
+        write(self.root, "forge-work/motion.md", MOTION.replace("Level: 2 (Lively)", "Level: 3 (3D)"))
         write(self.root, "index.html", MOTION_HTML)
         write(self.root, "src/style.css", MOTION_CSS)
         shown(self.root, "forge-work/improve/shots", after=(255, 255, 255))  # the stills: the page at rest
@@ -1311,7 +1311,7 @@ class ImproveLookTests(Checks):
         frames(self.root, "forge-work/improve/shots/after-frames")  # the entrance moves; there is no scene
         self.assert_fails("improve", "motioncount.py . --level auto exits 1: it found problems",
                           "why: forge-improve, Step 6: each look item moves to Fixed with its checks passing",
-                          "the scene frames s1 to s6 at 1440, from level 4: none in forge-work/improve/shots/after-frames")
+                          "the scene frames s1 to s6 at 1440, from level 3: none in forge-work/improve/shots/after-frames")
         write(self.root, "forge-work/levels.json", LEVELS)  # the same app at look level 2 passes
         write(self.root, "forge-work/motion.md", MOTION)
         self.assertIn("motioncheck.py . --fail-on high exits 0", self.assert_passes("improve"))
@@ -1406,7 +1406,7 @@ class SinceTests(Checks):
                 self.assert_fails(phase, "%s is older than the last go (%s)" % (name, go), args=("--since", go))
 
     def test_the_levels_evidence_from_before_the_last_go_does_not_count(self):
-        """R13: the build's own /forge-check secure leaves sbom.json behind (from level 4 also the probe). The secure
+        """R13: the build's own /forge-check secure leaves sbom.json behind (at level 3 also the probe). The secure
         phase runs the check again in full (forge/SKILL.md): a new security.md next to the build's SBOM fails."""
         self.finish("secure")
         go = "2026-10-27T09:51:44+00:00"

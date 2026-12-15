@@ -84,18 +84,18 @@ files, so run status first, in the project root). Show the user an exit 2 messag
   with none named, one named after the idea beside this one, said in the plan. Improve: their own repo.
 - Tell the user in two lines what comes: the phases, a checkpoint after each, nothing deployed.
   Then ask, in one message, the two things only they can say (skip what their request answered):
-  1. **How far**, from 1 to 5 (rules.md section 10), for each part their request left open: one level
-     for those or one each, with `python3 ../forge/level.py show <part>` and where the examples are.
-  2. **How to work**: a go after every phase, or auto mode (below).
+  1. **How far**, for what the request left open (`../forge/levels.md`, "The questions"): the look
+     (1 Calm, the usual pick; 2 Lively; 3 3D), a dashboard yes or no, test and security (2 or 3).
+  2. **How to work**: a go after every phase, or auto mode (below). Unsure of their language: ask it too.
 
 ## Step 2: start
 
 1. In the project root: `python3 ../forge/gate.py init --mode <mode> --about '<the URL, idea or repo, as
    the user said it>'`. Exit 1: a forge state is there already, so resume (below). `--force` (only when
    the user asks) forgets every approval, and test, diff, secure, audit, inspect and improve run again.
-2. Record each level in the user's words, the request's first: `python3 ../forge/level.py set all <n> --said
-   '<their words>'` for one with no part, else `set <part> <n>` ("uiterlijk niveau 5" is the look's alone). Then
-   the answer: `set <part> <n>` for each part asked. In a project, secure is never below 3 and test never below 2.
+2. Record each level in the user's words, the request's first: `python3 ../forge/level.py set <part> <n> --said
+   '<their words>'` ("rustig" is the look's). In a project, test and secure are never below 2 (Normal). No
+   dashboard wanted: skip the dashboard phase when it comes, with their words as the reason.
 3. `forge-work/` holds notes, reports and screenshots and never ships: `init` writes its `.gitignore`.
 4. Scope: when the user says a domain is theirs (their live app, a staging site), ask the question
    in rules.md section 3. Only after a clear yes, write `forge-work/scope.json`
@@ -106,8 +106,8 @@ files, so run status first, in the project root). Show the user an exit 2 messag
 Repeat until `status` says all phases are done:
 
 1. `python3 ../forge/gate.py status`. It names the next phase and the skill to run for it.
-2. An optional phase (`*`): say in one line what it adds and ask: run it or skip it? Skip only on the
-   user's say-so (`skip <phase> --reason '<their reason>'`), motion only at look level 1 (rules.md 10).
+2. An optional phase (`*`): say in one line what it adds and ask: run it or skip it (the dashboard: the
+   start's yes or no). Skip only on the user's say-so (`skip <phase> --reason '<their reason>'`), motion only at look level 1 (rules.md 10).
 3. Run the phase with that skill (for example `/forge-check secure`), every step of its steps file.
    A stop in the middle of a skill (the three concepts, the name pick and, outside auto mode, the
    vertical slice) waits for the user too, but it is not the phase's go.
@@ -127,7 +127,7 @@ zelf"), at the start or later. Keep those words: every `done <phase> --auto` rec
 - Steps 3.5 and 3.6 change: when `check` passes, run `done <phase> --auto '...'`, give the user the
   checkpoint's lines as a report, and go straight on to the next phase.
 - Optional phases run, unless the user said at the start which to leave out (then `skip`, with
-  their words as the reason). Choices that are cheap to change you make yourself and write down; a
+  their words as the reason). The dashboard is the exception: it runs only after the user's yes. Choices that are cheap to change you make yourself and write down; a
   fact only the user can give is a `TO-FILL` line, named under "For you" (rules.md section 7).
 - You still stop where `../forge/rules.md` section 7 says: secure's go, a `Verdict: FAIL` of secure, an
   accepted risk, a `[wontfix]`, a rotated secret, the scope question, tests that can empty a database, a level

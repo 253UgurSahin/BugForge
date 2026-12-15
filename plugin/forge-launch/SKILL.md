@@ -3,8 +3,8 @@ name: forge-launch
 description: >-
   Gets the app forge built ready for its first visitors, inside the app
   itself: a landing page on its own route in the stack profile, built in the
-  concept the user picked at their look level (the page a 3D hero belongs
-  on), prices in EUR including VAT read from the app's database, with the
+  concept the user picked at their look level (at look level 3 the page a
+  3D hero belongs on), prices in EUR including VAT read from the app's database, with the
   checkout and tests to match, a privacy policy that names every processor
   trackers.py finds, terms with the consumer rules, a cookie notice only when
   something non-essential is set, the Dutch business details to verify (KvK
@@ -65,14 +65,14 @@ Also for this skill:
 ## Step 2: the landing page
 Public, no login, full HTML from the server (link previews skip JavaScript). It is the app's front door, built in
 the concept the user picked (the `Concept:` line of `forge-work/design/brief.md`, and its tokens) at the look level.
-**The level.** `python3 ../forge/level.py get look` prints it. Exit 1, none yet: ask the one question of rules.md
-section 10 (the lines of `python3 ../forge/level.py show look`, and where the examples are), also in auto mode, and
-record it: `python3 ../forge/level.py set look <n> --said '<their words>'`. Then build exactly what that level asks,
+**The level.** `python3 ../forge/level.py get look` prints it. Exit 1, none yet: ask the look question of
+`../forge/levels.md` ("The questions": the lines of `python3 ../forge/level.py show look`, and where the examples
+are), also in auto mode, and record it: `python3 ../forge/level.py set look <n> --said '<their words>'`. Then build exactly what that level asks,
 never less and never more, and write `Level: N` in launch.md. What each level adds, and what the first screen
 shows at rest at 1440 and 390 wide: the look table and "What each look level shows" in `../forge/levels.md`.
 
-Level 4 and 5: the hero scene belongs on this page. When `/forge-design motion` built one, mount that same scene
-here; else build it as `../forge-design/motion.md` sections 9 and 10 say, wired as the profile's "3D scene" line in
+Level 3: the hero scene belongs on this page. When `/forge-design motion` built one, mount that same scene
+here; else build it as `../forge-design/motion.md` section 9 says, wired as the profile's "3D scene" line in
 `../forge-plan/profiles.md` says (lazy, client only, with a poster). Build every part under `## Landing page` in
 launch.md and tick each one you saw on the rebuilt stack. Then show the user the page, before and after.
 
@@ -150,11 +150,11 @@ In the profile's test runner and with Playwright (as in `../forge-check/e2e.exam
 2. **After** shots with the same flags plus `--overflow --contrast` into `forge-work/launch/shots/after`, with no line
    "wide", "low contrast" or "console"; `python3 ../forge-design/changed.py forge-work/launch/shots/before
    forge-work/launch/shots/after` must say VISIBLE CHANGE (exit 1: find the reason in rules.md section 9; exit 2 is
-   never a pass). From level 2, `--frames --video` of `/` into `forge-work/launch/shots/motion` (from level 4 with
+   never a pass). From level 2, `--frames --video` of `/` into `forge-work/launch/shots/motion` (at level 3 with
    `--scene-frames`): `changed.py --moves` on its `home-390-f[1-4].png`, and on `home-1440-s*.png` (the hero scene),
    says something moves. `python3 ../forge-design/motioncount.py . --level auto` and `python3 ../forge/level.py check
    look --report forge-work/launch.md` exit 0. Write it all under `## Shown`.
-3. **Walk** the new pages when `python3 ../forge/level.py get test` says 3 or more: add them to
+3. **Walk** the new pages when `python3 ../forge/level.py get test` says 2 or more: add them to
    `forge-work/test/routes.json` and walk the next round as `../forge-check/steps/test.md` Step 6 says (its findings
    are bugs, fixed there); `python3 ../forge-check/walkcheck.py forge-work/test/walk.json` exits 0.
 

@@ -20,11 +20,12 @@ under `## Original brand colours` in components.md, for brand's sweep only.
 ## Read the app, and how it runs
 
 - **Say the plan first** (own app), in three lines, before you read anything: what you will do, in
-  which order, how long until the three previews (about half an hour at levels 1 to 3, an hour at 4
-  and 5), and that the app changes only after the pick. A level in the request: record it now.
+  which order, how long until the three previews (about half an hour at levels 1 and 2, an hour at 3), and that the app changes only after the pick. A level in the request: record it now.
 - **A new app**: plan.md; clone mode also recon.md and its shots (sizes and layout only). **The
   user's own app**: its screens, words, brand and stack (`python3 ../forge-check/detect.py .`). Keep
   what is theirs and good (a logo, a colour, a font, its own icons, a voice): the brief's `## Keep`.
+  A house style is the start, not a template: adapt what breaks the UX rules and list what you kept
+  and changed (`../forge-ux/SKILL.md`, "A house style the user gives"); literal only on their say-so.
 - **What the user looks at** (own app, before any change, rules.md section 9): what serves their
   local URL, from which folder and branch, and what cache sits in front. Write it under `## How it
   runs`, the first section of redesign.md (review.md, "The redesign report"). Cannot tell: ask.
@@ -46,16 +47,17 @@ under `## Original brand colours` in components.md, for brand's sweep only.
 - **Then write `forge-work/design/world.md`**, as `../forge-design/concepts.md` section 1 says
   (rivals: two or three public home pages, to see what they all do; take nothing; offline, say so).
 
-## The level
+## The questions
 
-Record a level the request gives (`python3 ../forge/level.py set look N --said '<their words>'`), or
-ask the one question, as `../forge-design/SKILL.md` ("The level") says (the whole look: the
-dashboard's too), also in auto mode, before the concepts. Then do exactly what the look table of
-`../forge/levels.md` asks, never less and never more; it shapes the concepts and the specs (the kit,
-from `depth.js` at level 3 up: `../forge-design/scenes.md`). Write `Level: N (Name)` in the brief
-and redesign.md. Motion and 3D are built with `../forge-design/steps/motion.md`: in `/forge`'s
-motion phase, or right after Build for the whole look and for design alone at level 2 to 5 on the
-user's own app (what those levels add is motion's work; Build says how; tell the user in one line).
+Record what the request gives (`python3 ../forge/level.py set look N --said '<their words>'`), or
+ask the questions of `../forge-design/SKILL.md` ("The questions, asked once"): how much it moves
+(1 Calm, the usual pick; 2 Lively; 3 3D), whether they want a dashboard (only on an app with numbers),
+and their house style. Also in auto mode, before the concepts. Then do exactly what the look table
+of `../forge/levels.md` asks, never less and never more; it shapes the concepts and the specs (the
+scene kit only at level 3: `../forge-design/scenes.md`). Write `Level: N (Name)` in the brief and
+redesign.md. Motion and 3D are built with `../forge-design/steps/motion.md`: in `/forge`'s motion
+phase, or right after Build for the whole look and for design alone at level 2 or 3 on the user's
+own app (what those levels add is motion's work; Build says how; tell the user in one line).
 
 ## Three concepts
 
@@ -64,8 +66,7 @@ each a small moving preview of the app's main screen with its real words, under
 `forge-work/design/concepts/a/`, `b/` and `c/`, on one board made from
 `../forge-design/concepts.example.html`. Check the board, tell the user how to open it, give them
 `forge-work/design/concepts/board.png`, and ask one question: "Which one: A, B or C, or a mix?"
-From level 4, and at level 3 when a preview loads `depth.js`, the board needs the server of its
-section 3 (from a file the 3D stays blank): give the user `http://127.0.0.1:<port>/`, not the path.
+At level 3 the board needs the server of its section 3 (from a file the 3D stays blank): give the user `http://127.0.0.1:<port>/`, not the path.
 
 Stop and wait for the answer. This stop holds in auto mode: taste is the user's, and a look is
 costly to undo. Nothing below starts before the choice.
@@ -194,10 +195,11 @@ shoot it through that address in each theme at 1440 and 390 (`../forge-design/re
   into `forge-work/design/shots/check`, never `before`, looked at; `--overflow` exits 0; the accent
   only where the brief puts it; the served `theme-color` is a colour. **Progress**, after the shell:
   the main screen before and after in one image; then one line per screen.
-- **The whole look** (and design alone at level 2 to 5, without the dashboard unless the user named
-  it): when the screens are done, go straight on with `../forge-design/steps/motion.md` at the same
-  level, then `../forge-design/steps/dashboard.md` for each screen of numbers (its Step 3.1),
-  without stopping between the parts. No new questions: the brief decides. The before shots, Judge
+- **The whole look** (and design alone at level 2 or 3): when the screens are done, go straight on
+  with `../forge-design/steps/motion.md` at the same level, and, only when the user said yes to a
+  dashboard, `../forge-design/steps/dashboard.md` for each screen of numbers (its Step 3.1),
+  without stopping between the parts. No dashboard wanted: the data screens get the new style
+  (tokens, components) and nothing more. No new questions: the brief decides. The before shots, Judge
   and Show cover the whole look, once, so:
   - motion.md: skip Step 1 (its count before came with the before shots), Step 8 and its Next; of
     Step 9 do items 1, 2, 4 and 5, and of item 3 the `--reduced` stills, the click proof where links
@@ -214,9 +216,11 @@ shoot it through that address in each theme at 1440 and 390 (`../forge-design/re
 Take shots of the app as it is now. With an Agent or Task tool a separate subagent judges them,
 with only what `../forge-design/review.md` section 2 lists (this round's stills, the brief, the
 level's line and its row, the theme it opens in, the generic look, the before stills); without one,
-score them yourself with its rubric. Fix in the tokens or the component, never per screen, and go
-again: up to three rounds, in `forge-work/design/review.md`. The whole look (and design alone at
-level 2 to 5 on the user's own app) gets this one judge, at the end, with motion scored in the same
+score them yourself with its rubric. Before each round, the UX check of `../forge-ux/SKILL.md`
+("Check a screen") on the built screens: `uxcheck.py --fail-on medium` exits 0, or each finding left
+is one the user allowed. Fix in the tokens or the component, never per screen, and go again: up to
+three rounds, in `forge-work/design/review.md`. The whole look (and design alone at level 2 or 3 on
+the user's own app) gets this one judge, at the end, with motion scored in the same
 rounds from the frames.
 
 ## Show
@@ -249,7 +253,7 @@ those in the `## Theme` code block (it is the mapping), and in clone mode its `#
 colours` lists the original's colours. Also `world.md`, `concepts/` with `board.png`, `review.md`
 once judged, and on the user's own app `specimen/` with its shots and `redesign.md` (review.md, "The
 redesign report"). `python3 ../forge/level.py check look --report forge-work/design/brief.md` must
-exit 0; for the whole look, and design alone at level 2 to 5 on the user's own app, also
+exit 0; for the whole look, and design alone at level 2 or 3 on the user's own app, also
 `python3 ../forge-design/motioncount.py . --level auto` (the places and features of the level).
 
 ## Next

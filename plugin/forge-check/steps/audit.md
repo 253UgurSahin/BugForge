@@ -125,12 +125,17 @@ user chooses there. Only for an app with screens, and only on the user's own mac
    its section 2 says when the session has an Agent or Task tool, else yourself as its section 3
    says. There is no design brief yet: in its place give two lines, what the app is for and who uses
    it. Read the PNGs; never judge from the code. Check "The generic look" list in review.md too.
-5. **Motion in the code.** `python3 ../forge-design/motioncount.py . --level 1`, then `--level 2`
-   and up while it exits 0: the highest that passes is the look level the code reaches now (none:
-   "below level 1"). Exit 2: write it under "Not checked". This is a measurement, not the user's
+5. **Calm and consistent.** The UX check of `../forge-ux/SKILL.md` ("Check a screen") on the same
+   screens: `node forge-work/ux/uxmeasure.mjs <address> forge-work/ux/measure.json <paths>` and
+   `python3 ../forge-ux/uxcheck.py forge-work/ux/measure.json --json`. Each `medium` or `high`
+   finding becomes an L finding with its law (too many filled buttons, a long menu, eight text sizes,
+   small body text), so `/forge-improve` can offer "make it calm" as a pick.
+6. **Motion in the code.** `python3 ../forge-design/motioncount.py . --level 1`, then `--level 2`
+   and up to 3 while it exits 0: the highest that passes is the look level the code reaches now
+   (none: "below level 1"). Exit 2: write it under "Not checked". This is a measurement, not the user's
    level: do not ask the level question here and do not record one. When `python3 ../forge/level.py
    get look` exits 0, write the level on record next to it.
-6. **Findings.** Number them L001, L002 and so on, on their own: each screen under 18 of 22, each
+7. **Findings.** Number them L001, L002 and so on, on their own: each screen under 18 of 22, each
    line scored 0, and each item of "The generic look" you saw, with the screen and the shot's path
    in `where`. One finding per problem, with every screen it shows on.
 

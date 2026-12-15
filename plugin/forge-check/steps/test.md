@@ -46,15 +46,13 @@ mid-run for more: what only the user can do goes into the checkpoint.
 | level | steps (each level includes the ones below it) | the gate asks for |
 | --- | --- | --- |
 | 1 Quick | 0, 1, 2 (no unit tests), 3 (the smoke spec), plaincheck.py (Step 4), 5, 6, 7 | nothing more |
-| 2 Basic | + unit tests, a spec per flow, 4 with the plain walk | nothing more |
-| 3 Standard | + edge and negative cases, the second user, the walk | `forge-work/test/walk.json` |
-| 4 Thorough | + edge.spec.ts, PWA, keyboard, round r2, shotcheck.py | `**/edge.spec.*`, `forge-work/test/shots/r1/*.png` and `r2/*.png` |
-| 5 Exhaustive | + "Level 5" in walk.md | nothing more |
+| 2 Normal | + unit tests, a spec per flow, 4 with the plain walk, edge and negative cases, the second user, the walk | `forge-work/test/walk.json` |
+| 3 Thorough | + edge.spec.ts, PWA, keyboard, round r2, shotcheck.py, "Every route, every input" in walk.md | `**/edge.spec.*`, `forge-work/test/shots/r1/*.png` and `r2/*.png` |
 
 ## Step 0: say what comes
 
 Once the level is on record, tell the user in 3 lines, in their language: the steps, about how
-many pages the walk will open (level 3 and up: routes times 3 widths times light and dark), and
+many pages the walk will open (level 2 and up: routes times 3 widths times light and dark), and
 about how long it takes. In the same message, ask for what only the user has: a demo password the
 app does not document, and a test account per other role (walk.md, "routes.json"), each put in the
 git-ignored `.env` (Step 2.5), never in the chat. After each step, one line with what it found
@@ -71,16 +69,16 @@ or `manual`. What goes in, per level:
   or the home page when the app has none: write which; the home page opens with no console error)
   and `F01-H1` the main flow once, with what the user should see at the end. That is all.
 - **Level 2**: the **happy path** of every flow: the steps, and what the user should see at the end;
-  and the `unit` cases for the logic that matters: money in cents, dates, rules, permissions.
-- **Level 3**: + **edge cases** that apply: go down "The edge list" in walk.md for every flow.
+  the `unit` cases for the logic that matters: money in cents, dates, rules, permissions;
+  **edge cases** that apply: go down "The edge list" in walk.md for every flow.
   **Negative cases**: wrong password, too many login attempts (on a throwaway account the spec signs
   up, never a seed or demo account: "Rate limits" in walk.md), permission denied, a deleted record;
   where the app has them, card `4000 0000 0000 0002` declined, **Fail** on the iDEAL test page, a
   webhook event sent twice. A second user opens the first user's data. And
   `forge-work/test/routes.json`: every screen with a URL of its own and who opens it (walk.md).
-- **Level 4**: + the edge helpers' cases on every form, "PWA and offline" (`PWA: yes`, or a static
-  app that works offline) and a keyboard-only case per flow (walk.md).
-- **Level 5**: + the cases of "Level 5" in walk.md.
+- **Level 3**: + the edge helpers' cases on every form, "PWA and offline" (`PWA: yes`, or a static
+  app that works offline), a keyboard-only case per flow and the cases of "Every route, every
+  input" (walk.md).
 
 ## Step 2: the branch, the app, test users and unit tests
 
@@ -121,7 +119,7 @@ setup and use its command. Otherwise the specs go in `e2e/`, set up as the top o
 walk as a project of its own, so the suite never writes over walk.json). Start from that example:
 the base URL from `FORGE_BASE_URL`, roles and labels as selectors (never CSS classes), a failure on
 any console error, 5xx or broken asset. Its axe scan per screen (`expectAccessible`, WCAG 2.2 AA),
-second-user check and double submit are level 3 cases: below level 3, leave them out.
+second-user check and double submit are level 2 cases: at level 1, leave them out.
 
 Run from the project root, with the `Served:` address in full (the examples fall back to port
 8080). The e2e config reads the passwords (Step 2.5): no command carries one. Every walk command,
@@ -133,17 +131,17 @@ app that keeps its own theme, `FORGE_SCHEMES=light` for an app with one, nothing
 - **Level 1, the smoke spec**: one file, `e2e/smoke.spec.ts`: the example's first test without its
   `expectAccessible` line (the home page loads with no console error) and the main flow once. Run
   it; it should take minutes, not an hour.
-- **Level 2 and up**: one spec per flow (`e2e/f01-sign-in.spec.ts`, ...), its happy path; level 3
-  adds the plan's edge, negative and second-user cases.
-- **Level 3 and up, the walk**: copy `../forge-check/walk.example.spec.ts` to `e2e/walk.spec.ts`
+- **Level 2 and up**: one spec per flow (`e2e/f01-sign-in.spec.ts`, ...), its happy path, and the
+  plan's edge, negative and second-user cases.
+- **Level 2 and up, the walk**: copy `../forge-check/walk.example.spec.ts` to `e2e/walk.spec.ts`
   and, after the flow specs, run the walk command (a dev server: "The budget" in walk.md first). It
   writes `forge-work/test/walk.json` and the baseline shots in `forge-work/test/shots/r1/`. `python3
   ../forge-check/walkcheck.py forge-work/test/walk.json` judges it: errors, links, WCAG, layout,
   speed and size. Exit 2: the walk is incomplete, fix that.
-- **Level 4 and up, the edge cases**: `e2e/edge.spec.ts` from `../forge-check/edge.example.spec.ts`
+- **Level 3, the edge cases**: `e2e/edge.spec.ts` from `../forge-check/edge.example.spec.ts`
   (or beside the app's own specs), one group per form ("The edge list" in walk.md); a failing case
   leaves `forge-work/test/evidence/<case>.png`. PWA, offline, keyboard and the budget: walk.md.
-- **Level 5**: the specs of "Level 5" in walk.md, and the suite run with `--repeat-each=3`.
+  Also the specs of "Every route, every input" in walk.md, and the suite run with `--repeat-each=3`.
 
 The app's rate limits count every spec, all from one address; never loosen them for tests. Use new
 emails and names in every run (`Date.now()`); clear the counters between runs ("Rate limits" in
@@ -175,10 +173,10 @@ Playwright or a browser tool, a screenshot of each step in `forge-work/test/manu
 user (a real OAuth account, a real inbox) goes into the checkpoint as a short checklist. Never wait
 mid-run. Only what the app has:
 
-- Level 2: the happy path parts: the email arrives in Mailpit, sign-in with an OAuth provider,
-  Stripe Checkout and the iDEAL test page paid.
-- Level 3: + the negative ones (a declined card, **Fail** on the iDEAL page) and visual glitches.
-- Level 4: + the keyboard-only pass where no spec does it, and the screen reader labels.
+- Level 2: the email arrives in Mailpit, sign-in with an OAuth provider, Stripe Checkout and the
+  iDEAL test page paid, the negative ones (a declined card, **Fail** on the iDEAL page) and visual
+  glitches.
+- Level 3: + the keyboard-only pass where no spec does it, and the screen reader labels.
 
 ## Step 5: report bugs
 
@@ -198,7 +196,7 @@ fixed in: -
 ```
 The walk's findings come in this form: `python3 ../forge-check/walkcheck.py forge-work/test/walk.json
 --bugs --fail-on medium --known forge-work/bugs.md --build 3f2a1c9` prints a block per finding
-that bugs.md does not have yet, numbered on from its last bug: paste them in (level 4 and up, also
+that bugs.md does not have yet, numbered on from its last bug: paste them in (level 3, also
 the low `requests` ones, as "The budget" in walk.md says). Severity: "Severity for a bug" in
 walk.md. Status: `open`, `fixed` or `wontfix`. Only what you reproduced; "might be an issue" goes
 under `## To check`. No secret or real person's data in a bug. A must-have missing or half built is
@@ -223,12 +221,12 @@ no bug: `/forge-build`, then back here (say so at the checkpoint).
 5. `python3 ../forge-check/bugs.py forge-work/bugs.md`. Exit 1: an open critical or high bug is
    left, back to 2. Exit 2: a line is not in the right form (the output names it). Repeat until it
    exits 0, then fix the medium bugs the same way, and low ones when the fix is small.
-6. Level 3 and up: after each round of fixes, walk again as the next round (`FORGE_ROUND=r2`; a
+6. Level 2 and up: after each round of fixes, walk again as the next round (`FORGE_ROUND=r2`; a
    production build in a copy: move it to the work branch and rebuild it first, "The budget" in
-   walk.md) and run walkcheck.py (new findings: Step 5). Level 4 and up: walk round r2 also when
+   walk.md) and run walkcheck.py (new findings: Step 5). Level 3: walk round r2 also when
    nothing was fixed, then `python3 ../forge-check/shotcheck.py forge-work/test/shots/r1
    forge-work/test/shots/r2`. A CHANGED shot is the fix or a new bug. Done: walkcheck.py exits 0
-   (a walk of a dev server: its speed and size findings aside, "The budget" in walk.md; level 4:
+   (a walk of a dev server: its speed and size findings aside, "The budget" in walk.md; level 3:
    no speed or size finding left either, not even a low `requests` one).
 7. Improve mode: a bug that is an audit or inspect finding the user did not pick stays open with
    `not picked: A016` under it; ask before fixing it. After the loop, update improve.md (walk.md).
@@ -242,7 +240,7 @@ that diff, brand, secure or pack sent here goes through this loop too, then back
 For every fix that changes what a user sees (rules.md section 9); a fix nobody sees (an error now
 caught in the server) has its test as proof.
 
-1. **Before**, at the start of that bug's Step 6.2, never all at the first fix. Level 3 and up, a
+1. **Before**, at the start of that bug's Step 6.2, never all at the first fix. Level 2 and up, a
    fixed screen that is a route of a walk of the `Served:` address and shows nothing the suite adds
    to (no list, count or date of records): its walk shots are the pair (r1 before, the next round
    after). Otherwise copy `../forge-design/shots.example.mjs` to `forge-work/design/shots.mjs`,
@@ -272,8 +270,8 @@ caught in the server) has its test as proof.
 - `forge-work/test-plan.md` with every result and the totals, its `Level:` line and `Served:` line;
   `forge-work/bugs.md`, bugs.py exits 0. The specs in `e2e/`, new unit tests, one commit for the new
   tests and one per fixed bug; the before and after images of the fixes a user can see.
-- Level 3 and up, `forge-work/test/`: routes.json, walk.json (walkcheck.py exits 0), the
-  screenshots per round; level 4 and up, the edge spec and the rounds r1 and r2.
+- Level 2 and up, `forge-work/test/`: routes.json, walk.json (walkcheck.py exits 0), the
+  screenshots per round; level 3, the edge spec and the rounds r1 and r2.
 - `python3 ../forge/level.py check test --report forge-work/test-plan.md` exits 0. Exit 1 names
   what the level still asks for: do that work. Never change the level yourself.
 
@@ -281,7 +279,7 @@ caught in the server) has its test as proof.
 
 Checkpoint, at most 5 lines, in the user's language and plain words: the level; the cases run,
 passed, failed and skipped; the bugs by how bad, how many fixed, where to see them (Step 7.4); level
-3 and up, "every page checked on phone, tablet and desktop, light and dark (or the one theme the
+2 and up, "every page checked on phone, tablet and desktop, light and dark (or the one theme the
 app has): N pages, N problems left, slowest page X (Y seconds)"; what is left open (a bug the user chose to leave), what was not
 tested, the checklist of Step 4. Name the report, `forge-work/test-plan.md`, and the folder with the
 before and after pictures. Wait for the user's go. Then `/forge-check diff` (clone mode),

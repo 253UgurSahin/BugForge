@@ -136,7 +136,7 @@ readable lines), space (more between groups than inside them, nothing cramped at
 alignment (shared edges), colour (the accent only on the main action and the current state),
 density (as the brief says, the same on every screen), consistency (one radius, border, shadow and
 icon style), states (designed, not default), responsive (390px is a design of its own),
-authenticity (the brief's concept and signature are visible, nothing from the generic look),
+authenticity (the brief's concept and detail are visible, nothing from the generic look),
 polish (no cut-off text, double borders or blurry images).
 Then the three weakest things on that screen: where, what is wrong, what would fix it.
 Then answer yes or no per screen, with what you saw for each no:
@@ -160,7 +160,10 @@ Then answer yes or no per screen, with what you saw for each no:
   every field has a visible label; body text and buttons are big enough to read and hit; no effect
   sits on top of the words or the main button; the words are simple but professional, never childish
   (no exclamation marks, jokes or emoji in messages).
-Answer per screen: its total out of 22, the eleven scores, the three weakest things, the six answers.
+- Calm: modern, clean and simple, as most people want their software; one main button, a short menu,
+  related things grouped, the logo, menu and account where people expect them, nothing decorative
+  pulling the eye from the task, nothing that keeps moving (`../forge-ux/laws.md`). Busy is a no.
+Answer per screen: its total out of 22, the eleven scores, the three weakest things, the seven answers.
 Then one line: does the whole app look like the brief's concept, and which item of the generic look
 you saw, if any. Be strict. Do not guess what was meant. Do not soften a score.
 ```
@@ -233,7 +236,7 @@ per round:
 - Stop when every screen has 18 or more (20 of 24 in the whole look), no line is 0 and no answer is
   no, or after three rounds: then list what is left under `## Left` with why. Never score higher,
   or argue a score up, to stop sooner.
-- In the whole look at level 4 and 5, the screen with the scene also needs 2 on motion and 2 on
+- In the whole look at level 3 (3D), the screen with the scene also needs 2 on motion and 2 on
   authenticity. A 1 there is a scene that could be any app's, a failed hero
   (`../forge-design/scenes.md` section 2): fix it first, whatever the total.
 - One commit per round: `style: look review round 2`, after the tests pass.
@@ -300,7 +303,7 @@ asks for it by name, as its `## Keep` does for the app's own taste.
 - A purple-to-blue gradient, gradient text, or a glowing blob behind the headline.
 - A centred headline, a centred paragraph, two buttons, then three cards with an icon each.
 - Every corner 12 to 16px with the same soft shadow; cards inside cards.
-- One font at two weights for everything, with no contrast in size.
+- Everything at one size and weight, so no heading leads.
 - Glass blur on every surface; a dark theme that is the light one inverted.
 - Emoji as icons; stock 3D or flat people illustrations; a decorative chart with invented numbers.
 - The accent colour on everything: links, icons, borders, badges and headings at once.

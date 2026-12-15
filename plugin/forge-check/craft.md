@@ -1,7 +1,9 @@
 # Code craft: the rules an audit reads code by
 
 How well the code is made, apart from whether it works today: can a new developer read it, change it
-without fear, and test it? The rules come from five books (sources at the end), in our own words. Each
+without fear, and test it? The rules come from the books at the end (Clean Code, SOLID, GRASP, the
+design patterns, enterprise patterns and UML), in our own words. `/forge-check audit` reads code by
+them, and `/forge-build` and `/forge-improve` write code by them ("How the build uses this"). Each
 has an ID that audit findings name (`where: app/Billing.php:40 (CR-F1)`).
 
 Two rules come before all others:
@@ -85,6 +87,37 @@ you find by reading the code, starting with the files that change most (`git log
 | CR-A4 | classes that always change together living far apart | keep what changes together in one package (Common Closure) | APPP ch. 28 |
 | CR-A5 | configuration, construction and wiring mixed into business code | build the object graph in one place at start-up | Clean Code ch. 11 |
 
+## Enterprise application patterns
+
+How a business app keeps its rules, its data and its screens apart. Use what the framework already
+gives (Laravel's Eloquent and Django's ORM are Active Record; Prisma and Doctrine are closer to a Data
+Mapper): name it, follow it, and add a pattern only where its problem shows.
+
+| ID | look for | fix | source |
+| --- | --- | --- | --- |
+| CR-P1 | business rules scattered over controllers, views and SQL (one flow per request, copied between requests) | simple rules: one Transaction Script per use case in a service; rich rules (prices, statuses, permissions): a Domain Model, objects that hold the rule next to their data | PoEAA ch. 2 and 9 (Transaction Script, Domain Model) |
+| CR-P2 | each controller doing its own mix of validation, rules, saving and mail | a thin Service Layer: one method per use case (`BookingService.book()`), called by every controller, form, job and API route | PoEAA ch. 9 (Service Layer); Larman ch. 13 |
+| CR-P3 | database queries spread through the domain and the views, the same query written several times | queries behind a Repository (or the ORM's query scopes / managers), one place per aggregate | PoEAA ch. 10 and 13 (Repository, Data Mapper, Active Record) |
+| CR-P4 | several saves in one action that can half succeed | one transaction (Unit of Work) around the use case | PoEAA ch. 11 (Unit of Work) |
+| CR-P5 | money as a float, amounts and currencies passed apart | a Money value (integer cents plus currency) and its rounding rule in one place | PoEAA ch. 18 (Money, Value Object) |
+| CR-P6 | two people can edit the same record and the last save silently wins | a version column checked on save (Optimistic Offline Lock), and a message that says what changed | PoEAA ch. 16 |
+| CR-P7 | the API returns the database models as they are, with every field | a small response shape per endpoint (Data Transfer Object), so no internal or private field leaks | PoEAA ch. 15 (DTO) |
+| CR-P8 | the N+1 queries of a list page | eager loading or one join for what the page shows (Lazy Load only where it is not shown) | PoEAA ch. 11 (Lazy Load) |
+
+## Modelling and UML
+
+The diagrams a design or a doc draws (`../forge-docs/views.md` has the kinds). Drawn to understand
+and to explain, never as decoration.
+
+| ID | rule | source |
+| --- | --- | --- |
+| CR-U1 | start from the use cases: who (actor) wants what (goal), in the users' words; one use case is one goal, named verb + thing ("Book an appointment") | Larman ch. 6; Dennis et al. ch. 4; Ambler ch. 4 |
+| CR-U2 | the domain model holds the business's things and their relations, not tables or classes of the framework; its names are the glossary's | Larman ch. 9; Fowler, UML Distilled ch. 3 and 5 |
+| CR-U3 | one idea per diagram, about 7 to 9 shapes for one a newcomer reads, at most about 15 for a developer; a bigger one is split | Ambler ch. 2 (7 ± 2, reorganise large diagrams) |
+| CR-U4 | read left to right, top to bottom; no crossing lines; only what this diagram has to show | Ambler ch. 2 |
+| CR-U5 | sequence diagrams for the main flows (one per flow, the real names), state diagrams for things with a life cycle (an order, a booking), activity diagrams for a process with choices | Fowler, UML Distilled ch. 4, 10 and 11; Ambler ch. 7, 9 and 10 |
+| CR-U6 | the model is checked against the code (and the code against the model): every box exists under that name | Dennis et al. (verification and validation); Larman ch. 39 |
+
 ## General
 
 | ID | look for | fix | source |
@@ -117,6 +150,27 @@ coupled (Head First ch. 1 and 2; GoF ch. 1).
 | a slow, remote or guarded object used as if it were local | Proxy | GoF; Head First ch. 11; APPP ch. 34 |
 | global state through singletons that tests cannot replace | dependency injection; a Singleton only for one true resource | GoF; Head First ch. 5; APPP ch. 24 |
 
+## How the build uses this
+
+`/forge-build` and `/forge-improve` write new code to these rules from the first file, so an audit
+of a forge app finds little. In short, per feature:
+
+1. **Model first, briefly.** The use case in one line (CR-U1) and the domain words (CR-N4) are in
+   `forge-work/plan.md`; the domain model there is what the code's names follow.
+2. **Layers.** A thin controller or view (CR-C3) calls one service method per use case (CR-P2); the
+   rules live in the domain objects or that service (CR-P1, CR-O3); the database only behind the
+   ORM's own models, scopes or a repository (CR-P3); mail, payments and storage behind a small
+   adapter of their own (CR-B1). Calls go downward only (CR-A1).
+3. **Small and named.** Functions under about 30 lines that do one thing (CR-F1), names from the
+   domain (CR-N1 to N4), no flag arguments (CR-F3), constants for rules (CR-G3), money as Money
+   (CR-P5), one transaction per use case (CR-P4).
+4. **No pattern before its problem.** Start plain; reach for a pattern from "When a smell asks for a
+   pattern" only when the code shows the smell, and name it in a short comment where it is used.
+5. **Tests with the code**, fast and independent (CR-G5): a unit test for each rule, a flow test
+   for each use case.
+6. **Check before the checkpoint**: `python3 ../forge-check/craftcheck.py . --json` on the app's own
+   code; a `medium` finding is fixed in the build, a `low` one where it is cheap.
+
 ## How the audit uses this
 
 1. `python3 ../forge-check/craftcheck.py . --json`: the **scan** rules, with file and line. Read
@@ -143,3 +197,10 @@ coupled (Head First ch. 1 and 2; GoF ch. 1).
   Software* (GoF, 1994): the 23 patterns and the principles of ch. 1.
 - Eric Freeman and Elisabeth Freeman, *Head First Design Patterns* (2004): the patterns above and
   the OO principles of each chapter.
+- Martin Fowler, *Patterns of Enterprise Application Architecture* (PoEAA, 2002): ch. 2 and 9
+  domain logic, 10 and 13 data source and mapping, 11 Unit of Work and Lazy Load, 15 DTO, 16 offline
+  concurrency, 18 base patterns (Money, Value Object, Gateway).
+- Martin Fowler, *UML Distilled*, 3rd ed. (2003): class, sequence, state and activity diagrams.
+- Scott W. Ambler, *The Elements of UML 2.0 Style* (2005): readable, simple diagrams, per diagram kind.
+- Alan Dennis, Barbara Haley Wixom and David Tegarden, *Systems Analysis and Design with UML 2.0*,
+  4th ed. (2012): requirements, use cases, structural and behavioural models, and checking them.

@@ -2,10 +2,13 @@
 
 The numbers, the recipes, the patterns per look level and the budgets for `/forge-design motion`
 (its steps: `../forge-design/steps/motion.md`; the levels: `../forge/levels.md`). Sections 1 to 7 hold
-for every level; the CSS of the recipes is ready in `../forge-design/motion.css`. Level 3 adds section 8,
-level 4 section 9, level 5 section 10; section 11 is the budget per level, section 12 the proof that
-needs a click, a slow processor or no WebGL. The scene kit of levels 4 and 5 is the folder of
+for every level; the CSS of the recipes is ready in `../forge-design/motion.css`. Level 2 (Lively)
+adds section 8, level 3 (3D) section 9. Section 10 is no level: it is built only when the user asks
+for that thing by name, on top of level 3. Section 11 is the budget per level, section 12 the proof
+that needs a click, a slow processor or no WebGL. The scene kit of level 3 is the folder of
 `../forge-design/scenes/stage.js`; the options and API of each file are the comment at its top.
+Levels 1 and 2 never use CSS 3D, WebGL or a scene. Motion always sits behind the content: it never
+makes a screen busier or harder to read (`../forge-ux/SKILL.md`).
 
 ## 1. Principles
 
@@ -118,7 +121,7 @@ mapped to the app's own variables or values:
   --radius-sm: 4px; --shadow-pop: 0 8px 24px rgb(0 0 0 / .12);
   --color-accent: var(--their-accent);     /* the app's own: a brand variable, or a Tailwind one */
   --color-surface: var(--their-surface); --color-border: var(--their-border);
-  --color-bg: var(--their-background); --color-text: var(--their-foreground);   /* levels 4 and 5 */
+  --color-bg: var(--their-background); --color-text: var(--their-foreground);   /* level 3 */
 }
 ```
 
@@ -154,9 +157,9 @@ Use the first layer that can do the job.
    still elsewhere. Never a `scroll` event listener.
 4. **Web Animations API** (`element.animate()`): sequences, and values only known at run time. It
    returns an object with `.finished` (a promise), `.cancel()` and `.playbackRate`.
-5. **CSS 3D** (level 3 and up): `perspective`, `rotateX`/`rotateY` and `translateZ` on cards and
-   panels (section 8, "Tilt card").
-6. **WebGL** (level 4 and up): a scene of the kit, mounted lazily (section 9).
+5. **CSS 3D** (level 3 only): `perspective`, `rotateX`/`rotateY` and `translateZ` on cards and
+   panels (section 9, "Tilt card").
+6. **WebGL** (level 3 only): a scene of the kit, mounted lazily (section 9).
 7. **A library** other than three: section 5.
 
 The app's CSP (forge-build pack's nginx.conf, Django's CSP middleware, next.config) blocks inline styles
@@ -232,7 +235,7 @@ export function startMotion(mounts = {}) {         // { selector: (element) => i
 // the app's entry script (resources/js/app.js, src/main.js, static/js/site.js): once per page load
 import { startMotion } from "./motion.js";
 import { lazyScene, motionToggle } from "./scenes/lazy.js";   // imports nothing: three comes later
-import { mount } from "./scenes/depth.js";         // level 3 and up
+import { mount } from "./scenes/depth.js";         // level 3 only
 
 startMotion({
   ".hero-scene": (el) => lazyScene(el, () => import("./scenes/contour.js"), { calm: "left" }).destroy,
@@ -508,14 +511,14 @@ then stuck with it), and no reduced-motion check, because CSS media queries do n
 
 ## 5. Libraries
 
-CSS and the Web Animations API first. Levels 1 to 3 add no library. From level 4 three is part of
+CSS and the Web Animations API first. Levels 1 and 2 add no library. At level 3 three is part of
 the level; any other library is justified only by a row of this table, and each one goes into
 `## Libraries` of `forge-work/motion.md` with the reason.
 
 | library | take it when | do not take it for | size, measured 10 Nov 2026 (min / gzip) | licence: verify |
 | --- | --- | --- | --- | --- |
 | GSAP 3.15 (`gsap`) | a timeline of 5+ steps that must be scrubbed, reversed or tied to scroll with pinning; morphing or drawing complex SVG | fades, reveals, one-off sequences | core 73 / 28 KB, ScrollTrigger 45 / 18 KB | not open source: package.json names "Standard 'no charge' license" with a link and ships no licence file. Read the linked page and tell the user its conditions |
-| Three.js 0.187 (`three`) | look level 4 and 5: the scene kit needs it, and the level is the user's yes, so install it without asking again | levels 1 to 3: no WebGL there | a small scene after tree-shaking: about 540 / 134 KB | MIT, in `LICENSE` |
+| Three.js 0.187 (`three`) | look level 3: the scene kit needs it, and the level is the user's yes, so install it without asking again | levels 1 and 2: no WebGL there | a small scene after tree-shaking: about 540 / 134 KB | MIT, in `LICENSE` |
 | lottie-web 5.13 (`lottie-web`) | an animation a designer exported from After Effects, owned by the user | anything you could write in CSS; files from a stock site without a licence for this use | `lottie_light` (SVG only) 168 / 46 KB; full 306 / 76 KB | MIT, in `LICENSE.md`. The animation file has its own licence: ask the user where it came from |
 | Motion 14 (`motion`) | a React app (next) that needs layout or gesture animation | plain enter and exit: CSS does it | import only what is used; the whole package is 189 / 63 KB | MIT |
 
@@ -588,12 +591,12 @@ brief (`forge-work/design/brief.md`), never from a style list and never from a s
   Do not trace, measure or rebuild a reference image, another site's hero or a stock animation. A
   reference tells you the mood (dark, thin lines, slow), never the shape.
 - **Per level.** Levels 1 and 2 have no hero visual: the heading, the type and the page's own
-  entrance carry the first screen. Level 3: the signature moment may be a drawn line piece on a
-  2D canvas; start from `../forge-design/wireform.example.js` and change its formulas until it is
-  the concept's own shape. Levels 4 and 5: a WebGL scene from the kit (section 9), or the app's own
+  entrance carry the first screen (level 2 may add a flat signature moment, section 8, never a
+  form that turns in 3D). Level 3: a WebGL scene from the kit (section 9), or the app's own
   when no kit scene draws the concept's thing (scenes.md section 2), tuned until it could only
   belong here; a plain torus knot, a default particle cloud or the kit's own defaults are a failed
-  hero.
+  hero. A turning line form on a 2D canvas (`../forge-design/wireform.example.js`, its formulas
+  changed until it is the concept's own shape) is level 3 too: it looks 3D.
 - **Technical look**: a near-black background from the tokens, 1px lines in the accent at
   different opacities, one glow pass, digits in `--font-mono` with `tabular-nums`, slow movement
   (a full turn takes 40 to 60 seconds). No scan lines that flicker, no glitch effects: they flash.
@@ -632,14 +635,14 @@ own rules.
 | layers in a card (3) | the top layer 24px off the card, its shadow growing with it: `data-depth-layer="3"` at depth.js's `lift` of 9, or `lift: 12` for layer 2 | the same pair: the layer stands clear of its card |
 | layers or panels while scrolling (3) | 24px apart at 390 and 48px at 1440 over one screen of scroll (depth.js `scrollShift` of a scene, `stackGap` of a stack) | `getBoundingClientRect().top` of a front and a back layer before and after one screen of scroll: their distance changes by that much |
 | a sheet laid back (3) | its far edge at least a tenth narrower than its near edge, also at rest: `rotateX` of 20 degrees or more under a perspective of about 1000px (14 degrees at 1500px is a skew of a few pixels) | the still at rest: both edges measured in its pixels |
-| the scene (4 and 5) | at least a third of the screen's height at 1440 and its full width at 390; it moves by itself, and the pointer visibly moves its light or form | `shots.mjs --scene-frames` and `changed.py --moves` on them |
-| the journey (5) | one screen of scroll moves the camera; each chapter its own view | one still per chapter: no two alike |
+| the scene (3) | at least a third of the screen's height at 1440 and its full width at 390; it moves by itself, and the pointer visibly moves its light or form | `shots.mjs --scene-frames` and `changed.py --moves` on them |
+| the journey (on request) | one screen of scroll moves the camera; each chapter its own view | one still per chapter: no two alike |
 
-## 8. Level 3: Expressive
+## 8. Level 2: Lively
 
-Everything above, plus scroll storytelling, springs, charts that draw and morph, real depth with
-CSS 3D and one signature moment. No library: CSS, the Web Animations API and the kit's
-`depth.js`. Each pattern ran
+Everything above, plus scroll storytelling, springs, charts that draw and morph and one signature
+moment. Still flat: no CSS 3D, no depth.js, no scene. No library: CSS and the Web Animations API.
+Use a few of these, where they help someone read the screen, never all at once. Each pattern ran
 in Chromium with motion on and with reduced motion.
 
 **Sticky scroll scene.** A section three screens tall whose stage stays in place while its steps
@@ -763,6 +766,43 @@ Reduced: the bars jump to their new height. Mistake: animating `height` (layout 
 the values only in the bars (keep the numbers as labels or a table), and a line chart morphed by
 animating `d`, which only some browsers do: draw the new line with `m-draw` instead.
 
+**The signature moment.** One moment that could only belong to this app, from the concept: a
+float that dips when a catch is saved, a stamp that lands on a paid invoice, a tide line that
+rises to today's height. It is built from the patterns above, placed where people look first, and
+written in the inventory as its own row.
+
+## 9. Level 3: 3D
+
+Everything above, plus a WebGL hero from the scene kit, light and depth that follow the pointer,
+and cards and panels with real depth (CSS 3D through the kit's `depth.js`). The content stays as
+calm and readable as at level 1: the depth sits behind it.
+
+Which scene: `form.js` for a shape that winds
+(rope, a coil), `field.js` for particles (a crowd, a flow, numbers; it takes `setData`), `aurora.js`
+for light (a sky, weather; mode `water` only for clear, shallow water), `contour.js` for lines over a
+map (places, depth, height; one lake, trail or plot from its `outline`, `view: "tilt"` for 3D), or
+the app's own scene on `stage.js` for any other object of its world; the full chooser is
+`../forge-design/scenes.md` section 2. The options and
+API of each are the comment at its top; the mount per stack is below (a plain page, React and
+Next) and in scenes.md section 5 (also Vite and Django).
+
+- three in the app, through its own package manager (section 5: `npm install three`, `pnpm add
+  three` ...); the level is the user's yes, so do not ask again. Read the licence of the installed
+  version (MIT, in `node_modules/three/LICENSE`) and write it in `## Libraries`.
+- Copy `stage.js`, `glsl.js`, `lazy.js` and the scene into a `scenes/` folder of the app's scripts:
+  the app serves them itself.
+- The hero container gets a poster: a still of the scene. Make it without touching the app's
+  code: open the page at the hero's size in a Playwright context with `reducedMotion: "reduce"`,
+  and the stage draws the same still frame as `{ still: true }`. Wait for that frame with
+  `await page.locator('.hero-scene[data-scene="live"]').waitFor()`: a screenshot taken before it
+  shows the empty box. Then take a screenshot of the container, as PNG or as JPEG at quality 80
+  (`await page.locator(".hero-scene").screenshot({ path: "public/hero-poster.jpg", type: "jpeg",
+  quality: 80 })`), under 100 KB, next to the app's images. An app with a theme switch or a phone
+  layout gets one per theme and per shape, with the text over the scene and all fixed chrome
+  hidden: `../forge-design/scenes.md` section 5, "A poster per theme and shape", has the script.
+  Open each file and look at it before you commit it. Playwright writes no WebP; install no
+  converter for it.
+
 **Tilt card with depth.js.** Cards that lean toward the pointer, with layers inside at their own
 depth: the kit's `depth.js` and `depth.css` (no three, about 6 KB minified and gzipped), copied into the app's
 `scenes/` folder. The markup says what moves. Its options and the other behaviours (`stack`,
@@ -794,40 +834,6 @@ it) or over 8 (text gets hard to read), tilting a whole form or table, `overflow
 or a filter on the card itself (it flattens the layers: put them on a child), a transform of your
 own on the card (depth.js owns it: use the CSS `rotate`, `translate` or `scale` properties), and
 depth.js mounted before the cards exist.
-
-**The signature moment.** One moment that could only belong to this app, from the concept: a
-float that dips when a catch is saved, a stamp that lands on a paid invoice, a tide line that
-rises to today's height. It is built from the patterns above, placed where people look first, and
-written in the inventory as its own row.
-
-## 9. Level 4: Showpiece
-
-Everything above, plus a WebGL hero from the scene kit, light and depth that follow the pointer,
-3D inside the interface and depth while scrolling. Which scene: `form.js` for a shape that winds
-(rope, a coil), `field.js` for particles (a crowd, a flow, numbers; it takes `setData`), `aurora.js`
-for light (a sky, weather; mode `water` only for clear, shallow water), `contour.js` for lines over a
-map (places, depth, height; one lake, trail or plot from its `outline`, `view: "tilt"` for 3D), or
-the app's own scene on `stage.js` for any other object of its world; the full chooser is
-`../forge-design/scenes.md` section 2. The options and
-API of each are the comment at its top; the mount per stack is below (a plain page, React and
-Next) and in scenes.md section 5 (also Vite and Django).
-
-- three in the app, through its own package manager (section 5: `npm install three`, `pnpm add
-  three` ...); the level is the user's yes, so do not ask again. Read the licence of the installed
-  version (MIT, in `node_modules/three/LICENSE`) and write it in `## Libraries`.
-- Copy `stage.js`, `glsl.js`, `lazy.js` and the scene into a `scenes/` folder of the app's scripts:
-  the app serves them itself.
-- The hero container gets a poster: a still of the scene. Make it without touching the app's
-  code: open the page at the hero's size in a Playwright context with `reducedMotion: "reduce"`,
-  and the stage draws the same still frame as `{ still: true }`. Wait for that frame with
-  `await page.locator('.hero-scene[data-scene="live"]').waitFor()`: a screenshot taken before it
-  shows the empty box. Then take a screenshot of the container, as PNG or as JPEG at quality 80
-  (`await page.locator(".hero-scene").screenshot({ path: "public/hero-poster.jpg", type: "jpeg",
-  quality: 80 })`), under 100 KB, next to the app's images. An app with a theme switch or a phone
-  layout gets one per theme and per shape, with the text over the scene and all fixed chrome
-  hidden: `../forge-design/scenes.md` section 5, "A poster per theme and shape", has the script.
-  Open each file and look at it before you commit it. Playwright writes no WebP; install no
-  converter for it.
 
 **Mounting a kit scene in a plain page.** With no bundler, an import map points `three` at a file
 the app serves itself: copy `node_modules/three/build/three.module.js` and `three.core.js` to the
@@ -902,10 +908,11 @@ under Inertia: React as above; Vue `onMounted(() => { scene = lazyScene(box.valu
 with `onUnmounted(() => scene.destroy())`; Svelte `onMount(() => lazyScene(box, loader, options).destroy)`.
 Then click from one screen to the next (section 12): the scene is live after the click too.
 
-## 10. Level 5: Cinematic
+## 10. Only on request: journey, shaders, particles, live data, 3D page changes
 
-Everything above, plus a scroll-driven journey, custom shaders, GPU particles, forms that react to
-the pointer and to the app's live data, and screens that change in 3D space.
+No level. Each of these is built only when the user asks for that thing by name ("a scroll
+journey", "custom shaders", "the scene on our live data"), on top of level 3, and written in
+`## Asked for` of `forge-work/motion.md` with their words. Never offered as a default.
 
 - **The journey**: a tall section whose chapters move the camera, with each chapter's text
   brought in by the page: the kit's `journey.js` (the comment at its top; markup, CSS and the
@@ -921,7 +928,7 @@ section, flies the camera along a smooth path through the chapters' keyframes, w
 `setProgress` with it and fires a `chapter` event on the section; the page lights the text. It
 directs `form.js`, `field.js`, `datascape.js` or a scene of the app's own. `aurora.js` and
 `contour.js` keep their own view (`contour.js` places its own camera): behind a section,
-`setProgress` with `stage.progressOf(section, "contain")` gives them level 4's depth while
+`setProgress` with `stage.progressOf(section, "contain")` gives them level 3's depth while
 scrolling, not a journey. Loaded through `lazyScene`, nothing of three comes before the section
 is near (the markup and CSS: scenes.md section 6):
 
@@ -1096,7 +1103,7 @@ export default function Template({ children }) {
 }
 ```
 
-motion.css gives `m-page-in` a rise and `m-page-out` a fast fade. At level 5 give them the turn of
+motion.css gives `m-page-in` a rise and `m-page-out` a fast fade. Only when the user asked for 3D page changes, give them the turn of
 the keyframes above: `::view-transition-new(.m-page-in) { animation-name: screen-in; }` and
 `::view-transition-old(.m-page-out) { animation-name: screen-out; }`, inside the same
 no-preference block. Older Next: wrap its navigation in a view transition that waits until the new
@@ -1159,11 +1166,10 @@ share an output folder.
 
 | level | motion code in the first load | loaded later | frames | also |
 | --- | --- | --- | --- | --- |
-| 1 Subtle | motion.css, about 4 KB; scripts none or under 2 KB | nothing | 60 a second | no layout shift |
-| 2 Polished | under 15 KB for all motion code | nothing | 60 a second on a mid-range phone (390px, 4x CPU slowdown) | CLS under 0.1, no long task over 50ms |
-| 3 Expressive | under 25 KB minified and gzipped, the kit's depth.js and depth.css (about 6 KB) and the story script included | nothing | the same, also while a sticky scene scrolls | no library |
-| 4 Showpiece | the same as level 3: nothing of three | the hero (three after tree-shaking, the kit and one scene) under 200 KB, only on the screens that show it, after the page is idle; a poster under 100 KB | 60 on a mid-range laptop; 30 or more on a mid-range phone at low quality | the largest paint is the heading or the poster, never later than before |
-| 5 Cinematic | the same as level 3 | the scenes, the journey and the shaders together under 300 KB; one WebGL context per page | the same as level 4, also during the journey | GPU particles at the count the stage's quality picks |
+| 1 Calm | motion.css, about 4 KB; scripts none or under 2 KB | nothing | 60 a second | no layout shift |
+| 2 Lively | under 20 KB minified and gzipped for all motion code, the story script included | nothing | 60 a second on a mid-range phone (390px, 4x CPU slowdown), also while a sticky scene scrolls | CLS under 0.1, no long task over 50ms, no library |
+| 3 3D | under 25 KB, the kit's depth.js and depth.css (about 6 KB) included: nothing of three | the hero (three after tree-shaking, the kit and one scene) under 200 KB, only on the screens that show it, after the page is idle; a poster under 100 KB | 60 on a mid-range laptop; 30 or more on a mid-range phone at low quality | the largest paint is the heading or the poster, never later than before |
+| on request (section 10) | the same as level 3 | the scenes, the journey and the shaders together under 300 KB; one WebGL context per page | the same as level 3, also during the journey | GPU particles at the count the stage's quality picks |
 
 ## 12. The proof that needs a click, a slow processor, the wheel or no WebGL
 
@@ -1276,7 +1282,7 @@ await browser.close();
   `../forge-design/scenes.md` section 8). Name `renderer` with the numbers:
   SwiftShader or llvmpipe draw in software, with no GPU, so a scene's frame rate there is not the
   level's budget. Then the run with `--no-webgl` is the page's own budget, and the scene's 60 a
-  second is left to a device with a GPU, named in the hand-over. From level 4 run it once more with
+  second is left to a device with a GPU, named in the hand-over. At level 3 run it once more with
   `--no-webgl`: `sceneFallbacks` is at least 1 on a page with a scene, and the poster shows.
 - **A pinned stage**: `--wheel` with the stage's selector (a sticky scene's stage, the journey's
   `[data-journey-stage]`) turns the wheel 30 notches of 100px with the 4x slowdown, starting from
@@ -1312,17 +1318,17 @@ Write the numbers and the paths under `## Checks` of `forge-work/motion.md`.
 ## 13. The header on its own
 
 For "a nice header effect, but calm and clear everywhere else". The user asks for it in their words
-("alleen de kop", "een mooie header maar verder rustig") or with two levels ("look 2, header 4", in
-Dutch "look 2, kop 4"). Record both, each with their words: `python3 ../forge/level.py set look 2
---said '<their words>'` and `set header 4 --said '<their words>'`.
+("alleen de kop", "een mooie header maar verder rustig") or with two levels ("look 1, header 3", in
+Dutch "look 1, kop 3"). Record both, each with their words: `python3 ../forge/level.py set look 1
+--said '<their words>'` and `set header 3 --said '<their words>'`.
 
 - `python3 ../forge/level.py get header` exits 0 with a level above the look's: the header at the top
   of the first screen (the landing page, or the app's main screen) gets what that header level adds
-  (the "header" table in `../forge/levels.md`): at 3 depth in the header only, at 4 a scene of the kit
-  behind it (sections 5 and 9, mounted on the header's own element, loaded lazily, with its poster),
-  at 5 that scene with the app's live data and a short camera move on the first scroll.
+  (the "header" table in `../forge/levels.md`): at 2 the title, sentence and button arrive gently,
+  at 3 a scene of the kit behind it (sections 5 and 9, mounted on the header's own element, loaded
+  lazily, with its poster).
 - Every other part of every screen gets the look's level and nothing more: no scene, tilt or journey
-  outside the header, and no 3D charts unless the dashboard level asks for them.
+  outside the header, and never 3D charts.
 - The header's words and its main button stay plain (`../forge-design/plain.md`): the effect sits
   behind them, with enough contrast under the words in every frame (`contrast.py` on the lightest and
   darkest part of the scene behind the text), and it never moves, hides or delays the button. A

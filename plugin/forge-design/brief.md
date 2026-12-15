@@ -62,7 +62,7 @@ Kind: {{new app | redesign of an app that exists}}
 ## Motion and depth, at the level
 
 - {{calm | lively | technical}}: what moves, and what it explains. Detail: /forge-design motion
-- What the level brings in this concept: {{level 3: the day cards tilt as you scroll; level 4 and 5: which scene of the kit, and what it becomes here}}
+- What the level brings in this concept: {{level 2: the day cards arrive in steps as you scroll; level 3 only: which scene of the kit, and what it becomes here}}
 
 ## Signature
 

@@ -1,8 +1,18 @@
-# Tidewatch: one app at five levels
+# Tidewatch: one app, from calm to 3D
 
 Tidewatch is a made-up coastal passage planner for small boats. Every folder here is the same page
-at another look level of forge-design (`../../plugin/forge/levels.md`): `1/` to `5/`. The page, its words and
-its tokens stay the same; what changes is how much it moves and how deep it goes. `shared/` holds what
+with more motion: `1/` to `5/`. The page, its words and its tokens stay the same; what changes is how
+much it moves and how deep it goes. The folders are older than the three look levels of forge-design
+(`../../plugin/forge/levels.md`); this is how they map:
+
+| folder | look level |
+| --- | --- |
+| `1/` | 1 Calm: clean and simple, the default most apps want |
+| `2/` | 2 Lively: content arrives, numbers count up, still flat |
+| `3/` | between 2 and 3: its scroll story is level 2, its tilting paper (CSS 3D) is level 3 |
+| `4/` | 3 3D: the scene in the hero and real depth |
+| `5/` | level 3 plus what is built only when the user asks for it by name: a scroll journey, custom shaders, particles on live data |
+ `shared/` holds what
 every level uses: `tokens.css`, `base.css`, `app.js` and the fonts with their licences.
 
 Open them with `python3 examples/serve.py` from the root of the BugForge repo.
@@ -103,13 +113,13 @@ press; the dialog, the tide table and the plan note fade in. Nothing moves on lo
 `prefers-reduced-motion` removes all of it. `motioncount.py`: 11 places in 2 files; `motioncheck.py`: no
 findings.
 
-## What the hero area becomes at level 4 and 5
+## What the hero area becomes in `4/` (level 3) and `5/` (on request)
 
 The area is `<div class="hero__scene" id="hero-scene">`. The SVG inside it (`.hero__poster`) stays as
 the poster for no WebGL, weak devices and reduced motion. The mask that fades the area under the text is
 on the element itself, so the words stay legible over whatever is mounted there.
 
-**Level 4, Showpiece: the chart table in three dimensions.** The sheet lies on the table and the
+**`4/`, level 3 (3D): the chart table in three dimensions.** The sheet lies on the table and the
 camera looks across it at a low angle. It is the app's own scene on the kit's `stage.js` and `glsl.js`
 (`table.js`), because no kit scene draws a printed chart: the poster SVG is printed into the texture in
 two layers (`print.js`), paper and tints under the water, every line and letter on top, so the chart's
@@ -122,7 +132,7 @@ you drag through them. The first 3D frame lies exactly on the drawn sheet, so th
 The pencil course and its fixes are drawn on the surface; the slip, the cards and the notes tilt as
 paper (`depth.js`). On a phone the whole tilted sheet and the slip fit the first screen.
 
-**Level 5, Cinematic: sail the pencil line.** Scroll drives a camera along the course (`journey.js`):
+**`5/`, only on request: sail the pencil line.** Scroll drives a camera along the course (`journey.js`):
 the whole sheet under the lamp; down to the pier head at 14:20 with the water at its highest; across the
 roads to the 14:40 waypoint as the ebb starts and the banks come out; down the Wielingen between the
 buoys while soundings pass as labels; then the lamp turns red and the chart goes to night for the

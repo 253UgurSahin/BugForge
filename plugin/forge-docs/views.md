@@ -6,22 +6,50 @@ use-case view tying them together (Larman, *Applying UML and Patterns*, ch. 39, 
 4+1 views). Diagrams are UML in spirit and Mermaid in syntax, so they render on GitHub and stay text
 in git. `docs.json` next to `docslint.py` lists the file and the headings each part must have.
 
+**Two layers.** Most people who open the docs are not developers: an owner, a manager, a new
+colleague, a teacher. They read the top of the README and `docs/overview.md`, and stop. Those two are
+written for them: plain words, pictures, nothing to look up. Everything after "For developers" in
+the README, and the other files, is the technical layer, as exact as the code.
+
 Rules for every part:
 
 - **True to the code.** Every class, table, route, service, folder and command is written under its
   real name and was seen in the code or its output. Unknown: `TO-FILL: <what>`, never a guess.
 - **One reader per file.** Write for the person in the table of SKILL.md, in their words.
-- **Short.** A diagram has one idea and about 15 boxes at most; a table beats a paragraph; link to the
+- **A picture first.** Each file opens with the one picture that explains most: a screenshot of
+  the main screen, or a diagram. Then the words.
+- **Diagrams that read at a glance** (Ambler, *The Elements of UML 2.0 Style*, ch. 2): one idea per
+  diagram, read left to right or top to bottom, no crossing lines, the domain's own words in every
+  box, only what this diagram has to show. For everyone: 7 to 9 shapes at most, everyday words
+  ("Customer", "The app", "Payment provider"), no UML symbols to decode. For developers: UML kinds
+  (below), about 15 boxes at most; bigger ones are split.
+- **Short.** A table beats a paragraph; a table beats a paragraph; link to the
   code (`app/Models/Booking.php`) instead of pasting it.
 - **No secrets, no real people.** Variable names, never values. Example data is made up
   (`alice@example.test`).
 
 ## readme: README.md
 
+The top is for everyone, the rest for developers.
+
 ```markdown
 # <App name>
 
-<One sentence: what the app does, for whom.>
+<One sentence: what the app does, for whom, in everyday words.>
+
+![The main screen](docs/overview/main.png)
+
+## What you can do with it
+- <a task, in the user's words> (three to six lines, the most used first)
+
+## Start it in three steps
+1. <the one command or click that starts it, e.g. docker compose up>
+2. Open <http://localhost:8080> in your browser.
+3. Sign in with <the demo account, if there is one>.
+
+More: [what it is and how it works, in plain words](docs/overview.md).
+
+## For developers
 
 ## Run it
 <the exact commands, from a fresh clone to the app on localhost: compose up, or install + migrate + seed + serve>
@@ -42,7 +70,51 @@ Rules for every part:
 | --- | --- |
 ```
 
+## overview: docs/overview.md
+
+One page for everyone who is not a developer: what the app is, what it does, how it works, in plain,
+professional words (`../forge-design/plain.md`), with pictures. No code, no file names, no jargon;
+a word the reader may not know is explained where it first appears. At most about two screens long.
+
+```markdown
+# <App name> in one page
+
+<Two sentences: what it does and for whom.>
+
+![The main screen](overview/main.png)
+
+## What it does
+| you want to | you go to | what happens |
+| --- | --- | --- |
+| <a task> | <the screen, by its name in the app> | <the result, one line> |
+
+## How it works
+<flowchart LR with 5 to 9 shapes in everyday words: the people, the app, the outside services (payment,
+mail), the stored data. One arrow per thing that happens, labelled with a verb ("pays", "gets an email").>
+<Two or three sentences that walk through the picture.>
+
+## Who can do what
+| who | can |
+| --- | --- |
+| <role in the business's words> | <what they can see and do> |
+
+## Your data
+<What is stored, where, and who can see it, in two or three sentences. How to get a copy or remove it.>
+
+## Questions
+<Who to ask, or where the user guide and the developer docs are.>
+```
+
+Screenshots go in `docs/overview/`. No running app: the diagram alone, and `TO-FILL: screenshot of
+the main screen`.
+
 ## architecture: docs/architecture.md
+
+The UML views below are drawn as Mermaid (Fowler, *UML Distilled*; Larman ch. 39): use cases and
+context as a `flowchart` (actors left, goals in the middle), the domain model as a `classDiagram`,
+the data as an `erDiagram`, the main flows as a `sequenceDiagram` each, a life cycle as a
+`stateDiagram-v2`, a process with choices as a `flowchart` with decision diamonds (the activity
+diagram). `../forge-check/craft.md` CR-U1 to U6 has the modelling rules.
 
 The headings below in this order. Each view is a short paragraph plus its diagram.
 

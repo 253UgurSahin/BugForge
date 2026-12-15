@@ -4,11 +4,11 @@ description: >-
   Checks an app from every side and fixes what it finds. Five parts. test: a
   test plan, unit and Playwright tests, a walk of every page at three widths,
   light and dark, edge cases, bugs in forge-work/bugs.md
-  and a fix loop, as deep as the test level the user picks (1 Quick to 5
-  Exhaustive). diff: scores a clone against the original. secure: the
+  and a fix loop, as deep as the test level the user picks (1 Quick, 2 Normal or 3
+  Thorough). diff: scores a clone against the original. secure: the
   security and privacy gate (secrets, risky code, dependencies, supply chain,
   headers, probes and an access check on the user's own app,
-  trackers, AVG/GDPR) at a level from 1 to 5, verdict PASS or FAIL. audit:
+  trackers, AVG/GDPR) at a level from 1 to 3, verdict PASS or FAIL. audit:
   reads a codebase without changing it, craft (SOLID, clean code) too. inspect: looks at a live URL like a
   visitor. Active tests only on the user's own app. Use when the user says
   "test my app", "find bugs", "QA this", "a quick test", "is this safe",
@@ -45,9 +45,9 @@ Also for this skill:
 
 | part | what it does | level | steps | writes |
 | --- | --- | --- | --- | --- |
-| test | test plan, unit and end-to-end tests, the walk, edge cases, bugs, the fix loop | test, 1 to 5 | `../forge-check/steps/test.md` | `forge-work/test-plan.md`, `bugs.md`, `test/` |
+| test | test plan, unit and end-to-end tests, the walk, edge cases, bugs, the fix loop | test, 1 to 3 | `../forge-check/steps/test.md` | `forge-work/test-plan.md`, `bugs.md`, `test/` |
 | diff | scores a clone against the original: features, layout, behaviour | none | `../forge-check/steps/diff.md` | `forge-work/parity.md` |
-| secure | the security and privacy gate, verdict PASS or FAIL | secure, 1 to 5 | `../forge-check/steps/secure.md` | `forge-work/security.md`, `sbom.json` |
+| secure | the security and privacy gate, verdict PASS or FAIL | secure, 1 to 3 | `../forge-check/steps/secure.md` | `forge-work/security.md`, `sbom.json` |
 | audit | reads the user's codebase without changing it: stack, size, tests, bugs, security, speed, code craft (Clean Code, SOLID, GRASP, patterns: `../forge-check/craft.md`) | none | `../forge-check/steps/audit.md` | `forge-work/audit.md` |
 | inspect | looks at a live URL like a visitor: headers, SEO, accessibility, speed, PWA | none | `../forge-check/steps/inspect.md` | `forge-work/inspect.md` |
 
@@ -68,19 +68,19 @@ Open the part's steps file and follow every step in it that its level asks for.
 
 ## Levels
 
-test and secure each have a level from 1 to 5; diff, audit and inspect have none and always do
+test and secure each have a level from 1 to 3 (Quick, Normal, Thorough); diff, audit and inspect have none and always do
 every step. The full tables are in `../forge/levels.md`, the data in `../forge/levels.json`.
 
 1. `python3 ../forge/level.py get test` (or `get secure`) prints the number and the name.
-2. A level in the user's request ("a quick test", "grondig", "level 4") is recorded at once:
-   `python3 ../forge/level.py set test 4 --said '<their words>'`.
+2. A level in the user's request ("a quick test", "grondig", "level 3") is recorded at once:
+   `python3 ../forge/level.py set test 3 --said '<their words>'`.
 3. Exit 1 and no level in the request: ask ONE question, "How far should I go with testing?" or
    "How far should I go with the security check?" (Dutch: "Hoe ver moet ik gaan met testen?",
    "... met de beveiligingscontrole?"), with the lines `python3 ../forge/level.py show test` (or
    `show secure`, `--nl` in Dutch) prints. test and secure have no examples, so no line about the
    gallery. Record the answer with `set`, in the user's words. Asked in auto mode too.
-4. Do exactly what that level asks. The report says it in one line of its own, `Level: 3` or
-   `Level: 3 (Standard)`, and `python3 ../forge/level.py check test --report forge-work/test-plan.md`
+4. Do exactly what that level asks. The report says it in one line of its own, `Level: 2` or
+   `Level: 2 (Normal)`, and `python3 ../forge/level.py check test --report forge-work/test-plan.md`
    (secure: `check secure --report forge-work/security.md`) must exit 0.
 
 test: what each level adds (each level includes the ones below it).
@@ -88,23 +88,19 @@ test: what each level adds (each level includes the ones below it).
 | level | name | Dutch | what is tested | the gate asks for |
 | --- | --- | --- | --- | --- |
 | 1 | Quick | Snel | the app starts, the main flow works once, no error in the browser console, the plain check (`plaincheck.py`, clear words, labels, no jargon); minutes; only on its own, never as a forge phase | nothing more |
-| 2 | Basic | Basis | + one test per flow of the way it should go, unit tests for the logic that matters, the plain walk (a newcomer of 75 does the main tasks from screenshots) | nothing more |
-| 3 | Standard | Standaard | + edge cases and cases that must fail, the walk (every page, 3 widths, light and dark), a second user cannot reach the first one's data | `forge-work/test/walk.json` |
-| 4 | Thorough | Grondig | + the edge helpers on every form, the speed budget enforced, screenshots compared between rounds, offline and PWA, a keyboard-only pass | `**/edge.spec.*` (in `e2e/`, or beside the app's own Playwright specs), `forge-work/test/shots/r1/` and `r2/` |
-| 5 | Exhaustive | Uitputtend | + every route in every state, hostile and oversized input on every field (own app only), two tabs at once, time zones and summer time, slow networks, each spec run three times | nothing more |
+| 2 | Normal | Normaal | + one test per flow of the way it should go, unit tests for the logic that matters, the plain walk (a newcomer of 75 does the main tasks from screenshots), edge cases and cases that must fail, the walk (every page, 3 widths, light and dark), a second user cannot reach the first one's data | `forge-work/test/walk.json` |
+| 3 | Thorough | Grondig | + the edge helpers on every form, the speed budget enforced, screenshots compared between rounds, offline and PWA, a keyboard-only pass, every route in every state, hostile and oversized input on every field (own app only), two tabs at once, time zones and summer time, slow networks, each spec run three times | `**/edge.spec.*` (in `e2e/`, or beside the app's own Playwright specs), `forge-work/test/shots/r1/` and `r2/` |
 
 secure: what each level adds.
 
 | level | name | Dutch | what is checked | the gate asks for |
 | --- | --- | --- | --- | --- |
-| 1 | Quick | Snel | secrets and risky code (secretscan, codecheck); only on its own, never as a forge phase | nothing more |
-| 2 | Basic | Basis | + dependencies, headers, trackers; only on its own too | nothing more |
-| 3 | Standard | Standaard | + flowcheck, the supply chain with an SBOM, the framework checks, the AVG/GDPR list, the OWASP coverage table | `forge-work/sbom.json` |
-| 4 | Thorough | Grondig | + the active probe and the two-user access check on the running app (own app only), semgrep when installed, the container checks | `forge-work/security/probe.json` and `authz.json` (the `--json` output of a finished run), or a `no running app` line under "Not checked"; an app with no accounts at all: a `no accounts at all` line in place of `authz.json` |
-| 5 | Exhaustive | Uitputtend | + a threat model per entry point, an access matrix of every route against every role, abuse and rate-limit cases, the git history scanned for secrets, a licence review; each finding told as an attack story | `forge-work/security/threats.md` and `access.md` |
+| 1 | Quick | Snel | secrets and risky code (secretscan, codecheck), dependencies, headers, trackers; only on its own, never as a forge phase | nothing more |
+| 2 | Normal | Normaal | + flowcheck, the supply chain with an SBOM, the framework checks, the AVG/GDPR list, the OWASP coverage table | `forge-work/sbom.json` |
+| 3 | Thorough | Grondig | + the active probe and the two-user access check on the running app (own app only), semgrep when installed, the container checks, a threat model per entry point, an access matrix of every route against every role, abuse and rate-limit cases, the git history scanned for secrets, a licence review; each finding told as an attack story | `forge-work/security/probe.json` and `authz.json` (the `--json` output of a finished run), or a `no running app` line under "Not checked"; an app with no accounts at all: a `no accounts at all` line in place of `authz.json`; `forge-work/security/threats.md` and `access.md` |
 
-The floor: inside a forge project (`forge-work/state.json` is there) secure never runs below 3
-and test never below 2. `level.py set` raises a lower level to the floor and says so: tell the
+The floor: inside a forge project (`forge-work/state.json` is there) test and secure never
+run below 2 (Normal). `level.py set` raises a lower level to the floor and says so: tell the
 user. `get` refuses a lower level on record there and prints the command that records it again.
 
 ## Check everything

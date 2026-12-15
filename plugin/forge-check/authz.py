@@ -23,7 +23,7 @@ Usage:
 Exit codes: 0 = every path checked, nothing at or above --fail-on (default: high); 1 = a finding at or above it;
 2 = refused (target not in scope), bad input, app not reachable, or a path could not be checked (also after a
 finding). Never a pass. --json prints the report on stdout, but that of a run with a path not checked on stderr:
-a file that stdout is saved in then stays empty, so only a finished run ever counts as the evidence of level 4.
+a file that stdout is saved in then stays empty, so only a finished run ever counts as the evidence of secure level 3 (Thorough).
 """
 
 import difflib

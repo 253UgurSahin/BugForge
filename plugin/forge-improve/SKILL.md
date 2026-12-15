@@ -5,16 +5,16 @@ description: >-
   one list. Findings: the IDs in forge-work/audit.md,
   inspect.md, security.md, bugs.md and compare.md, or the user's own list,
   fixed one at a time, each with a test and its own commit. The look: a
-  redesign, motion and 3D, and dashboards, each at a level from 1 (Subtle)
-  to 5 (Cinematic), built by /forge-design design, motion and dashboard after
-  three concepts to pick from. Tests: /forge-check test at its level, after
+  redesign and motion at a level of 1 (Calm), 2 (Lively) or 3 (3D), and a
+  dashboard only on request, built by /forge-design design, motion and
+  dashboard after three concepts to pick from. Tests: /forge-check test at its level, after
   the look. Every change the user can see shows on their
   own localhost, with before and after screenshots, and /forge-check secure
   runs at the end. Never opens .env, never merges, pushes or force-pushes.
   Writes forge-work/improve.md. Use when the user says "/forge-improve",
   "improve my app", "fix A003", "fix what the audit found", "work through the
   findings", "apply the fixes", "verbeter mijn app", "los de bevindingen op"
-  or "verbeter mijn app, het uiterlijk op niveau 4".
+  or "verbeter mijn app, het uiterlijk op niveau 2".
 ---
 
 # forge-improve
@@ -37,8 +37,9 @@ Never open, print or edit `.env`: what goes in it, and their accounts (rotate a 
 **Findings**, from each that exists: `forge-work/audit.md` (A001..), `inspect.md` on the user's own app
 (I001..), `security.md` (X001..), open bugs in `bugs.md` (B001..), the fix plan in `compare.md` (C001..), or
 the user's own list (U001..). No effort: add "effort S" (an hour or less), M (a day) or L (more). **The
-look**, when the app has screens: **design** and **motion** (and 3D) of `/forge-design`; **dashboard** only
-if the user names it or the app has a data screen (say which). Look findings (L001..) are its why, no row.
+look**, when the app has screens: **design** and **motion** of `/forge-design`, at 1 Calm, 2 Lively or 3 3D (3D
+only when the user picks it); **dashboard** only on request: when the user names one, or, for an app with a data
+screen, a yes to "Do you want a dashboard?" (say which screen). Look findings (L001..) are its why, no row.
 
 ## Step 2: checkpoint, the user picks
 
@@ -47,21 +48,22 @@ and three concepts, test last; effort-S lows as a batch; "For you" for what only
 ```text
 A001 [high] Any user can open any invoice (effort S)
 The look. Why: L001 (the bookings screen has no clear first thing to look at), L002 (four different greys).
-  design (a redesign, three concepts first), motion (motion and 3D), dashboard (your statistics screen)
-test (/forge-check test at a level: a spec per flow; from level 3 every screen at 390, 768 and 1440 wide)
+  design (a redesign, three concepts first), motion (1 Calm, 2 Lively or 3 3D)
+  Do you want a dashboard for your statistics screen? Yes or no.
+test (/forge-check test at a level: a spec per flow; from level 2 every screen at 390, 768 and 1440 wide)
 ```
-Ask which to do ("A001, design and motion at level 4"; "all": list it back, wait for a yes) and if you may
+Ask which to do ("A001, design and motion at level 2"; "all": list it back, wait for a yes) and if you may
 install dev packages; under `/forge` test is its next phase, not a pick. Ask now, in one message, in auto mode too:
-- **Levels**: for look and a listed dashboard, test when picked, and secure, each whose `python3 ../forge/level.py
-  get <part>` exits 1: the one question of `../forge/levels.md` (`show <part>`; secure level 4 needs the two
-  accounts of `../forge-check/steps/secure.md`, none for an app with no sign-in). Given ("het uiterlijk, niveau 4"):
-  `level.py set look 4 --said '<their words>'` at once, and `set dashboard 4` if picked.
+- **Levels**: for the look, a dashboard the user said yes to, test when picked, and secure, each whose `python3
+  ../forge/level.py get <part>` exits 1: the question of `../forge/levels.md` (`show <part>`; secure level 3 needs
+  the two accounts of `../forge-check/steps/secure.md`, none for an app with no sign-in). Given ("het uiterlijk,
+  niveau 2"): `level.py set look 2 --said '<their words>'` at once, and `set dashboard N` only after a yes.
 - **Dashboard without design**: its reader (dashboard.md Step 3.2; auto: decide).
 
 Wait for their go; record each level. An older improve.md and `forge-work/improve/` become `improve-<its date>.md`
 and `improve-<its date>/` ("For you" stays). The new one: the user's words, each picked finding in full under "To
-do" (X items too: secure rewrites security.md), the look as `### design [look] A redesign at level 4` (design at 2
-to 5 builds motion too: `### motion [look]`, report `forge-work/motion.md`); each moves to Fixed or Skipped.
+do" (X items too: secure rewrites security.md), the look as `### design [look] A redesign at level 2` (design at 2
+or 3 builds motion too: `### motion [look]`, report `forge-work/motion.md`); each moves to Fixed or Skipped.
 
 ## Step 3: what the user looks at, and a clean branch
 
@@ -81,7 +83,7 @@ to 5 builds motion too: `### motion [look]`, report `forge-work/motion.md`); eac
 **Before shots.** Copy `../forge-design/shots.example.mjs` to `forge-work/design/shots.mjs`; Playwright (Step 2's
 yes), `--state` and `--init-script` as `../forge-design/review.md` section 1 says. Each screen a pick changes: `node
 forge-work/design/shots.mjs <URL> forge-work/improve/shots/before --viewport-only --state <file> <paths>`; motion or
-dashboard picked, or design at level 2 to 5: also `--frames` into `.../before-frames`. Then tell the plan.
+dashboard picked, or design at level 2 or 3: also `--frames` into `.../before-frames`. Then tell the plan.
 
 **Tests** on this machine, the command from audit.md or `python3 ../forge-check/detect.py .`; dev packages from the
 lockfile with the app's own package manager (`composer install`, `pip install -r`; `npm ci`, pnpm, yarn, bun:
@@ -119,7 +121,7 @@ before"; `.env` high: stop, tell the user; a Stripe live key: no Stripe call.
 ## Step 6: the look, then test
 
 1. One part: its steps file (`../forge-design/steps/design.md`, motion.md or dashboard.md); two or more, or design
-   at level 2 to 5: one whole look, as design.md "Build" says; then test if picked (`../forge-check/steps/test.md`).
+   at level 2 or 3: one whole look, as design.md "Build" says; then test if picked (`../forge-check/steps/test.md`).
    Skip what Steps 2 to 4 did (levels, `Served:`, branch, tests, sign-in file, before shots: `improve/shots/before`
    and `before-frames` stand for each part's) and each part's Show, Next and checkpoint: Step 7 does those.
 2. Design stops at the three concepts of `../forge-design/concepts.md` and one question ("A, B or C, or a mix?",
@@ -145,17 +147,17 @@ to fix first; fix the ones they name as in Step 5, run secure again. `python3 ..
 # Improve: <project name>
 Date: YYYY-MM-DD   Branch: forge/improve-20261027   Started from: main at 3f2a1c9
 Served: npm run dev in this folder, on http://localhost:3000, no service worker
-Picked: A001, design. The user said: "fix A001, and the look at level 4"
+Picked: A001, design. The user said: "fix A001, and the look at level 2"
 Tests before: 140 passed, 2 failed; after: 141 passed, same 2 failed. Security: PASS. 3 fixed.
 ## To do
 ## Fixed
 ### A001 [high] Any user can open any invoice
 commit: 9b1e2f4   verify: tests/Feature/InvoiceAccessTest.php (failed before, passes now): a second user gets 404
-### design [look] A redesign at level 4 (Showpiece)
+### design [look] A redesign at level 2 (Lively)
 report: forge-work/design/redesign.md   commits: 4c1d2e0..a7f3b19   concept: "B, with the colours of A"
 proof:  changed.py: VISIBLE CHANGE on 8 of 8 pairs; L001, L002 gone   see: http://localhost:3000/, reload
-### motion [look] Motion and 3D at level 4, built with the redesign (its commits)
-report: forge-work/motion.md   proof: --moves on home f1-f4 and s1-s6: something moves   see: point at the hero
+### motion [look] Motion at level 2, built with the redesign (its commits)
+report: forge-work/motion.md   proof: --moves on home f1-f4: something moves   see: reload the home page
 ## Skipped
 ## For you
 ## Found on the way

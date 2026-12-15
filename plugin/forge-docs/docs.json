@@ -2,6 +2,11 @@
   "about": "What docslint.py checks per part of forge-docs: the file it writes and the headings (## lines, in this order or any order) and Mermaid diagram kinds that file must hold. A part whose file is a folder (decisions) needs at least one .md in it. Placeholders and secret-looking lines fail any file.",
   "parts": {
     "readme": {"file": "README.md", "headings": [], "diagrams": []},
+    "overview": {
+      "file": "docs/overview.md",
+      "headings": ["What it does", "How it works", "Who can do what", "Your data"],
+      "diagrams": ["flowchart"]
+    },
     "architecture": {
       "file": "docs/architecture.md",
       "headings": ["Context", "Logical view", "Domain model", "Main flows", "Deployment view", "Decisions"],
@@ -12,7 +17,7 @@
     "decisions": {"file": "docs/decisions", "headings": ["Context", "Decision", "Consequences"], "diagrams": []},
     "guide": {"file": ["docs/user-guide.md", "docs/handleiding.md"], "headings": [], "diagrams": []}
   },
-  "default_parts": ["readme", "architecture", "api", "glossary", "decisions", "guide"],
+  "default_parts": ["readme", "overview", "architecture", "api", "glossary", "decisions", "guide"],
   "mermaid_kinds": ["flowchart", "graph", "sequenceDiagram", "classDiagram", "erDiagram", "stateDiagram",
                     "stateDiagram-v2", "journey", "gantt", "pie", "mindmap", "timeline", "C4Context",
                     "C4Container", "C4Component", "C4Dynamic", "C4Deployment", "requirementDiagram",

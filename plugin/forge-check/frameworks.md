@@ -6,14 +6,14 @@ and the settings; its Step 6 uses "The running app". What runs depends on the se
 
 | from level | what | where in this file |
 | --- | --- | --- |
-| 3 | the framework checks, for each stack the project uses | Laravel, Django, Next.js, Static site, Stripe |
-| 4 | the container checks; the path lists and sessions for probe.py and authz.py | Containers, The running app |
-| 5 | the review: a threat model per entry point, the access matrix, abuse and rate-limit cases, the licence review, an attack story per finding | Level 5 |
+| 2 | the framework checks, for each stack the project uses | Laravel, Django, Next.js, Static site, Stripe |
+| 3 | the container checks; the path lists and sessions for probe.py and authz.py | Containers, The running app |
+| 3 | the review: a threat model per entry point, the access matrix, abuse and rate-limit cases, the licence review, an attack story per finding | The review (level 3) |
 
 Each failed check is a finding in the plain format. Default severity in brackets. Say in the report
 which stacks you skipped and why, and leave out what is above the level on record.
 
-## Framework checks (level 3)
+## Framework checks (level 2)
 
 **Laravel**
 - `APP_DEBUG=false` in production (high). What counts is the production value: `.env.example` only
@@ -54,7 +54,7 @@ which stacks you skipped and why, and leave out what is above the level on recor
 - Card data never touches the server or database: use Stripe Checkout or Elements (critical).
 - Prices and amounts are computed on the server, never taken from the browser (critical).
 
-## Containers (level 4)
+## Containers (level 3)
 
 Run `python3 ../forge-build/packcheck.py .` when there is a Dockerfile, then read for what it cannot see:
 
@@ -64,7 +64,7 @@ Run `python3 ../forge-build/packcheck.py .` when there is a Dockerfile, then rea
 
 No Dockerfile: "does not apply: the project has no container setup" under "Not checked".
 
-## The running app (level 4)
+## The running app (level 3)
 
 What Step 6 of the secure steps needs, all in `forge-work/security/`, nothing in the app.
 
@@ -126,10 +126,10 @@ query with a token or signature in it left out.
 Only pages with A's own data; no public page and no page every signed-in user sees the same, or
 authz.py reports it as read by B.
 
-## Level 5
+## The review (level 3)
 
 The review an attacker would do, by reading the code. It writes two files next to the report,
-`forge-work/security/threats.md` and `forge-work/security/access.md` (at level 5 the gate asks for
+`forge-work/security/threats.md` and `forge-work/security/access.md` (at level 3 the gate asks for
 both); their findings go into security.md like any other, with their own X numbers.
 
 ### Threat model per entry point
@@ -211,7 +211,7 @@ and call the rest unknown; never install anything for it.
 
 ### Attack stories
 
-At level 5 each finding has a `story:` under `effort:`, a few plain sentences: who the attacker is,
+At level 3 each finding has a `story:` under `effort:`, a few plain sentences: who the attacker is,
 what they do step by step, what they get, and what stops them once the fix is in. For example:
 
 ```text

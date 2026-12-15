@@ -3,22 +3,22 @@
 How to put the scene kit (the folder of `../forge-design/scenes/stage.js`) into an app: which
 file does what, which scene fits which concept, and how to install, copy, mount and budget it per
 stack. The full API of each file is the comment at its top: read it before you tune a scene. The
-levels: `../forge/levels.md`; the recipes around the kit: `../forge-design/motion.md` sections 8 to 12.
+levels: `../forge/levels.md`; the recipes around the kit: `../forge-design/motion.md` sections 9 to 12.
 
-## 1. The files, and from which level (levels 1 and 2 use none)
+## 1. The files, and when (levels 1 and 2 use none)
 
-| file | what it is | from level |
+| file | what it is | when |
 | --- | --- | --- |
-| `../forge-design/scenes/depth.js` + `../forge-design/scenes/depth.css` | real depth with CSS 3D, no WebGL, no library: tilting cards, stacked panels, folds, a layered hero | 3 Expressive |
-| `../forge-design/scenes/stage.js` | the runtime under every WebGL scene: renderer, camera, colours from the tokens, pointer, pausing, reduced motion, quality, fallback, clean-up | 4 Showpiece |
-| `../forge-design/scenes/glsl.js` | shader pieces as strings (noise, curl, fbm, palette, grain, fog, lines); the scenes use it, and so do the app's own scene (level 4) and shader (level 5) | 4 |
-| `../forge-design/scenes/lazy.js` | `lazyScene()`: loads three and a scene only near the viewport and when the page is idle (never without WebGL), poster until then; `motionToggle()`: one pause button for every scene | 4 |
-| `../forge-design/scenes/form.js` | a sculptural form of glowing strands (knot family: ring, knot, coil) that breathes, turns and leans to the pointer | 4 |
-| `../forge-design/scenes/field.js` | tens of thousands of GPU particles in a slow current, formations cloud, ring, wave, grid; round points or streaks that turn with their path | 4 |
-| `../forge-design/scenes/aurora.js` | a shader atmosphere behind a hero or a whole page, modes `aurora`, `water` (clear, shallow water from above), `mist` | 4 |
-| `../forge-design/scenes/contour.js` | living contour lines: a map, a depth chart; flat or tilted in 3D, of invented land or of the app's own outline (one lake, one trail, one plot), with places for the page's labels | 4 |
-| `../forge-design/scenes/datascape.js` | the app's own numbers as 3D bars or ridgelines, with hover | 5 (dashboard 5) |
-| `../forge-design/scenes/journey.js` | the level-5 director: a scroll trip with a camera through chapters | 5 Cinematic |
+| `../forge-design/scenes/depth.js` + `../forge-design/scenes/depth.css` | real depth with CSS 3D, no WebGL, no library: tilting cards, stacked panels, folds, a layered hero | level 3 |
+| `../forge-design/scenes/stage.js` | the runtime under every WebGL scene: renderer, camera, colours from the tokens, pointer, pausing, reduced motion, quality, fallback, clean-up | level 3 |
+| `../forge-design/scenes/glsl.js` | shader pieces as strings (noise, curl, fbm, palette, grain, fog, lines); the scenes use it, and so do the app's own scene and shader | level 3 |
+| `../forge-design/scenes/lazy.js` | `lazyScene()`: loads three and a scene only near the viewport and when the page is idle (never without WebGL), poster until then; `motionToggle()`: one pause button for every scene | level 3 |
+| `../forge-design/scenes/form.js` | a sculptural form of glowing strands (knot family: ring, knot, coil) that breathes, turns and leans to the pointer | level 3 |
+| `../forge-design/scenes/field.js` | tens of thousands of GPU particles in a slow current, formations cloud, ring, wave, grid; round points or streaks that turn with their path | level 3 |
+| `../forge-design/scenes/aurora.js` | a shader atmosphere behind a hero or a whole page, modes `aurora`, `water` (clear, shallow water from above), `mist` | level 3 |
+| `../forge-design/scenes/contour.js` | living contour lines: a map, a depth chart; flat or tilted in 3D, of invented land or of the app's own outline (one lake, one trail, one plot), with places for the page's labels | level 3 |
+| `../forge-design/scenes/datascape.js` | the app's own numbers as 3D bars or ridgelines, with hover | only when the user asks for a 3D data landscape by name |
+| `../forge-design/scenes/journey.js` | the director of a scroll journey: a camera through chapters | only when the user asks for a scroll journey by name, on top of level 3 |
 
 ## 2. Which scene for which concept
 
@@ -27,14 +27,14 @@ Start from the app's own world (its material, tool, place, ritual), never from t
 | the concept is about | scene | for example |
 | --- | --- | --- |
 | a thing that winds: rope, wire, a coil | `form.js` | a knot of rope for a sailing school, a coil for a workshop |
-| any other object of the app's world | the app's own scene on `stage.js` (from level 4, below) | a ledger that folds open for a bookkeeping app, an appointment book for a salon |
+| any other object of the app's world | the app's own scene on `stage.js` (level 3, below) | a ledger that folds open for a bookkeeping app, an appointment book for a salon |
 | a crowd, a flow, numbers, wind | `field.js` (`streak` for wind, rain, traffic, a school of fish) | visitors arriving, a flock, a weather app's wind |
 | light, sky, weather; clear water | `aurora.js` (mode `mist` for weather, `water` for clear, shallow water) | a planetarium's sky, a diving school's reef |
 | one place: a lake, a trail, a plot | `contour.js` with its `outline`, `view: "tilt"` for 3D | a lake's depth chart from its outline, a hiking route, a vineyard's plot |
 | places, depth, height, maps | `contour.js` (`view: "tilt"` for land in 3D) | a hiking app, a pressure map |
-| the app's own numbers | `datascape.js` | bookings by hour and month, catches per spot |
-| real depth in the interface (level 3 and up) | `depth.js` + `depth.css` | cards that tilt, plans stacked as screens, a hero in layers |
-| the level-5 trip through one scene | `journey.js` with `form.js`, `field.js`, `datascape.js` or the app's own scene (`aurora.js` and `contour.js` set their own view) | a rope from its coil to the knot it ties; the lake from far, then close, then under the surface (the app's own scene) |
+| the app's own numbers | `field.js` with `setData`; `datascape.js` only when the user asks for a 3D data landscape | visitors arriving as points; bookings by hour and month as 3D bars, on request |
+| real depth in the interface (level 3) | `depth.js` + `depth.css` | cards that tilt, plans stacked as screens, a hero in layers |
+| a scroll journey through one scene (on request only) | `journey.js` with `form.js`, `field.js`, `datascape.js` or the app's own scene (`aurora.js` and `contour.js` set their own view) | a rope from its coil to the knot it ties; the lake from far, then close, then under the surface (the app's own scene) |
 
 `aurora.js`'s `water` is clear, shallow, sunlit water seen from above, with the net of light on its
 bed: a pool, a reef. Murky inland water (a Dutch lake, a canal, a river) is `mist` over it, its
@@ -42,7 +42,7 @@ reflections, or `contour.js` with that water's own outline.
 
 **The app's own scene.** `form.js` draws only knots, rings and coils, and a knot that stands in for
 a ledger, a book, a ticket or a plate is the random torus of the generic look. When no scene above
-draws the concept's thing, write the app's own scene, from level 4. The comment at the top of
+draws the concept's thing, write the app's own scene, at level 3. The comment at the top of
 `../forge-design/scenes/stage.js` is a whole scene: swap its torus knot for that thing's own
 geometry, built in code, and keep the rules listed there. Copy, mount and budget it as a kit scene
 (sections 4, 5 and 8).
@@ -86,7 +86,7 @@ geometry, built in code, and keep the rules listed there. Copy, mount and budget
 Install three with the app's own package manager, as its lockfile says: `npm install three`,
 `pnpm add three`, `yarn add three` or `bun add three` (the table in `motion.md` section 5; never a
 second lockfile). `npm ls three` shows the version (`pnpm ls three`, `yarn why three`); the kit
-needs r160 or newer. At look level 4 and 5 the level is the user's yes: no new question, never a
+needs r160 or newer. At look level 3 the level is the user's yes: no new question, never a
 CDN. Read `node_modules/three/LICENSE` (MIT), write version and licence under `## Libraries` in
 the report, run `python3 ../forge-check/deps.py .`. A page with no bundler serves its own copy of
 `node_modules/three/build/three.module.js` and `three.core.js` (the first imports the second).
@@ -102,8 +102,8 @@ import each other as `./stage.js` and `./glsl.js`.
 | --- | --- |
 | `form.js`, `field.js`, `aurora.js`, `contour.js` or `datascape.js` | that scene, `stage.js`, `glsl.js`, `lazy.js` |
 | `journey.js` | `journey.js`, the scene it directs, `stage.js`, `glsl.js`, `lazy.js` |
-| its own scene (level 4, when no kit scene draws the concept's thing) or its own shader (level 5) | `stage.js`, `glsl.js`, `lazy.js` and its own scene file next to them |
-| `depth.js` (level 3 and up, also next to a WebGL scene) | `depth.js` and `depth.css`: no three |
+| its own scene (when no kit scene draws the concept's thing) or its own shader (on request) | `stage.js`, `glsl.js`, `lazy.js` and its own scene file next to them |
+| `depth.js` (level 3, also next to a WebGL scene) | `depth.js` and `depth.css`: no three |
 
 From the project root: `cp ../forge-design/scenes/stage.js resources/js/scenes/`, and so on for
 each file. In TypeScript keep `allowJs` on (Next has it by default).
@@ -304,7 +304,9 @@ A page that shows the scene's picture but never mounts the scene (a sign-in page
 transparent PNG instead: the same capture from a small page on 127.0.0.1 that holds only the
 container, with `screenshot({ omitBackground: true })`.
 
-## 6. The journey on a page (level 5)
+## 6. The journey on a page (only on request)
+
+No level: only when the user asks for a scroll journey by name, on top of level 3.
 
 A tall section, a sticky stage element for the canvas, one `[data-chapter]` per chapter over it.
 The journey flies the camera through the keyframes, walks the scene's `setProgress` along and
@@ -357,7 +359,7 @@ class="journey-still">` (or its own `[data-chapter-still]`), beside the text. Do
 element: it draws them. No WebGL: the poster stays under the chapters. The chapters come from the
 direction; one WebGL scene per page, so a page with a journey makes it its hero.
 
-## 7. depth.js: real depth from level 3
+## 7. depth.js: real depth at level 3
 
 No WebGL, no three, about 5 KB minified and gzipped (12 KB minified), driven by attributes in the app's own markup: `data-depth-layer="1|2|3"`
 lifts a child (negative lies behind); `data-depth-<option>` on one element overrides an option.
@@ -396,9 +398,8 @@ taken away: cards lie flat, folds stay open, a stack shows its cascade as a flat
 
 | level | first load | loaded later | frames |
 | --- | --- | --- | --- |
-| 3 | depth.js and depth.css, about 5 KB plus 1 KB minified and gzipped, inside the 25 KB of all motion code | nothing | 60 a second, also while a stack scrolls |
-| 4 | nothing of three | three after tree-shaking, the kit and one scene under 200 KB, only on the screens with it, after the page is idle; a poster under 100 KB | 60 on a mid-range laptop, 30 or more on a mid-range phone at low quality |
-| 5 | the same as level 4 | scenes, journey and shaders together under 300 KB; one WebGL context per page | the same, also during the journey |
+| 3 | depth.js and depth.css, about 5 KB plus 1 KB minified and gzipped, inside the 25 KB of all motion code; nothing of three | the scene: three after tree-shaking, the kit and one scene under 200 KB, only on the screens with it, after the page is idle; a poster under 100 KB | 60 a second while a stack scrolls; the scene 60 on a mid-range laptop, 30 or more on a mid-range phone at low quality |
+| on request | the same as level 3 | scenes, journey and shaders together under 300 KB; one WebGL context per page | the same, also during the journey |
 
 Measure on a build in a copy (`motion.md` section 11). **The start** comes in steps, each a task
 of its own: three and the scene arrive and are evaluated, a quiet moment, `mount()` builds the

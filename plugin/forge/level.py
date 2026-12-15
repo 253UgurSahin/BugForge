@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The level of a forge skill: how far it goes, from 1 to 5, as the user chose it.
+"""The level of a forge skill: how far it goes, from 1 to 3, as the user chose it.
 
 levels.json, next to this script, holds the domains (look, header, dashboard, test, secure) and for each level
 its names in English and Dutch, aliases, a one-line summary, what it includes and the evidence the gate
@@ -11,11 +11,11 @@ to it and says so, get and check refuse a lower one on record.
 
 Usage:
     python3 level.py show [DOMAIN] [--nl]            the table, to paste into a question (--nl: in Dutch)
-    python3 level.py set DOMAIN LEVEL --said 'niveau 4 graag'       DOMAIN: one domain, or all
+    python3 level.py set DOMAIN LEVEL --said 'niveau 2 graag'       DOMAIN: one domain, or all
     python3 level.py get DOMAIN                      the chosen number and name      (each takes --json)
     python3 level.py check DOMAIN [--report FILE] [--since TIME]   is the work at the chosen level?
 
-LEVEL: 1 to 5, or a name or alias from the table, English or Dutch, in any letter case; a name that only
+LEVEL: 1 to 3, or a name or alias from the table, English or Dutch, in any letter case; a name that only
 another domain has counts as its number. --said: the user's own words, as typed. check passes when a
 level is chosen, FILE has exactly one line `Level: N` for it (`Level: 2 (Name)` too) and each evidence
 pattern up to that level fits a file that holds something: no link, none in node_modules, and with
@@ -52,6 +52,7 @@ PLACEHOLDER = re.compile(r"^(<.*>|\{\{.*\}\}|TEXT)$", re.S)  # copied from the d
 TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d\Z")  # as this script writes it
 UNSEEN = re.compile(r"<!--.*?(?:-->|\Z)|^ {0,3}(`{3,}|~{3,}).*?(?:^ {0,3}\1|\Z)", re.S | re.M)  # comments, code
 ABOUT = re.compile(r"(?im)^[ \t>#*_]*level[ \t*_]*:.*$")  # a report's line about the level, decorated or not
+TOP = 3  # the levels of every domain: 1 the plainest, 3 the most (levels.json)
 TEXTS, LISTS = ("name", "nl", "summary", "summary_nl"), ("aliases", "includes", "evidence")
 
 
@@ -76,25 +77,26 @@ def load_table(path):
             texts += [item for row in rows for key in LISTS for item in row[key] + []]
             texts += [row["evidence_how"] for row in rows if row["evidence"]] + [words if set(files) <= set(row[
                 "evidence"]) else None for row in rows for words, files in row.get("evidence_or", {}).items()]
-            if ([row["level"] for row in rows] != [1, 2, 3, 4, 5] or str(domain.get("floor", 1)) not in list("12345")
+            if ([row["level"] for row in rows] != list(range(1, TOP + 1))
+                    or str(domain.get("floor", 1)) not in map(str, range(1, TOP + 1))  # 2, never 2.0 or True
                     or not all(isinstance(text, str) and text for text in texts)):
-                raise ValueError("a domain needs about, about_nl and the levels 1 to 5 in order, each text a text")
+                raise ValueError("a domain needs about, about_nl and the levels 1 to %d in order, each text a text" % TOP)
     except (OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError) as error:
         raise LevelError("%s is missing or broken (%s)" % (path, error))
     return table
 
 
 def resolve(table, names, text):
-    """The number TEXT means for the domains NAMES: 1 to 5, or a name or alias in English or Dutch, in any letter
+    """The number TEXT means for the domains NAMES: 1 to 3, or a name or alias in English or Dutch, in any letter
     case. A name that only another domain has counts as its number there: it is one scale. LevelError: none, two."""
     word = " ".join(re.split(r"[\s_-]+", text.casefold())).strip()
     levels = {name: {row["level"] for row in table[name]["levels"] if word in [
         item.casefold() for item in [row["name"], row["nl"]] + row["aliases"]]} for name in table}
-    found = {int(word)} if re.fullmatch("[1-5]", word) else (
+    found = {int(word)} if re.fullmatch("[1-%d]" % TOP, word) else (
         set().union(*(levels[name] for name in names)) or set().union(*levels.values()))
     if len(found) != 1:
-        raise LevelError("LEVEL %s is %s. Give a number from 1 to 5, or a name the table shows (level.py show)." % (
-            json.dumps(text), "more than one level %s" % sorted(found) if found else "no level"))
+        raise LevelError("LEVEL %s is %s. Give a number from 1 to %d, or a name the table shows (level.py show)." % (
+            json.dumps(text), "more than one level %s" % sorted(found) if found else "no level", TOP))
     return found.pop()
 
 
@@ -112,10 +114,10 @@ def load_record(root, table):
         with open(path, encoding="utf-8") as handle:
             record = json.load(handle)
         for name, entry in record.items():
-            if (name not in table or type(entry["level"]) is not int or not 1 <= entry["level"] <= 5
+            if (name not in table or type(entry["level"]) is not int or not 1 <= entry["level"] <= TOP
                     or not spoken(entry["said"]) or not TIME.match(entry["at"])
                     or not datetime.datetime.fromisoformat(entry["at"])):
-                raise ValueError("%r is not a domain with a level from 1 to 5, the user's words and a time" % name)
+                raise ValueError("%r is not a domain with a level from 1 to %d, the user's words and a time" % (name, TOP))
     except (OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError) as error:
         raise LevelError("%s is damaged: not what level.py writes (%s: %s). Do not guess a level: tell the user. "
                          "With their go, delete that file and record each level again."
@@ -277,7 +279,7 @@ def main(argv=None):
                                  nargs="?" if name == "show" else None)
             command.add_argument("--json", action="store_true", help="print machine-readable JSON")
         commands.choices["show"].add_argument("--nl", action="store_true", help="in Dutch")
-        commands.choices["set"].add_argument("level", metavar="LEVEL", help="1 to 5, or a name in English or Dutch")
+        commands.choices["set"].add_argument("level", metavar="LEVEL", help="1 to 3, or a name in English or Dutch")
         commands.choices["set"].add_argument("--said", required=True, metavar="TEXT", help="the user's own words")
         commands.choices["check"].add_argument("--report", metavar="FILE", help="the report, with one line `Level: N`")
         commands.choices["check"].add_argument("--since", metavar="TIME", type=datetime.datetime.fromisoformat)

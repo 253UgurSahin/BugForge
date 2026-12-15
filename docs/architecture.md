@@ -7,7 +7,7 @@ Read: every skill's `SKILL.md`, `plugin/forge/gate.py`, `phasecheck.py`, `level.
 
 ## Context
 
-BugForge is a Claude plugin: nine skills that Claude follows to research, plan, design, build, check,
+BugForge is a Claude plugin: ten skills that Claude follows to research, plan, design, build, check,
 improve, launch and document a web app on the user's own machine. The user talks to Claude; Claude
 reads a skill's steps and runs its scripts in the user's project. Nothing runs on a BugForge server:
 there is none. The skills reach outside services only where `plugin/README.md` lists them.
@@ -39,14 +39,15 @@ flowchart TB
     forge[forge: the orchestrator and the gate]
     research[forge-research] --- plan[forge-plan] --- design[forge-design] --- build[forge-build]
     check[forge-check] --- improve[forge-improve] --- launch[forge-launch] --- docs[forge-docs]
+    ux[forge-ux: the UX laws, used by design, build and audit]
   end
   subgraph scripts[Scripts: one job each]
     gate[gate.py, phasecheck.py, level.py]
     checks[secretscan, codecheck, craftcheck, plaincheck, walkcheck ...]
-    designs[theme, contrast, motioncount, changed ...]
+    designs[theme, contrast, motioncount, changed, uxcheck ...]
   end
   subgraph data[Data the scripts read]
-    tables[phases.json, levels.json, phasecheck.json, craft.json, plain.json ...]
+    tables[phases.json, levels.json, phasecheck.json, craft.json, plain.json, ux.json ...]
   end
   skills --> scripts --> data
   forge --> gate
@@ -82,7 +83,7 @@ classDiagram
   }
   class Level {
     domain
-    number 1 to 5
+    number 1 to 3
     user's words
   }
   class Finding {
@@ -161,7 +162,7 @@ flowchart LR
   repo[(GitHub: 253UgurSahin/BugForge, branch main)]
   repo -->|.claude-plugin/marketplace.json, source ./plugin| cc[Claude Code: /plugin install bugforge@bugforge]
   repo -->|plugin path: plugin| dir[Claude plugin directory listing]
-  repo -->|git archive per skill folder| zips[claude.ai: one zip per skill, all nine]
+  repo -->|git archive per skill folder| zips[claude.ai: one zip per skill, all ten]
   cc --> machine[The user's machine: skills and scripts run there]
   zips --> machine
 ```

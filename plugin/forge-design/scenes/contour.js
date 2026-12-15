@@ -1,5 +1,5 @@
 /**
- * contour.js: living contour lines (scene kit, look levels 4 and 5).
+ * contour.js: living contour lines (scene kit, look level 3).
  *
  * The isolines of a slowly moving height field, drawn the way a cartographer draws a depth chart:
  * thin lines of the same width everywhere on screen, every fifth line stronger (the index line),

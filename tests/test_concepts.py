@@ -108,18 +108,26 @@ class ReferenceTests(unittest.TestCase):
         """design.md points here for the board's server: a file missing from kit/ is a 404 and a blank 3D."""
         flat = " ".join(read(REFERENCE).split())
         server = flat[flat.index("**The server.**"):flat.index("```bash")]
-        for name in ("depth.js", "depth.css", "stage.js", "glsl.js", "lazy.js", "journey.js"):
+        for name in ("depth.js", "depth.css", "stage.js", "glsl.js", "lazy.js"):  # journey.js: only on request
             with self.subTest(name=name):
                 self.assertIn("`%s`" % name, server)
 
     def test_each_level_imports_and_proves_only_what_it_loads(self):
-        """lazy.js is copied from level 4 only, and level 1 asks for no motion, so no --moves there."""
+        """The kit is copied at level 3 (3D) only, and level 1 asks for no motion, so no --moves there."""
         flat = " ".join(read(REFERENCE).split())
-        self.assertIn('From level 4 give each preview the import map', flat)
-        self.assertIn('at level 3 `import ... from "../kit/depth.js"` and a link to `../kit/depth.css`', flat)
+        self.assertIn("At level 3 the board needs one", flat)
+        self.assertIn('Give each preview the import map', flat)
+        self.assertIn('`import ... from "../kit/depth.js"` with a link to `../kit/depth.css`', flat)
         self.assertIn("level 1, which asks for no motion: neither", flat)
         self.assertIn("level 1: no `--moves`", flat)
+        self.assertIn("Levels 1 and 2: CSS and a little script, no 3D", flat)
         self.assertNotIn("levels 1 to 3: `--frames`", flat)
+
+    def test_every_concept_passes_the_ux_check_before_it_is_shown(self):
+        flat = " ".join(read(REFERENCE).split())
+        self.assertIn("../forge-ux/uxcheck.py", flat)
+        self.assertIn("--fail-on medium", flat)
+        self.assertIn("A concept that cannot pass is replaced", flat)
 
     def test_a_preview_scene_can_be_waited_for(self):
         """The kit marks a scene only once it is live: an empty poster child is what shots.mjs waits on."""

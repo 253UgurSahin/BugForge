@@ -263,8 +263,7 @@ class Levels(DashCase):
         return [(item["rule"], item["severity"]) for item in self.level(rows, level, said)[1]["findings"]]
 
     def test_the_count_of_numbers_fits_the_level(self):
-        cases = {1: ([3, 4, 5], [1, 2, 6, 7]), 2: ([1, 5, 7], [8, 9]), 3: ([1, 9], [10, 12]),
-                 4: ([9], [10]), 5: ([9], [10])}
+        cases = {1: ([3, 4, 5], [1, 2, 6, 7]), 2: ([1, 5, 7], [8, 9]), 3: ([1, 9], [10, 12])}
         for level, (fine, wrong) in cases.items():
             for count in fine:
                 with self.subTest(level=level, count=count):
@@ -286,7 +285,7 @@ class Levels(DashCase):
     def test_from_level_3_a_form_moves_or_drills_down(self):
         for level in (1, 2):
             self.assertEqual(self.level_rules(numbers(4), level), [], level)
-        for level in (3, 4, 5):
+        for level in (3,):
             with self.subTest(level=level):
                 code, report = self.level(numbers(4), level)
                 self.assertEqual([item["rule"] for item in report["findings"]], ["level-form"])
@@ -304,44 +303,45 @@ class Levels(DashCase):
         self.assertEqual(self.level_rules(allowed, 3), [("level-form", "high")], "a skipped row does not count")
 
     def test_the_report_says_the_level_once(self):
-        for said in ("Level: 3", "Level: 3 (Expressive)", "Level: 3 (Expressief)", "Level: 3 Expressive",
+        for said in ("Level: 3", "Level: 3 (Rich)", "Level: 3 (Uitgebreid)", "Level: 3 Rich",
                      "Level:3", "Level: 3  "):
             with self.subTest(said=said):
                 self.assertEqual(self.level_rules(numbers(3, MOVING), 3, said + "\n"), [])
-        for said in ("", "Level: 4", "Level: 3 (Showpiece)", "Level: 3\nLevel: 3", "Level: 3 or 4",
+        for said in ("", "Level: 2", "Level: 3 (Expressive)", "Level: 3 (Standard)", "Level: 3\nLevel: 3",
+                     "Level: 3 or 2",
                      "## Level: 3", "**Level:** 3", "level: 3", "<!-- Level: 3 -->", "```\nLevel: 3\n```"):
             with self.subTest(said=said):
                 code, report = self.level(numbers(3, MOVING), 3, said + "\n")
                 self.assertEqual([(item["rule"], item["severity"]) for item in report["findings"]],
                                  [("level-report", "high")])
-                self.assertIn("Level: 3 (Expressive)", report["findings"][0]["what"])
+                self.assertIn("Level: 3 (Rich)", report["findings"][0]["what"])
         finding = self.level(numbers(3, MOVING), 3, "Level: 2\n")[1]["findings"][0]
         self.assertEqual(finding["line"], 1)
         self.assertIn("found: Level: 2", finding["what"])
 
-    def test_from_level_4_a_3d_view_next_to_a_table_is_no_finding(self):
+    def test_a_3d_form_is_a_finding_at_every_level_even_next_to_a_table(self):
         depth = "bars with depth (3D, CSS) + table, draws in"
-        self.assertEqual(self.level_rules([row(form=depth)], 4), [])
-        self.assertEqual(self.level_rules([row(form="3D field (datascape) and a table, draws in")], 5), [])
-        self.assertEqual(self.level_rules([row(form="3D bars, draws in")], 4), [("form-3d", "medium")])
         self.assertEqual(self.level_rules([row(form=depth)], 3), [("form-3d", "medium")])
+        self.assertEqual(self.level_rules([row(form="3D field (datascape) and a table, draws in")], 3),
+                         [("form-3d", "medium")])
+        self.assertEqual(self.level_rules([row(form="3D bars, draws in")], 3), [("form-3d", "medium")])
         self.assertEqual(self.rules([row(form=depth)]), [("form-3d", "medium")])
-        self.assertEqual(self.level_rules([row(form="gauge and a table, draws in")], 5), [("form-gauge", "medium")])
+        self.assertEqual(self.level_rules([row(form="gauge and a table, draws in")], 3), [("form-gauge", "medium")])
 
     def test_the_human_report_names_the_level(self):
-        code, out, _ = run(self.write(page(numbers(4, MOVING), before="Level: 4 (Showpiece)\n\n")), "--level", "4")
+        code, out, _ = run(self.write(page(numbers(4, MOVING), before="Level: 3 (Rich)\n\n")), "--level", "3")
         self.assertEqual(code, 0)
-        self.assertIn("Checked at dashboard level 4 (Showpiece)", out)
+        self.assertIn("Checked at dashboard level 3 (Rich)", out)
         self.assertNotIn("level", run(self.write(page(GOOD)))[1].lower())
-        pasted = page(numbers(4, MOVING), before="Level: 4 (Showpiece)\n\n", after="\n## Checks\n\n" + out + "\n")
-        self.assertEqual(run(self.write(pasted), "--level", "4")[0], 0, "pasted output adds no second Level line")
+        pasted = page(numbers(4, MOVING), before="Level: 3 (Rich)\n\n", after="\n## Checks\n\n" + out + "\n")
+        self.assertEqual(run(self.write(pasted), "--level", "3")[0], 0, "pasted output adds no second Level line")
         with self.assertRaises(SystemExit) as caught, contextlib.redirect_stderr(io.StringIO()):
-            dashcheck.main(["a.md", "--level", "6"])
+            dashcheck.main(["a.md", "--level", "4"])
         self.assertEqual(caught.exception.code, 2)
 
 
 class LevelOnRecord(DashCase):
-    def project(self, record, rows=None, said="Level: 4\n\n"):
+    def project(self, record, rows=None, said="Level: 3\n\n"):
         """forge-work/dashboard.md and, unless RECORD is None, forge-work/levels.json holding RECORD."""
         work = os.path.join(self.folder, "forge-work")
         os.makedirs(work, exist_ok=True)
@@ -354,16 +354,16 @@ class LevelOnRecord(DashCase):
         return path
 
     def test_auto_reads_the_dashboard_level(self):
-        record = {"look": {"level": 2, "said": "2", "at": "x"}, "dashboard": {"level": 4, "said": "4", "at": "x"}}
+        record = {"look": {"level": 2, "said": "2", "at": "x"}, "dashboard": {"level": 3, "said": "3", "at": "x"}}
         code, out, err = run(self.project(record), "--level", "auto", "--json")
         self.assertEqual((code, err), (0, ""))
-        self.assertEqual(json.loads(out)["summary"]["level"], 4)
+        self.assertEqual(json.loads(out)["summary"]["level"], 3)
         code, out, _ = run(self.project(record, rows=numbers(4)), "--level", "auto", "--json")
         self.assertEqual([item["rule"] for item in json.loads(out)["findings"]], ["level-form"])
 
     def test_auto_reads_forge_work_under_the_current_folder_for_a_file_elsewhere(self):
         self.project({"dashboard": {"level": 1, "said": "1", "at": "x"}})
-        other = self.write(page(numbers(4), before="Level: 1 (Subtiel)\n\n"), name="elsewhere.md")
+        other = self.write(page(numbers(4), before="Level: 1 (Eenvoudig)\n\n"), name="elsewhere.md")
         here = os.getcwd()
         os.chdir(self.folder)
         self.addCleanup(os.chdir, here)
@@ -374,7 +374,8 @@ class LevelOnRecord(DashCase):
         here = os.getcwd()
         os.chdir(self.folder)
         self.addCleanup(os.chdir, here)
-        for record in (None, {"look": {"level": 4}}, {"dashboard": {"level": 9}}, {"dashboard": {"level": "4"}},
+        for record in (None, {"look": {"level": 3}}, {"dashboard": {"level": 4}}, {"dashboard": {"level": 5}},
+                       {"dashboard": {"level": 9}}, {"dashboard": {"level": "3"}},
                        {"dashboard": {"level": True}}, "{not json", "[]", "\"x\"", "x" * (dashcheck.MAX_BYTES + 1)):
             with self.subTest(record=str(record)[:40]):
                 if record is None and os.path.exists(os.path.join(self.folder, "forge-work", "levels.json")):
@@ -387,7 +388,7 @@ class LevelOnRecord(DashCase):
     def test_a_linked_record_is_not_read(self):
         target = os.path.join(self.folder, "real.json")
         with open(target, "w", encoding="utf-8") as handle:
-            json.dump({"dashboard": {"level": 4}}, handle)
+            json.dump({"dashboard": {"level": 3}}, handle)
         path = self.project(None)
         try:
             os.symlink(target, os.path.join(self.folder, "forge-work", "levels.json"))
@@ -421,8 +422,8 @@ class Screens(DashCase):
         work = os.path.join(self.folder, "forge-work")
         os.makedirs(work)
         with open(os.path.join(work, "levels.json"), "w", encoding="utf-8") as handle:
-            json.dump({"dashboard": {"level": 4}}, handle)
-        for name, said in (("dashboard.md", "Level: 4 (Showpiece)\n\n"), ("dashboard-beheer.md", "Level: 3\n\n")):
+            json.dump({"dashboard": {"level": 3}}, handle)
+        for name, said in (("dashboard.md", "Level: 3 (Rich)\n\n"), ("dashboard-beheer.md", "Level: 2\n\n")):
             with open(os.path.join(work, name), "w", encoding="utf-8") as handle:
                 handle.write(page(numbers(9, MOVING), before=said))
         code, out, _ = run(os.path.join(work, "dashboard.md"), "--level", "auto", "--json")
@@ -481,7 +482,7 @@ class SkillAgrees(unittest.TestCase):
         with open(LEVELS, encoding="utf-8") as handle:
             levels = json.load(handle)["domains"]["dashboard"]["levels"]
         rows = {int(match.group(1)): match.group(0) for match in re.finditer(r"(?m)^\| (\d) \|.*$", self.steps)}
-        self.assertEqual(sorted(rows), [1, 2, 3, 4, 5])
+        self.assertEqual(sorted(rows), [1, 2, 3])
         for level in levels:
             with self.subTest(level=level["level"]):
                 row = rows[level["level"]]

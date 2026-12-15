@@ -15,28 +15,24 @@ whose first cell holds its words and is not another item's name ("main chart", n
 such row, the list items and paragraphs that hold its words. The items:
     1  numbers, chart, table                2  sparkline, period filter, states
     3  draws in and morphs, drill-down, comparison, value matrix, live refresh
-    4  readout strip, leader lines, crosshair, 3D-styled charts, sequence log
-    5  data scene, camera, table one key away
 For each item up to the level it reports, as high: no entry names it (no-item); its entries name no file and
 line of the app's own (no-place): a file under the project root that has that line, not in forge-work,
 node_modules, a build or a test folder, not a note (.md, .txt) and not one of the scene kit's own files (name
-the app's file that mounts or styles it); for seven items, no file named for it holds the code it needs (no-code): draws in (an animation,
-a transition, @keyframes, stroke-dashoffset, .animate), live refresh (a timer, EventSource, WebSocket, a
-refresh interval, visibilitychange), readout strip (a <dl>), 3D-styled charts (perspective, preserve-3d,
-rotateX/Y/Z, skewX/Y, translateZ, matrix3d or a canvas getContext), data scene (datascape), camera
-(setProgress) and table one key away (aria-keyshortcuts). Leader lines join a main panel to the panels that
-split its numbers: a screen without such panels writes "none" and why, in three words or more. A report
+the app's file that mounts or styles it); for two items, no file named for it holds the code it needs
+(no-code): draws in (an animation, a transition, @keyframes, stroke-dashoffset, .animate) and live refresh (a
+timer, EventSource, WebSocket, a refresh interval, visibilitychange). An item the app cannot have writes "none"
+and why, in three words or more. A report
 without ## Built is no-built. The project root is the folder that holds forge-work, for a report inside it;
 else the current folder. Next to a dashboard.md every dashboard-<screen>.md is read too: one report per screen
 of numbers, each checked the same way. Comments and code blocks are not read.
 
---level N (1 to 5, the dashboard level of ../forge/levels.md), or auto: the dashboard level in
+--level N (1 Simple, 2 Standard, 3 Rich: the dashboard level of ../forge/levels.md), or auto: the dashboard level in
 forge-work/levels.json (next to the report when it sits in forge-work, else under the current folder), which
 ../forge/level.py writes.
 
 Usage:
     python3 dashbuilt.py forge-work/dashboard.md --level auto
-    python3 dashbuilt.py forge-work/dashboard.md --level 4 --json
+    python3 dashbuilt.py forge-work/dashboard.md --level 3 --json
 
 --json prints {"level", "reports": [{"file", "items": [{"level", "item", "built", "places"}]}], "findings":
 [{"rule", "severity", "what", "where", "line", "why", "fix"}], "summary": {"reports", "items", "built", "high",
@@ -76,16 +72,6 @@ ITEMS = [  # level, item, the words that name it in an entry, the code a file na
     (3, "value matrix", r"matrix|heat ?map", None, ""),
     (3, "live refresh", r"live|refresh\w*", r"setInterval|setTimeout|EventSource|WebSocket|refreshInterval|"
      r"refetchInterval|visibilitychange", "a timer, server-sent events or a refresh interval"),
-    (4, "readout strip", r"readouts?", r"<dl\b", "a <dl>"),
-    (4, "leader lines", r"leader", None, ""),
-    (4, "crosshair", r"cross-?hairs?", None, ""),
-    (4, "3D-styled charts", r"3-?d|depth|isometric", r"perspective|preserve-3d|rotate[XYZ]\(|rotate3d|skew[XY]?\("
-     r"|translateZ|matrix3d|getContext\(", "CSS 3D or a canvas (perspective, preserve-3d, rotateX, skewX, getContext)"),
-    (4, "sequence log", r"logs?|sequence", None, ""),
-    (5, "data scene", r"data ?scene|datascape|webgl", r"datascape", "the scene kit's datascape"),
-    (5, "camera", r"camera", r"setProgress", "setProgress, which moves the camera"),
-    (5, "table one key away", r"one key|key ?press|shortcuts?|aria-keyshortcuts", r"aria-keyshortcuts",
-     "aria-keyshortcuts"),
 ]
 WORDS = [re.compile(r"(?<![\w-])(?:%s)(?!\w)" % words, re.I) for _, _, words, _, _ in ITEMS]
 NAMES = {item.lower() for _, item, _, _, _ in ITEMS}  # a row of another item's own name never stands in
@@ -227,8 +213,8 @@ def main(argv=None):
         getattr(stream, "reconfigure", lambda **_: None)(errors="backslashreplace")
     parser = argparse.ArgumentParser(formatter_class=argparse.RawDescriptionHelpFormatter, description=__doc__)
     parser.add_argument("file", metavar="DASHBOARD.md", help="normally forge-work/dashboard.md")
-    parser.add_argument("--level", required=True, choices=["1", "2", "3", "4", "5", "auto"], metavar="N|auto",
-                        help="the dashboard level, 1 to 5, or auto: the one in forge-work/levels.json")
+    parser.add_argument("--level", required=True, choices=["1", "2", "3", "auto"], metavar="N|auto",
+                        help="the dashboard level, 1 to 3, or auto: the one in forge-work/levels.json")
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
     args = parser.parse_args(argv)
     try:

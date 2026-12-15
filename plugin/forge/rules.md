@@ -115,6 +115,15 @@ are reference only and never ship.
 
 ## 8. Write for people
 
+- **Language.** Files forge writes (code, comments, reports, docs) are in
+  English by default. Talk to the user in the language they write to you
+  in, and write the app's own words (its screens, its docs for users) in
+  that language too. Not sure which language they want for a file or for
+  the app? Ask once, in one line, and remember the answer in
+  `forge-work/plan.md` (`Language:`).
+- Straight to the point: short sentences, the answer first, no jargon a
+  non-developer would not know. A table or a picture where it is clearer
+  than a paragraph.
 - Reports use plain words. Each finding says: what is wrong, where, why it
   matters, how bad, and what to do.
 - Severity is one of four words:
@@ -213,41 +222,44 @@ So, every time:
 
 ## 10. Levels
 
-How far a skill goes is the user's call, on one scale from 1 to 5. The
-tables are in `../forge/levels.md`; four things have a level: the look
-(design, motion, 3D), dashboards, testing and security.
+How far a skill goes is the user's call, on one scale of three levels:
+1 the plainest, 2 normal, 3 the most. The tables are in
+`../forge/levels.md`: the look (Calm, Lively, 3D), the header on its own,
+dashboards (Simple, Standard, Rich), testing and security (Quick, Normal,
+Thorough).
 
-- A level the user gives in their request ("niveau 4", "showpiece",
-  "level 5", "a quick test") is recorded at once, right after you say the
-  plan and before you read the app or take a shot:
-  `python3 ../forge/level.py set look 4 --said '<their words>'`.
-- No level given: ask one question, with the one line per level that
-  `python3 ../forge/level.py show look` prints and where the examples are
-  (in the BugForge repo, github.com/253UgurSahin/BugForge: the gallery in
-  its README and the examples/ folder). Then record the answer. This
-  question is asked in auto mode too.
-- `/forge` asks once at the start, for the parts the request left open:
-  one level for those, or one per part. A level the request gave one part
-  stays that part's. Inside a forge project the security check never runs
-  below level 3, and testing never below level 2.
+- **Calm by default, 3D only on request.** Most people and companies want
+  modern, clean and simple. Offer Calm first; 3D is look level 3 and is
+  never chosen, suggested in a concept, or added "as a bonus" unless the
+  user picked it.
+- **A dashboard only after a yes.** Ask "Do you want a dashboard?" before
+  planning one; no yes, no dashboard.
+- A level the user gives in their request ("rustig", "3D", "niveau 2", "a
+  quick test") is recorded at once, right after you say the plan and
+  before you read the app or take a shot:
+  `python3 ../forge/level.py set look 1 --said '<their words>'`.
+- No level given: ask the question of `../forge/levels.md` ("The
+  questions"), with the table `level.py show <domain>` prints. Then record
+  the answer. This question is asked in auto mode too.
+- `/forge` asks once at the start, for the parts the request left open.
+  Inside a forge project testing and security never run below Normal.
 - A level is a promise in both directions: never build less than it asks,
-  and never more. Level 2 gets no 3D "as a bonus"; level 5 gets no fades
-  passed off as a journey. A look level shows on the first screen at
-  rest, in the default theme, at 1440 and at 390 wide; it keeps all of the
-  level below; its effects are big enough to see (`../forge/levels.md`,
-  "What each look level shows"). The gate checks the level each report
-  says (`python3 ../forge/level.py check <part>`) and, for the look, the
-  motion in the app's own code (`../forge-design/motioncount.py`).
-- In `/forge` the build lays only the base of the look level; from level
-  2 the motion phase builds the rest (`../forge-build/steps/build.md`,
-  "The level"). So while look level 2 or higher is on record, motion is
-  not skipped, in auto mode too. When the user wants it left out, say
-  that the app then stays near level 1 and ask whether to record that. A
-  yes: `python3 ../forge/level.py set look 1 --said '<their words>'`,
-  then the skip. No yes: motion runs. The launch gate counts it again.
+  and never more. A look level shows on the first screen at rest, in the
+  default theme, at 1440 and at 390 wide, and keeps all of the level
+  below. The gate checks the level each report says
+  (`python3 ../forge/level.py check <part>`) and, for the look, the motion
+  in the app's own code (`../forge-design/motioncount.py`).
+- Every level, 3D included, passes the UX rules of `../forge-ux/SKILL.md`:
+  motion never makes a screen busier, slower or harder to read.
+- In `/forge` the build lays only the base of the look level; at level 2
+  and 3 the motion phase builds the rest. So while look level 2 or 3 is on
+  record, motion is not skipped, in auto mode too. When the user wants it
+  left out, say that the app then stays Calm and ask whether to record
+  that. A yes: `python3 ../forge/level.py set look 1 --said '<their
+  words>'`, then the skip.
 - Libraries and fonts reach the app through its own package manager,
-  never from a CDN or another host. At level 4 and 5 that includes
-  Three.js, installed without asking again: the level was the user's yes.
+  never from a CDN or another host. At look level 3 that includes
+  Three.js, installed without asking again: the 3D was the user's yes.
   A font loader that downloads from a font host when the app builds
   (`next/font/google`, a Google Fonts module) is another host too: use the
   font's `@fontsource` package (in Next.js through `next/font/local`).

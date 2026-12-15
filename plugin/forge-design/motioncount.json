@@ -1,12 +1,10 @@
 {
  "about": "Feature patterns for motioncount.py --level N, and the places that move in a script, read at start. places: each match in a script (comments blanked, <style> blocks aside) is one place that moves: what animates, and a style that moves written in a script (styled or css templates, sx and style objects, <motion.div animate>, Svelte's transition:). Each feature is found when one of its signals matches in the app's own code. view: style (stylesheets and <style> blocks), script (scripts, components, <script> blocks), markup (tags and attributes). Comments never count; a match must start outside a string unless strings is true. rule: the match must be in the declarations of a rule whose selector this pattern finds (\"\" for any rule); a rule for an m- class counts once an element carries the class. also: a second pattern the same file must hold, outside strings. same_file_as: only in a file where that feature (an earlier one) was found. with: only once that feature (an earlier one) was found in some file. inside: only in a file of that feature, or inside an element, up to six levels up, that such a file mounts the scene on (the selector of its lazyScene( call, .hero-scene, #hero, [data-hero]; with no such call, any it selects) or defines as a component (<Scene>, or its file Scene.tsx; <hero-scene> and <x-hero> stand for HeroScene and Hero); or inside the component of a template that holds such an element (<x-hero> for hero.blade.php), or in a partial or component that template names, when it is inside no element of its own file.",
- "ask": "Ask the user how strong the look should be, 1 to 5 (python3 ../forge/level.py show look has the table), then record it: python3 ../forge/level.py set look N --said '<their words>'",
+ "ask": "Ask the user how much the app should move: 1 Calm, 2 Lively or 3 3D (python3 ../forge/level.py show look has the table; 3D only when they pick it), then record it: python3 ../forge/level.py set look N --said '<their words>'",
  "min": {
   "1": 5,
   "2": 12,
-  "3": 20,
-  "4": 20,
-  "5": 20
+  "3": 20
  },
  "kit_files": [
   "stage.js",
@@ -129,7 +127,7 @@
    ]
   },
   {
-   "level": 3,
+   "level": 2,
    "id": "scroll",
    "name": "scroll-driven motion",
    "needs": "add motion that follows the scroll: an IntersectionObserver reveal, animation-timeline: view(), or a sticky scene with story(), motion.md section 8",
@@ -208,7 +206,7 @@
    ]
   },
   {
-   "level": 4,
+   "level": 3,
    "id": "scene",
    "name": "a WebGL scene",
    "needs": "add a WebGL scene made for this app, on the screen that shows it: a kit scene through lazyScene, or three through the app's own package manager (motion.md section 5)",
@@ -236,7 +234,7 @@
    ]
   },
   {
-   "level": 4,
+   "level": 3,
    "id": "pointer",
    "name": "pointer input reaching the scene",
    "needs": "make the scene follow the pointer: a pointermove listener in the scene's file, setPointer(x, y), or a kit scene (its stage reads the pointer itself)",
@@ -261,7 +259,7 @@
    ]
   },
   {
-   "level": 4,
+   "level": 3,
    "id": "fallback",
    "name": "a fallback for no WebGL",
    "needs": "give the scene a still for no WebGL and reduced motion: data-scene-poster on it, in the container's template (up to six levels down), or a branch for no WebGL",
@@ -290,51 +288,6 @@
      "view": "script",
      "re": "!\\s*(?:window\\.)?WebGL2?RenderingContext\\b",
      "with": "scene"
-    }
-   ]
-  },
-  {
-   "level": 5,
-   "id": "journey",
-   "name": "a scroll journey through the scene",
-   "needs": "build the journey with the kit's journey.js: chapters that move the camera through one scene (scenes.md section 6); setProgress alone is level 4's depth",
-   "signals": [
-    {
-     "view": "script",
-     "re": "(?:\\bfrom|\\bimport)\\s*\\(?\\s*['\"`][^'\"`\\n]{0,300}(?<![\\w-])journey(?:\\.m?js)?['\"`]"
-    }
-   ]
-  },
-  {
-   "level": 5,
-   "id": "shader",
-   "name": "a custom shader",
-   "needs": "write a shader of the app's own: a ShaderMaterial (or RawShaderMaterial) in the app's code, on the kit's glsl.js (motion.md section 10); a kit scene alone is not one",
-   "signals": [
-    {
-     "view": "script",
-     "re": "\\b(?:Raw)?ShaderMaterial\\b"
-    },
-    {
-     "view": "script",
-     "re": "\\bgl_FragColor\\b|\\bgl_Position\\b|\\bvoid\\s+main\\s*\\(\\s*(?:void\\s*)?\\)",
-     "strings": true
-    }
-   ]
-  },
-  {
-   "level": 5,
-   "id": "data",
-   "name": "a data hook",
-   "needs": "feed the app's own data into the scene: scene.setData(values) or a uniform set from the data",
-   "signals": [
-    {
-     "view": "script",
-     "re": "\\.setData\\s*\\(\\s*[^)\\s]"
-    },
-    {
-     "view": "script",
-     "re": "\\buniforms\\s*(?:\\.\\s*[\\w$]+|\\[[^\\]\\n]{1,100}\\])\\s*\\.\\s*value\\s*=(?!=)\\s*[^;\\n]{0,200}?\\b(?:data|values|stats|metrics|props|state|store|rows|series|items|readings?|json|response|payload)\\b"
     }
    ]
   }

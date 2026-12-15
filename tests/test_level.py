@@ -25,11 +25,10 @@ level = load("forge", "level")
 SCRIPT = os.path.join(ROOT, "forge", "level.py")
 TABLE = level.load_table(level.TABLE)
 RECORD = os.path.join("forge-work", "levels.json")
-LOOK = [("Subtle", "Subtiel"), ("Polished", "Verzorgd"), ("Expressive", "Expressief"), ("Showpiece", "Showpiece"),
-        ("Cinematic", "Cinematisch")]
-DEPTH = [("Quick", "Snel"), ("Basic", "Basis"), ("Standard", "Standaard"), ("Thorough", "Grondig"),
-         ("Exhaustive", "Uitputtend")]
-NAMES = {"look": LOOK, "header": LOOK, "dashboard": LOOK, "test": DEPTH, "secure": DEPTH}  # the spec, section 2
+LOOK = [("Calm", "Rustig"), ("Lively", "Levendig"), ("3D", "3D")]
+DASHBOARD = [("Simple", "Eenvoudig"), ("Standard", "Standaard"), ("Rich", "Uitgebreid")]
+DEPTH = [("Quick", "Snel"), ("Normal", "Normaal"), ("Thorough", "Grondig")]
+NAMES = {"look": LOOK, "header": LOOK, "dashboard": DASHBOARD, "test": DEPTH, "secure": DEPTH}  # the spec, section 2
 MISSING = "level %d asks for a file that holds something (links and node_modules do not count): %s"
 
 
@@ -106,10 +105,10 @@ class TableTests(Project):
         self.assertEqual(list(TABLE), ["look", "header", "dashboard", "test", "secure"])
         for name, pairs in NAMES.items():
             rows = TABLE[name]["levels"]
-            self.assertEqual([row["level"] for row in rows], [1, 2, 3, 4, 5])
+            self.assertEqual([row["level"] for row in rows], [1, 2, 3])
             self.assertEqual([(row["name"], row["nl"]) for row in rows], pairs)
         self.assertEqual({name: domain.get("floor") for name, domain in TABLE.items()},
-                         {"look": None, "header": None, "dashboard": None, "test": 2, "secure": 3})
+                         {"look": None, "header": None, "dashboard": None, "test": 2, "secure": 2})
 
     def test_every_level_says_what_it_is_in_one_plain_line(self):
         for name, domain in TABLE.items():
@@ -128,7 +127,7 @@ class TableTests(Project):
                 for alias in row["aliases"]:
                     with self.subTest(domain=name, alias=alias):
                         self.assertEqual(alias, " ".join(re.split(r"[\s_-]+", alias.casefold())).strip())
-                        self.assertNotRegex(alias, r"^[1-5]$")
+                        self.assertNotRegex(alias, r"^\d+$")
 
     def test_no_word_means_two_levels(self):
         """Not in one domain and not across them: it is one scale, so `set all WORD` never has to guess."""
@@ -146,14 +145,14 @@ class TableTests(Project):
                     for name, domain in TABLE.items()}
         self.assertEqual(evidence, {
             "look": {}, "header": {}, "dashboard": {},
-            "test": {3: ["forge-work/test/walk.json"],
-                     4: ["**/edge.spec.*", "forge-work/test/shots/r1/*.png", "forge-work/test/shots/r2/*.png"]},
-            "secure": {3: ["forge-work/sbom.json"],
-                       4: ["forge-work/security/probe.json", "forge-work/security/authz.json"],
-                       5: ["forge-work/security/threats.md", "forge-work/security/access.md"]}})
+            "test": {2: ["forge-work/test/walk.json"],
+                     3: ["**/edge.spec.*", "forge-work/test/shots/r1/*.png", "forge-work/test/shots/r2/*.png"]},
+            "secure": {2: ["forge-work/sbom.json"],
+                       3: ["forge-work/security/probe.json", "forge-work/security/authz.json",
+                           "forge-work/security/threats.md", "forge-work/security/access.md"]}})
         instead = {(name, row["level"]): row["evidence_or"] for name, domain in TABLE.items()
                    for row in domain["levels"] if "evidence_or" in row}
-        self.assertEqual(instead, {("secure", 4): {  # each words stand in for their own files only
+        self.assertEqual(instead, {("secure", 3): {  # each words stand in for their own files only
             "no running app": ["forge-work/security/probe.json", "forge-work/security/authz.json"],
             "no accounts at all": ["forge-work/security/authz.json"]}})
         for domain in TABLE.values():
@@ -185,14 +184,17 @@ class TableTests(Project):
                  broken(lambda domains: domains["look"]["levels"][0].update(summary_nl="")),
                  broken(lambda domains: domains["look"]["levels"][0].update(aliases=[1])),
                  broken(lambda domains: domains["look"].pop("about_nl")),
-                 broken(lambda domains: domains["test"]["levels"][2].update(evidence="forge-work/test/walk.json")),
+                 broken(lambda domains: domains["look"]["levels"].append(dict(domains["look"]["levels"][2], level=4))),
+                 broken(lambda domains: domains["test"]["levels"][1].update(evidence="forge-work/test/walk.json")),
                  broken(lambda domains: domains["secure"].update(floor=9)),
-                 broken(lambda domains: domains["secure"].update(floor=3.0)),
-                 broken(lambda domains: domains["secure"]["levels"][3].update(evidence_or={"words": "x"})),
-                 broken(lambda domains: domains["secure"]["levels"][3].update(evidence_or="no running app")),
-                 broken(lambda domains: domains["secure"]["levels"][3].update(evidence_or={"no accounts": ["a.json"]})),
-                 broken(lambda domains: domains["secure"]["levels"][3].update(evidence_or={"": ["a.json"]})),
-                 broken(lambda domains: domains["test"]["levels"][2].pop("evidence_how"))]
+                 broken(lambda domains: domains["secure"].update(floor=4)),
+                 broken(lambda domains: domains["secure"].update(floor=2.0)),
+                 broken(lambda domains: domains["secure"].update(floor=True)),
+                 broken(lambda domains: domains["secure"]["levels"][2].update(evidence_or={"words": "x"})),
+                 broken(lambda domains: domains["secure"]["levels"][2].update(evidence_or="no running app")),
+                 broken(lambda domains: domains["secure"]["levels"][2].update(evidence_or={"no accounts": ["a.json"]})),
+                 broken(lambda domains: domains["secure"]["levels"][2].update(evidence_or={"": ["a.json"]})),
+                 broken(lambda domains: domains["test"]["levels"][1].pop("evidence_how"))]
         path = os.path.join(self.root, "levels.json")
         for text in cases:
             with self.subTest(text=str(text)[:60]), mock.patch.object(level, "TABLE", path):
@@ -216,7 +218,7 @@ class ShowTests(Project):
         for name, block in zip(TABLE, blocks):
             lines = block.splitlines()
             self.assertEqual(lines[0], "%s: %s" % (name, TABLE[name]["about"]))
-            self.assertEqual(len(lines), 6)
+            self.assertEqual(len(lines), 4)
             for row, line in zip(TABLE[name]["levels"], lines[1:]):
                 both = row["name"] if row["nl"] == row["name"] else "%s (%s)" % (row["name"], row["nl"])
                 self.assertRegex(line, r"^  %d %s +%s$" % (row["level"], re.escape(both), re.escape(row["summary"])))
@@ -229,18 +231,18 @@ class ShowTests(Project):
         self.assertEqual((code, err), (0, ""))
         lines = out.splitlines()
         self.assertEqual(lines[0], "test: " + TABLE["test"]["about_nl"])
-        self.assertEqual(len(lines), 6)
+        self.assertEqual(len(lines), 4)
         for row, line in zip(TABLE["test"]["levels"], lines[1:]):
             both = "%d %s (%s)" % (row["level"], row["nl"], row["name"])
             self.assertRegex(line, r"^  %s +%s$" % (re.escape(both), re.escape(row["summary_nl"])))
-        self.assertTrue(lines[4].startswith("  4 Grondig (Thorough)  "))
+        self.assertTrue(lines[3].startswith("  3 Grondig (Thorough)  "))
         self.assertTrue(self.level("show", "--nl")[1].isascii())
 
     def test_a_name_that_is_the_same_in_both_languages_is_shown_once(self):
         for extra in ([], ["--nl"]):
             out = self.level("show", "look", *extra)[1]
-            self.assertRegex(out, r"(?m)^  4 Showpiece  +\+ ")
-            self.assertNotIn("Showpiece (Showpiece)", out)
+            self.assertRegex(out, r"(?m)^  3 3D  +\+ ")
+            self.assertNotIn("3D (3D)", out)
 
     def test_show_json(self):
         code, out, _ = self.level("show", "secure", "--json")
@@ -264,14 +266,14 @@ class ShowTests(Project):
 
 class SetTests(Project):
     def test_set_records_the_level_the_words_and_the_time(self):
-        code, out, err = self.level("set", "look", "4", "--said", "  maak het uiterlijk niveau 4  ")
+        code, out, err = self.level("set", "look", "3", "--said", "  maak het uiterlijk niveau 3  ")
         self.assertEqual((code, err), (0, ""))
-        self.assertEqual(out, "Recorded in %s: look 4 Showpiece. The user said: %s\n"
-                         % (RECORD, '"maak het uiterlijk niveau 4"'))
+        self.assertEqual(out, "Recorded in %s: look 3 3D. The user said: %s\n"
+                         % (RECORD, '"maak het uiterlijk niveau 3"'))
         record = self.record()
         self.assertEqual(list(record), ["look"])
         self.assertEqual(sorted(record["look"]), ["at", "level", "said"])
-        self.assertEqual((record["look"]["level"], record["look"]["said"]), (4, "maak het uiterlijk niveau 4"))
+        self.assertEqual((record["look"]["level"], record["look"]["said"]), (3, "maak het uiterlijk niveau 3"))
         self.assertRegex(record["look"]["at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$")
         self.assertTrue(self.record_text().endswith("}\n"))
 
@@ -300,9 +302,10 @@ class SetTests(Project):
                             self.assertEqual(level.resolve(TABLE, list(TABLE), text), row["level"])
 
     def test_names_in_english_and_dutch_on_the_command_line(self):
-        cases = {"look": {"subtle": 1, "Subtiel": 1, "SHOWPIECE": 4, "cinematic": 5, "Cinematisch": 5, "4D": 5,
-                          "show-piece": 4, "2": 2, " 3 ": 3},
-                 "test": {"quick": 1, "Snel": 1, "standard": 3, "STANDAARD": 3, "grondig": 4, "Uitputtend": 5, "5": 5}}
+        cases = {"look": {"calm": 1, "Rustig": 1, "subtle": 1, "LIVELY": 2, "polished": 2, "3D": 3, "3d": 3,
+                          "SHOWPIECE": 3, "cinematic": 3, "Cinematisch": 3, "4D": 3, "show-piece": 3, "2": 2, " 3 ": 3},
+                 "test": {"quick": 1, "Snel": 1, "normal": 2, "standard": 2, "STANDAARD": 2, "grondig": 3,
+                          "Uitputtend": 3, "3": 3}}
         for name, words in cases.items():
             for word, number in words.items():
                 with self.subTest(domain=name, word=word):
@@ -314,15 +317,15 @@ class SetTests(Project):
     def test_a_name_of_another_domain_counts_as_its_number(self):
         code, out, _ = self.level("set", "test", "showpiece", "--said", "test op showpiece-niveau")
         self.assertEqual(code, 0)
-        self.assertIn("test 4 Thorough", out)
+        self.assertIn("test 3 Thorough", out)
         code, out, _ = self.level("set", "look", "Standaard", "--said", "standaard")
         self.assertEqual(code, 0)
-        self.assertIn("look 3 Expressive", out)
+        self.assertIn("look 2 Lively", out)
 
     def test_a_word_with_two_meanings_is_refused(self):
         def domain(alias_at):
             return {"levels": [{"level": number, "name": "N%d" % number, "nl": "N%d" % number,
-                                "aliases": ["plain"] if number == alias_at else []} for number in range(1, 6)]}
+                                "aliases": ["plain"] if number == alias_at else []} for number in range(1, 4)]}
 
         table = {"a": domain(1), "b": domain(2), "c": domain(0)}
         self.assertEqual(level.resolve(table, ["a"], "plain"), 1)  # what it means in the domain itself comes first
@@ -337,14 +340,14 @@ class SetTests(Project):
         self.assertEqual((code, err), (0, ""))
         record = self.record()
         self.assertEqual(list(record), list(TABLE))
-        self.assertEqual({entry["level"] for entry in record.values()}, {4})
+        self.assertEqual({entry["level"] for entry in record.values()}, {3})
         self.assertEqual({entry["said"] for entry in record.values()}, {"alles grondig"})
         self.assertEqual(len({entry["at"] for entry in record.values()}), 1)
-        self.assertIn("look 4 Showpiece, header 4 Showpiece, dashboard 4 Showpiece, test 4 Thorough, secure 4 Thorough.", out)
+        self.assertIn("look 3 3D, header 3 3D, dashboard 3 Rich, test 3 Thorough, secure 3 Thorough.", out)
 
     def test_set_keeps_the_other_domains_and_replaces_its_own(self):
-        self.level("set", "secure", "4", "--said", "veiligheid grondig")
-        self.level("set", "dashboard", "2", "--said", "dashboard verzorgd")
+        self.level("set", "secure", "3", "--said", "veiligheid grondig")
+        self.level("set", "dashboard", "2", "--said", "dashboard standaard")
         before = self.record()
         self.assertEqual(list(before), ["dashboard", "secure"], "in the order of the table")
         code, out, _ = self.level("set", "look", "cinematic", "--said", "de look mag cinematic")
@@ -353,18 +356,18 @@ class SetTests(Project):
         after = self.record()
         self.assertEqual(list(after), ["look", "dashboard", "secure"])
         self.assertEqual({name: after[name] for name in before}, before)
-        self.level("set", "look", "1", "--said", "toch maar subtiel")
-        self.assertEqual((self.record()["look"]["level"], self.record()["look"]["said"]), (1, "toch maar subtiel"))
+        self.level("set", "look", "1", "--said", "toch maar rustig")
+        self.assertEqual((self.record()["look"]["level"], self.record()["look"]["said"]), (1, "toch maar rustig"))
         self.assertEqual({name: self.record()[name] for name in before}, before)
 
     def test_an_unknown_level_is_exit_2_and_writes_nothing(self):
-        for text in ("0", "6", "10", "44", "4.5", "wow", "", "  ", "level 4", "niveau 4", "3d", "subtle polished",
-                     "default", "auto"):  # the last two: there is never a silent default
+        for text in ("0", "4", "5", "6", "10", "33", "2.5", "speed", "", "  ", "level 2", "niveau 2", "3 3d",
+                     "calm lively", "default", "auto"):  # the last two: there is never a silent default
             for domain in ("look", "all"):
                 with self.subTest(text=text, domain=domain):
                     code, out, err = self.level("set", domain, text, "--said", "ik wil dit")
                     self.assertEqual((code, out), (2, ""))
-                    self.assertIn("error: LEVEL %s is no level. Give a number from 1 to 5" % json.dumps(text), err)
+                    self.assertIn("error: LEVEL %s is no level. Give a number from 1 to 3" % json.dumps(text), err)
                     self.assertIn("level.py show", err)
         self.assertFalse(os.path.exists(self.work))
 
@@ -372,15 +375,15 @@ class SetTests(Project):
         for words in ("", "   ", "<the user's words>", "<their words>", "TEXT", "{{said}}", "\u200b", "\ufeff",
                       "\u200b \u2060\n", "\u00a0", "\u3000"):
             with self.subTest(words=repr(words)):
-                code, out, err = self.level("set", "look", "4", "--said", words)
+                code, out, err = self.level("set", "look", "3", "--said", words)
                 self.assertEqual((code, err), (1, ""))
                 self.assertIn("REFUSED: --said needs the user's own words", out)
         self.assertFalse(os.path.exists(self.work))
-        self.assertEqual(self.level("set", "look", "wow", "--said", "")[0], 1, "no words: refused before the level")
+        self.assertEqual(self.level("set", "look", "speed", "--said", "")[0], 1, "no words: refused before the level")
 
     def test_the_words_are_kept_as_typed(self):
         words = "ja, cinematisch \u00e9n grondig \U0001f44d"
-        code, out, err = self.level("set", "look", "5", "--said", words)
+        code, out, err = self.level("set", "look", "3", "--said", words)
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(self.record()["look"]["said"], words)
         self.assertIn(words, self.record_text())  # in the file as the user wrote it
@@ -388,24 +391,24 @@ class SetTests(Project):
         self.assertIn("The user said: " + json.dumps(words), out)
 
     def test_words_that_are_not_text_are_not_stored(self):
-        code, out, err = self.level("set", "look", "4", "--said", "go \udcff")  # bytes that were not UTF-8
+        code, out, err = self.level("set", "look", "3", "--said", "go \udcff")  # bytes that were not UTF-8
         self.assertEqual((code, out), (2, ""))
         self.assertIn("error:", err)
         self.assertFalse(os.path.exists(self.work))
-        self.choose("look", 3)
+        self.choose("look", 2)
         before = self.record_text()
-        self.assertEqual(self.level("set", "all", "4", "--said", "go \udcff")[0], 2)
+        self.assertEqual(self.level("set", "all", "3", "--said", "go \udcff")[0], 2)
         self.assertEqual(self.record_text(), before)
         self.assertEqual(sorted(os.listdir(self.work)), [".gitignore", "levels.json"])
 
     def test_set_json(self):
-        code, out, _ = self.level("set", "all", "5", "--said", "alles op max", "--json")
+        code, out, _ = self.level("set", "all", "3", "--said", "alles op max", "--json")
         data = json.loads(out)
         self.assertEqual((code, sorted(data), data["notes"]), (0, ["notes", "recorded"], []))
         self.assertEqual(list(data["recorded"]), list(TABLE))
         self.assertEqual(sorted(data["recorded"]["test"]), ["at", "level", "name", "said"])
         self.assertEqual([entry["name"] for entry in data["recorded"].values()],
-                         ["Cinematic", "Cinematic", "Cinematic", "Exhaustive", "Exhaustive"])
+                         ["3D", "3D", "Rich", "Thorough", "Thorough"])
         for name, entry in self.record().items():
             self.assertEqual(dict(entry, name=data["recorded"][name]["name"]), data["recorded"][name])
 
@@ -420,16 +423,16 @@ class FloorTests(Project):
 
     def test_set_raises_secure_to_the_floor_inside_a_forge_project(self):
         self.forge()
-        for asked, number in (("1", 1), ("Snel", 1), ("2", 2), ("basis", 2)):
+        for asked, number in (("1", 1), ("Snel", 1), ("quick", 1), ("minimal", 1)):
             with self.subTest(asked=asked):
                 code, out, err = self.level("set", "secure", asked, "--said", "doe maar snel")
                 self.assertEqual((code, err), (0, ""))
-                self.assertEqual(self.record()["secure"]["level"], 3)
+                self.assertEqual(self.record()["secure"]["level"], 2)
                 self.assertEqual(out.splitlines(), [
-                    'Recorded in %s: secure 3 Standard. The user said: "doe maar snel"' % RECORD,
-                    "Note: secure was asked at level %d and is on record at 3: inside a forge project it never runs "
+                    'Recorded in %s: secure 2 Normal. The user said: "doe maar snel"' % RECORD,
+                    "Note: secure was asked at level %d and is on record at 2: inside a forge project it never runs "
                     "below that. Tell the user." % number])
-        for asked, number in (("3", 3), ("grondig", 4), ("5", 5)):
+        for asked, number in (("2", 2), ("normaal", 2), ("grondig", 3), ("3", 3)):
             with self.subTest(asked=asked):
                 code, out, _ = self.level("set", "secure", asked, "--said", "zo dus")
                 self.assertEqual((code, self.record()["secure"]["level"]), (0, number))
@@ -441,39 +444,41 @@ class FloorTests(Project):
         data = json.loads(out)
         self.assertEqual(code, 0)
         self.assertEqual({name: entry["level"] for name, entry in data["recorded"].items()},
-                         {"look": 1, "header": 1, "dashboard": 1, "test": 2, "secure": 3})
-        self.assertEqual(data["recorded"]["secure"]["name"], "Standard")
+                         {"look": 1, "header": 1, "dashboard": 1, "test": 2, "secure": 2})
+        self.assertEqual(data["recorded"]["secure"]["name"], "Normal")
         self.assertEqual(len(data["notes"]), 2)
-        self.assertIn("secure was asked at level 1 and is on record at 3", " ".join(data["notes"]))
-        self.assertEqual(self.level("get", "test"), (0, "2 Basic\n", ""))
+        self.assertIn("secure was asked at level 1 and is on record at 2", " ".join(data["notes"]))
+        self.assertIn("test was asked at level 1 and is on record at 2", " ".join(data["notes"]))
+        self.assertEqual(self.level("get", "test"), (0, "2 Normal\n", ""))
 
     def test_a_level_from_before_the_forge_project_started(self):
         """A check on its own at a low level, and then /forge in the same folder: gate.py init comes after the
         set, so a secure level below the floor is on record. get and check refuse it until it is recorded again."""
-        self.level("set", "all", "2", "--said", "alles op 2")
+        self.level("set", "all", "1", "--said", "alles op 1")
+        self.level("set", "test", "2", "--said", "testen op 2")
         self.forge()
         code, out, err = self.level("get", "secure")
         self.assertEqual((code, err), (1, ""))
-        self.assertEqual(out, "secure is on record at level 2, and inside a forge project it never runs below 3. "
-                              "Record it again, and tell the user: level.py set secure 3 --said "
+        self.assertEqual(out, "secure is on record at level 1, and inside a forge project it never runs below 2. "
+                              "Record it again, and tell the user: level.py set secure 2 --said "
                               "'<their words for it>'\n")
         code, out, _ = self.level("get", "secure", "--json")
         data = json.loads(out)
-        self.assertEqual((code, data["level"], data["name"]), (1, 2, "Basic"))
-        self.assertIn("never runs below 3", data["problem"])
+        self.assertEqual((code, data["level"], data["name"]), (1, 1, "Quick"))
+        self.assertIn("never runs below 2", data["problem"])
         code, out, _ = self.level("check", "secure")
         self.assertEqual(code, 1)
-        self.assertEqual(out.splitlines()[0][:38], "  FAIL  secure is on record at level 2")
+        self.assertEqual(out.splitlines()[0][:38], "  FAIL  secure is on record at level 1")
         self.assertEqual(len(out.splitlines()), 2, "nothing else is checked at a level that will change")
-        self.assertEqual(self.level("get", "test"), (0, "2 Basic\n", ""))
-        self.assertEqual(self.level("set", "secure", "3", "--said", "alles op 2")[0], 0)
-        self.assertEqual(self.level("get", "secure"), (0, "3 Standard\n", ""))
+        self.assertEqual(self.level("get", "test"), (0, "2 Normal\n", ""))
+        self.assertEqual(self.level("set", "secure", "2", "--said", "alles op 1")[0], 0)
+        self.assertEqual(self.level("get", "secure"), (0, "2 Normal\n", ""))
 
     def test_the_state_of_gate_init_makes_it_a_forge_project(self):
         self.assertEqual(self.gate("init", "--mode", "improve", "--about", "mijn app")[0], 0)
         ignore, state = read(os.path.join(self.work, ".gitignore")), read(os.path.join(self.work, "state.json"))
         code, out, _ = self.level("set", "all", "snel", "--said", "alles snel")
-        self.assertEqual((code, self.record()["secure"]["level"], self.record()["test"]["level"]), (0, 3, 2))
+        self.assertEqual((code, self.record()["secure"]["level"], self.record()["test"]["level"]), (0, 2, 2))
         self.assertIn("Note: secure was asked at level 1", out)
         self.assertEqual(sorted(os.listdir(self.work)), [".gitignore", "levels.json", "state.json"])
         self.assertEqual((read(os.path.join(self.work, ".gitignore")), read(os.path.join(self.work, "state.json"))),
@@ -484,12 +489,12 @@ class FloorTests(Project):
 class GetTests(Project):
     def test_get_prints_the_number_and_the_name(self):
         self.level("set", "look", "showpiece", "--said", "een showpiece")
-        self.assertEqual(self.level("get", "look"), (0, "4 Showpiece\n", ""))
+        self.assertEqual(self.level("get", "look"), (0, "3 3D\n", ""))
         code, out, _ = self.level("get", "look", "--json")
         data = json.loads(out)
         self.assertEqual(sorted(data), ["at", "domain", "level", "name", "problem", "said"])
         self.assertEqual((code, data["domain"], data["level"], data["name"], data["said"], data["problem"]),
-                         (0, "look", 4, "Showpiece", "een showpiece", None))
+                         (0, "look", 3, "3D", "een showpiece", None))
         self.assertEqual(data["at"], self.record()["look"]["at"])
 
     def test_no_level_chosen_is_exit_1_with_what_to_ask(self):
@@ -509,7 +514,7 @@ class GetTests(Project):
 
 
 class CheckTests(Project):
-    REPORT = "# Security check\nDate: 2026-11-10\nLevel: 4 (Thorough)\nVerdict: PASS\n\n## Not checked\n%s\n"
+    REPORT = "# Security check\nDate: 2026-11-10\nLevel: 3 (Thorough)\nVerdict: PASS\n\n## Not checked\n%s\n"
 
     def test_no_level_chosen_fails(self):
         code, out, err = self.level("check", "look")
@@ -520,16 +525,16 @@ class CheckTests(Project):
         self.assertEqual((code, data["ok"], data["level"], len(data["checks"])), (1, False, None, 1))
 
     def test_a_level_that_asks_for_no_file_passes_and_says_so(self):
-        self.choose("look", 5)
+        self.choose("look", 3)
         code, out, err = self.level("check", "look")
         self.assertEqual((code, err), (0, ""))
-        self.assertEqual(out, '  ok    look is at level 5 Cinematic: the user said "niveau 5"\n'
+        self.assertEqual(out, '  ok    look is at level 3 3D: the user said "niveau 3"\n'
                               "PASS: look is at the level the user chose.\n")
 
     def test_the_report_says_the_same_level(self):
-        self.choose("look", 4)
-        for line in ("Level: 4", "Level: 4 (Showpiece)", "Level: 4 showpiece", "Level:4", "Level: 4 (SHOWPIECE)",
-                     "Level: 4   "):
+        self.choose("look", 2)
+        for line in ("Level: 2", "Level: 2 (Lively)", "Level: 2 lively", "Level:2", "Level: 2 (LEVENDIG)",
+                     "Level: 2   "):
             for text in ("# Motion\n%s\n\n## Direction\ntext\n", "\ufeff%s\n# Motion\n", "# Motion\r\n%s\r\n"):
                 with self.subTest(line=line, text=text):
                     self.write("forge-work/motion.md", text % line)
@@ -537,98 +542,98 @@ class CheckTests(Project):
                     self.assertEqual((code, len(data["checks"])), (0, 2), data)
                     self.assertEqual(data["checks"][1], {"ok": True, "output": [],
                                                          "what": "forge-work/motion.md says " + line.rstrip()})
-        self.choose("test", 2)
-        for line in ("Level: 2 (Basic)", "Level: 2 (Basis)", "Level: 2 basis"):  # the name in English or in Dutch
+        self.choose("test", 1)  # a level that asks for no file
+        for line in ("Level: 1 (Quick)", "Level: 1 (Snel)", "Level: 1 snel"):  # the name in English or in Dutch
             self.write("forge-work/test-plan.md", "# Test plan\n%s\n" % line)
             code, data = self.check("test", "--report", "forge-work/test-plan.md")
             self.assertEqual((code, data["checks"][1]["what"]), (0, "forge-work/test-plan.md says " + line))
 
     def test_a_report_with_another_level_or_no_plain_level_line_fails(self):
-        self.choose("look", 4)
-        for line in ("Level: 3", "Level: 5 (Cinematic)", "Level: 4 (Cinematic)", "Level: 4 (Thorough)", "Level: 40",
-                     "Level: 4 of 5", "Level: 4.", "Level: four", "level: 4", "**Level:** 4", "## Level: 4",
-                     "> Level: 4", "  Level: 4", "Level: 4\nLevel: 4", "Level: 4\n\nLevel: 3", "Niveau: 4",
-                     "The level: 4", ""):
+        self.choose("look", 2)
+        for line in ("Level: 1", "Level: 3 (3D)", "Level: 2 (3D)", "Level: 2 (Calm)", "Level: 2 (Thorough)",
+                     "Level: 20", "Level: 2 of 3", "Level: 2.", "Level: two", "level: 2", "**Level:** 2", "## Level: 2",
+                     "> Level: 2", "  Level: 2", "Level: 2\nLevel: 2", "Level: 2\n\nLevel: 1", "Niveau: 2",
+                     "The level: 2", ""):
             with self.subTest(line=line):
                 self.write("forge-work/motion.md", "# Motion\n%s\n" % line)
                 code, data = self.check("look", "--report", "forge-work/motion.md")
                 self.assertEqual(code, 1)
                 check = data["checks"][1]
                 self.assertEqual((check["ok"], len(data["checks"])), (False, 2))
-                self.assertIn("forge-work/motion.md needs exactly one line `Level: 4 (Showpiece)`, outside comments "
+                self.assertIn("forge-work/motion.md needs exactly one line `Level: 2 (Lively)`, outside comments "
                               "and code blocks (found: ", check["what"])
-                self.assertEqual(check["output"], ["The user chose level 4: do its work, then say so. Another level "
+                self.assertEqual(check["output"], ["The user chose level 2: do its work, then say so. Another level "
                                                    "is the user's call."])
         self.assertIn("(found: none)", check["what"])
-        self.write("forge-work/motion.md", "Level: 3\nLevel: 4\n")
+        self.write("forge-work/motion.md", "Level: 1\nLevel: 2\n")
         code, data = self.check("look", "--report", "forge-work/motion.md")
-        self.assertIn("(found: Level: 3 / Level: 4)", data["checks"][1]["what"])
+        self.assertIn("(found: Level: 1 / Level: 2)", data["checks"][1]["what"])
 
     def test_a_level_line_in_a_comment_or_a_code_block_does_not_count(self):
-        self.choose("look", 4)
-        self.write("forge-work/motion.md", "# Motion\n<!-- Level: 4 -->\n```\nLevel: 4\n```\n~~~text\nLevel: 4\n~~~\n")
+        self.choose("look", 2)
+        self.write("forge-work/motion.md", "# Motion\n<!-- Level: 2 -->\n```\nLevel: 2\n```\n~~~text\nLevel: 2\n~~~\n")
         code, data = self.check("look", "--report", "forge-work/motion.md")
         self.assertEqual(code, 1)
         self.assertIn("(found: none)", data["checks"][1]["what"])
-        self.write("forge-work/motion.md", "# Motion\nLevel: 4 (Showpiece)\n<!--\nLevel: 2\n-->\n```\nLevel: 1\n```\n")
+        self.write("forge-work/motion.md", "# Motion\nLevel: 2 (Lively)\n<!--\nLevel: 3\n-->\n```\nLevel: 1\n```\n")
         self.assertEqual(self.check("look", "--report", "forge-work/motion.md")[0], 0)
 
     def test_a_missing_report_fails_and_one_that_cannot_be_read_is_exit_2(self):
-        self.choose("look", 4)
+        self.choose("look", 2)
         code, data = self.check("look", "--report", "forge-work/motion.md")
         self.assertEqual(code, 1)
         self.assertEqual(data["checks"][1], {"ok": False, "what": "forge-work/motion.md is missing",
-                                             "output": ["Write the report, with one line `Level: 4 (Showpiece)`."]})
+                                             "output": ["Write the report, with one line `Level: 2 (Lively)`."]})
         os.makedirs(os.path.join(self.work, "motion.md"))
-        self.write("forge-work/big.md", "Level: 4\n" + "x" * level.MAX_BYTES)
+        self.write("forge-work/big.md", "Level: 2\n" + "x" * level.MAX_BYTES)
         for name in ("forge-work/motion.md", "forge-work/big.md"):
             code, out, err = self.level("check", "look", "--report", name)
             self.assertEqual((code, out), (2, ""))
             self.assertIn("error: %s is a link, not a file or over %d bytes" % (name, level.MAX_BYTES), err)
         self.write("forge-work/latin.md", "")
         with open(os.path.join(self.work, "latin.md"), "wb") as handle:
-            handle.write(b"# Caf\xe9\nLevel: 4\n")  # not UTF-8: still read, the odd byte is replaced
+            handle.write(b"# Caf\xe9\nLevel: 2\n")  # not UTF-8: still read, the odd byte is replaced
         self.assertEqual(self.check("look", "--report", "forge-work/latin.md")[0], 0)
-        absolute = self.write("forge-work/motion-2.md", "Level: 4\n")
+        absolute = self.write("forge-work/motion-2.md", "Level: 2\n")
         self.assertEqual(self.check("look", "--report", absolute)[0], 0)
 
     def test_the_evidence_of_every_level_up_to_the_chosen_one(self):
-        self.choose("test", 4)
+        self.choose("test", 3)
         code, data = self.check("test")
         self.assertEqual(code, 1)
         self.assertEqual([check["ok"] for check in data["checks"]], [True, False, False])
-        self.assertEqual(data["checks"][1], {"ok": False, "what": MISSING % (3, "forge-work/test/walk.json"),
-                                             "output": [TABLE["test"]["levels"][2]["evidence_how"]]})
-        self.assertEqual(data["checks"][2], {"ok": False, "what": MISSING % (4, ", ".join(
-            TABLE["test"]["levels"][3]["evidence"])), "output": [TABLE["test"]["levels"][3]["evidence_how"]]})
+        self.assertEqual(data["checks"][1], {"ok": False, "what": MISSING % (2, "forge-work/test/walk.json"),
+                                             "output": [TABLE["test"]["levels"][1]["evidence_how"]]})
+        self.assertEqual(data["checks"][2], {"ok": False, "what": MISSING % (3, ", ".join(
+            TABLE["test"]["levels"][2]["evidence"])), "output": [TABLE["test"]["levels"][2]["evidence_how"]]})
         self.write("forge-work/test/walk.json", "{}\n")
         self.write("e2e/edge.spec.ts", "test('F02-E1', async () => {});\n")
         self.write("forge-work/test/shots/r1/S01-home-390-light.png", "png")
         code, data = self.check("test")
         self.assertEqual(code, 1)
-        self.assertEqual(data["checks"][1], {"ok": True, "what": "level 3 asks for forge-work/test/walk.json: there",
+        self.assertEqual(data["checks"][1], {"ok": True, "what": "level 2 asks for forge-work/test/walk.json: there",
                                              "output": []})
-        self.assertEqual(data["checks"][2]["what"], MISSING % (4, "forge-work/test/shots/r2/*.png"), "what is missing")
+        self.assertEqual(data["checks"][2]["what"], MISSING % (3, "forge-work/test/shots/r2/*.png"), "what is missing")
         self.write("forge-work/test/shots/r2/S01-home-390-light.png", "png")
         code, out, err = self.level("check", "test")
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(out.splitlines()[1:], [
-            "  ok    level 3 asks for forge-work/test/walk.json: there",
-            "  ok    level 4 asks for %s: there" % ", ".join(TABLE["test"]["levels"][3]["evidence"]),
+            "  ok    level 2 asks for forge-work/test/walk.json: there",
+            "  ok    level 3 asks for %s: there" % ", ".join(TABLE["test"]["levels"][2]["evidence"]),
             "PASS: test is at the level the user chose."])
 
     def test_a_failing_check_in_plain_words(self):
-        self.choose("test", 3)
-        self.write("forge-work/test-plan.md", "# Test plan\nLevel: 2\n")
+        self.choose("test", 2)
+        self.write("forge-work/test-plan.md", "# Test plan\nLevel: 1\n")
         code, out, err = self.level("check", "test", "--report", "forge-work/test-plan.md")
         self.assertEqual((code, err), (1, ""))
         self.assertEqual(out.splitlines(), [
-            '  ok    test is at level 3 Standard: the user said "niveau 3"',
-            "  FAIL  forge-work/test-plan.md needs exactly one line `Level: 3 (Standard)`, outside comments and code "
-            "blocks (found: Level: 2)",
-            "          The user chose level 3: do its work, then say so. Another level is the user's call.",
-            "  FAIL  " + MISSING % (3, "forge-work/test/walk.json"),
-            "          " + TABLE["test"]["levels"][2]["evidence_how"],
+            '  ok    test is at level 2 Normal: the user said "niveau 2"',
+            "  FAIL  forge-work/test-plan.md needs exactly one line `Level: 2 (Normal)`, outside comments and code "
+            "blocks (found: Level: 1)",
+            "          The user chose level 2: do its work, then say so. Another level is the user's call.",
+            "  FAIL  " + MISSING % (2, "forge-work/test/walk.json"),
+            "          " + TABLE["test"]["levels"][1]["evidence_how"],
             "FAIL: test does not pass. Do what FAIL names: the work, never a file written only to pass. Another level "
             "is the user's call."])
 
@@ -636,7 +641,7 @@ class CheckTests(Project):
         """phasecheck.py shows the first 200 characters of each line a failing script prints."""
         outputs = [self.level("check", "look")[1]]
         for domain in TABLE:
-            self.choose(domain, 5)
+            self.choose(domain, 3)
             self.write("forge-work/report.md", "# Report\nLevel: 1\n")
             outputs.append(self.level("check", domain, "--report", "forge-work/report.md")[1])
         self.choose("secure", 1)
@@ -648,7 +653,7 @@ class CheckTests(Project):
                 self.assertLessEqual(len(line), 200, line)
 
     def test_only_the_levels_up_to_the_chosen_one_are_asked(self):
-        for number, asked in ((1, []), (2, []), (3, [3]), (4, [3, 4]), (5, [3, 4])):
+        for number, asked in ((1, []), (2, [2]), (3, [2, 3])):
             with self.subTest(level=number):
                 self.choose("test", number)
                 code, data = self.check("test")
@@ -656,7 +661,7 @@ class CheckTests(Project):
                 self.assertEqual([check["what"][:7] for check in data["checks"][1:]], ["level %d" % at for at in asked])
 
     def test_what_does_not_count_as_evidence(self):
-        self.choose("test", 3)
+        self.choose("test", 2)
         self.write("forge-work/test/walk.json", "")  # a file with nothing in it
         self.assertEqual(self.check("test")[0], 1)
         os.remove(os.path.join(self.work, "test", "walk.json"))
@@ -674,7 +679,7 @@ class CheckTests(Project):
         A copy of the pack in .claude/skills holds edge.example.spec.ts: that is no spec of the app. The file is
         edge.spec.* (forge-check test Step 3): a unit test of the app whose name starts with edge, such as Vercel's
         lib/edge-config.spec.ts, is not it (VG4-N6)."""
-        self.choose("test", 4)
+        self.choose("test", 3)
         for name in ("forge-work/test/walk.json", "forge-work/test/shots/r1/a.png", "forge-work/test/shots/r2/a.png"):
             self.write(name)
         for name, counts in (("e2e/node_modules/pkg/edge.spec.js", False), ("e2e/edge.spec", False),
@@ -692,15 +697,16 @@ class CheckTests(Project):
                 self.assertEqual(code, 0 if counts else 1, data)
                 shutil.rmtree(os.path.join(self.root, name.split("/")[0]))  # never forge-work: the record is there
 
-    def test_secure_level_4_wants_the_probe_and_the_access_check_or_the_reason(self):
-        self.choose("secure", 4)
-        self.write("forge-work/sbom.json", "{}\n")
+    def test_secure_level_3_wants_the_probe_and_the_access_check_or_the_reason(self):
+        self.choose("secure", 3)
+        for name in ("forge-work/sbom.json", "forge-work/security/threats.md", "forge-work/security/access.md"):
+            self.write(name, "{}\n")
         self.write("forge-work/security.md", self.REPORT % "- composer audit: composer is not installed.")
         code, data = self.check("secure", "--report", "forge-work/security.md")
         self.assertEqual((code, [check["ok"] for check in data["checks"]]), (1, [True, True, True, False]))
         self.assertEqual(data["checks"][3], {
-            "ok": False, "what": MISSING % (4, "forge-work/security/probe.json, forge-work/security/authz.json"),
-            "output": [TABLE["secure"]["levels"][3]["evidence_how"],
+            "ok": False, "what": MISSING % (3, "forge-work/security/probe.json, forge-work/security/authz.json"),
+            "output": [TABLE["secure"]["levels"][2]["evidence_how"],
                        "Or a line in the report with the words 'no running app' and then why, for "
                        "forge-work/security/probe.json and forge-work/security/authz.json.",
                        "Or a line in the report with the words 'no accounts at all' and then why, for "
@@ -717,8 +723,9 @@ class CheckTests(Project):
         self.write("forge-work/security.md", self.REPORT % reason)
         code, data = self.check("secure", "--report", "forge-work/security.md")
         both = "forge-work/security/probe.json, forge-work/security/authz.json"
-        self.assertEqual(data["checks"][3], {"ok": True, "output": [], "what": "level 4 asks for %s: %s not there, the "
-                                             "report says why: %s" % (both, both, reason)})
+        self.assertEqual(data["checks"][3], {"ok": True, "output": [], "what": "level 3 asks for %s: %s not there, the "
+                                             "report says why: %s" % (", ".join(TABLE["secure"]["levels"][2][
+                                                 "evidence"]), both, reason)})
         self.assertEqual(self.check("secure")[0], 1, "the reason is in the report: without --report nobody reads it")
         self.write("forge-work/security/probe.json", "{}\n")
         self.write("forge-work/security/authz.json", "{}\n")
@@ -727,48 +734,50 @@ class CheckTests(Project):
         code, data = self.check("secure", "--report", "forge-work/security.md")
         self.assertEqual((code, data["checks"][3]["what"][-7:]), (0, ": there"))
 
-    def test_the_reason_stands_only_for_its_own_level(self):
-        self.choose("secure", 5)
+    def test_the_reason_stands_only_for_its_own_files(self):
+        self.choose("secure", 3)
         report = self.REPORT % "- probe.py: no running app, the build fails on this machine"
-        self.write("forge-work/security.md", report.replace("Level: 4 (Thorough)", "Level: 5 (Uitputtend)"))
+        self.write("forge-work/security.md", report.replace("Level: 3 (Thorough)", "Level: 3 (Grondig)"))
         code, data = self.check("secure", "--report", "forge-work/security.md")
-        self.assertEqual((code, [check["ok"] for check in data["checks"]]), (1, [True, True, False, True, False]))
-        self.assertEqual(data["checks"][2]["what"], MISSING % (3, "forge-work/sbom.json"))
-        self.assertEqual(data["checks"][4]["what"], MISSING % (5, "forge-work/security/threats.md, "
+        self.assertEqual((code, [check["ok"] for check in data["checks"]]), (1, [True, True, False, False]))
+        self.assertEqual(data["checks"][2]["what"], MISSING % (2, "forge-work/sbom.json"))
+        self.assertEqual(data["checks"][3]["what"], MISSING % (3, "forge-work/security/threats.md, "
                                                                   "forge-work/security/access.md"))
-        self.assertEqual(data["checks"][4]["output"], [TABLE["secure"]["levels"][4]["evidence_how"]])
+        self.assertEqual(data["checks"][3]["output"][0], TABLE["secure"]["levels"][2]["evidence_how"])
 
-    def test_level_5_asks_for_the_threat_model_and_the_access_matrix(self):
-        """A level 4 run with a level 5 label does not pass: the review writes these two files."""
-        self.choose("secure", 5)
+    def test_level_3_asks_for_the_threat_model_and_the_access_matrix(self):
+        """A run with only the probe and the access check does not pass at level 3: the review writes these two
+        files."""
+        self.choose("secure", 3)
         for name in ("forge-work/sbom.json", "forge-work/security/probe.json", "forge-work/security/authz.json"):
             self.write(name, "{}\n")
-        self.write("forge-work/security.md", self.REPORT.replace("Level: 4 (Thorough)", "Level: 5 (Exhaustive)")
-                   % "- nothing")
+        self.write("forge-work/security.md", self.REPORT % "- nothing")
         code, data = self.check("secure", "--report", "forge-work/security.md")
-        self.assertEqual((code, data["checks"][4]["ok"]), (1, False))
+        self.assertEqual((code, data["checks"][3]["ok"]), (1, False))
         self.write("forge-work/security/threats.md", "# Threat model\n")
         self.assertEqual(self.check("secure", "--report", "forge-work/security.md")[0], 1, "access.md is missing")
         self.write("forge-work/security/access.md", "# Access matrix\n")
         self.assertEqual(self.check("secure", "--report", "forge-work/security.md")[0], 0)
-        self.write("forge-work/security.md", self.REPORT.replace("Level: 4 (Thorough)", "Level: 5 (Exhaustive)")
-                   % "- threats.md and access.md: no running app, the review only reads the code")
+        self.write("forge-work/security.md", self.REPORT % "- threats.md and access.md: no running app, the review "
+                   "only reads the code")
         os.remove(os.path.join(self.work, "security", "access.md"))
         self.assertEqual(self.check("secure", "--report", "forge-work/security.md")[0], 1, "no words stand in for it")
 
     def test_no_accounts_stands_in_for_the_access_check_only(self):
         """An app with no sign-in anywhere has no two users to compare; the probe still runs."""
-        self.choose("secure", 4)
-        self.write("forge-work/sbom.json", "{}\n")
+        self.choose("secure", 3)
+        for name in ("forge-work/sbom.json", "forge-work/security/threats.md", "forge-work/security/access.md"):
+            self.write(name, "{}\n")
         self.write("forge-work/security.md", self.REPORT % "- authz.py: no accounts at all, the app has no sign-in")
         code, data = self.check("secure", "--report", "forge-work/security.md")
-        self.assertEqual((code, data["checks"][3]["what"]), (1, MISSING % (4, "forge-work/security/probe.json")))
+        self.assertEqual((code, data["checks"][3]["what"]), (1, MISSING % (3, "forge-work/security/probe.json")))
         self.write("forge-work/security/probe.json", "{}\n")
         code, data = self.check("secure", "--report", "forge-work/security.md")
         self.assertEqual((code, data["checks"][3]["ok"]), (0, True), data)
-        self.assertEqual(data["checks"][3]["what"], "level 4 asks for forge-work/security/probe.json, forge-work/"
-                         "security/authz.json: forge-work/security/authz.json not there, the report says why: - authz.py:"
-                         " no accounts at all, the app has no sign-in")
+        self.assertEqual(data["checks"][3]["what"], "level 3 asks for forge-work/security/probe.json, forge-work/"
+                         "security/authz.json, forge-work/security/threats.md, forge-work/security/access.md: forge-work"
+                         "/security/authz.json not there, the report says why: - authz.py: no accounts at all, the app "
+                         "has no sign-in")
         for line in ("- authz.py: no sessions, no passwords in the .env file",  # accounts, but no two sessions
                      "- X004 no accounts are locked after 50 wrong passwords",  # a finding, not the words
                      "- authz.py: no accounts at all"):  # the words, but no reason after them
@@ -791,15 +800,16 @@ class CheckTests(Project):
         one the build's own /forge-check secure left, says nothing of the app as it is now."""
         go = "2026-10-27T09:51:44+00:00"
         at = datetime.datetime.fromisoformat(go).timestamp()
-        self.choose("secure", 4)
+        self.choose("secure", 3)
         self.write("forge-work/security.md", self.REPORT % "- composer audit: composer is not installed.")
-        names = ("forge-work/sbom.json", "forge-work/security/probe.json", "forge-work/security/authz.json")
+        names = ("forge-work/sbom.json", "forge-work/security/probe.json", "forge-work/security/authz.json",
+                 "forge-work/security/threats.md", "forge-work/security/access.md")
         for name in names:
             os.utime(self.write(name, "{}\n"), (at - 60, at - 60))
         self.assertEqual(self.check("secure", "--report", "forge-work/security.md")[0], 0, "without --since")
         code, data = self.check("secure", "--report", "forge-work/security.md", "--since", go)
         self.assertEqual((code, [check["ok"] for check in data["checks"]]), (1, [True, True, False, False]))
-        self.assertEqual(data["checks"][2]["what"], "level 3 asks for a file that holds something (links and "
+        self.assertEqual(data["checks"][2]["what"], "level 2 asks for a file that holds something (links and "
                          "node_modules do not count, nor in forge-work/ one older than --since): forge-work/sbom.json")
         for name in names:
             os.utime(os.path.join(self.root, *name.split("/")), (at, at))  # the same second passes
@@ -810,7 +820,7 @@ class CheckTests(Project):
         screen that is gone stays in r1/ from an earlier round; the new shots still count."""
         go = "2026-10-27T09:51:44+00:00"
         at = datetime.datetime.fromisoformat(go).timestamp()
-        self.choose("test", 4)
+        self.choose("test", 3)
         for name in ("e2e/edge.spec.ts", "forge-work/test/shots/r1/0-gone.png"):
             os.utime(self.write(name), (at - 60, at - 60))
         for name in ("forge-work/test/walk.json", "forge-work/test/shots/r1/a.png", "forge-work/test/shots/r2/a.png"):
@@ -863,7 +873,7 @@ class FindTests(Project):
 
 
 class LinkTests(Project):
-    GOOD = '{"look": {"level": 5, "said": "vijf", "at": "2026-11-10T14:03:11+01:00"}}\n'
+    GOOD = '{"look": {"level": 3, "said": "drie", "at": "2026-11-10T14:03:11+01:00"}}\n'
 
     def test_a_linked_record_is_never_read(self):
         """It could point to a pipe (get would hang) or to any file the user can read."""
@@ -894,7 +904,7 @@ class LinkTests(Project):
     def test_set_never_writes_into_a_linked_forge_work(self):
         folder = self.outside("notes.txt", "the user's own notes\n")
         symlink(self, folder, self.work)
-        for args in (["set", "look", "4", "--said", "vier"], ["set", "all", "2", "--said", "twee"]):
+        for args in (["set", "look", "3", "--said", "drie"], ["set", "all", "2", "--said", "twee"]):
             with self.subTest(args=args):
                 code, out, err = self.level(*args)
                 self.assertEqual((code, out), (2, ""))
@@ -905,15 +915,15 @@ class LinkTests(Project):
 
     def test_a_record_behind_a_linked_forge_work_is_read_but_never_replaced(self):
         """As gate.py: forge-work made a link after the first set. get still answers; set writes nothing there."""
-        self.choose("look", 4)
+        self.choose("look", 2)
         folder = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
         moved = os.path.join(folder, "work")
         shutil.move(self.work, moved)
         symlink(self, moved, self.work)
-        self.assertEqual(self.level("get", "look"), (0, "4 Showpiece\n", ""))
+        self.assertEqual(self.level("get", "look"), (0, "2 Lively\n", ""))
         before = read(os.path.join(moved, "levels.json"))
-        code, out, err = self.level("set", "look", "5", "--said", "vijf")
+        code, out, err = self.level("set", "look", "3", "--said", "drie")
         self.assertEqual((code, out), (2, ""))
         self.assertIn("error: forge-work is a link", err)
         self.assertEqual(read(os.path.join(moved, "levels.json")), before)
@@ -923,14 +933,14 @@ class LinkTests(Project):
         folder = self.outside("notes.txt", "important user data\n")
         os.makedirs(self.work)
         symlink(self, os.path.join(folder, "notes.txt"), os.path.join(self.work, ".gitignore"))
-        code, _, err = self.level("set", "look", "4", "--said", "vier")
+        code, _, err = self.level("set", "look", "3", "--said", "drie")
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(read(os.path.join(folder, "notes.txt")), "important user data\n")
         self.assertTrue(os.path.islink(os.path.join(self.work, ".gitignore")))
-        self.assertEqual(self.level("get", "look")[1], "4 Showpiece\n")
+        self.assertEqual(self.level("get", "look")[1], "3 3D\n")
 
     def test_linked_evidence_does_not_count_and_a_linked_report_is_not_read(self):
-        self.choose("test", 3)
+        self.choose("test", 2)
         folder = self.outside("walk.json", "{}\n")
         os.makedirs(os.path.join(self.work, "test"))
         symlink(self, os.path.join(folder, "walk.json"), os.path.join(self.work, "test", "walk.json"))
@@ -941,7 +951,7 @@ class LinkTests(Project):
         os.remove(os.path.join(self.work, "test"))
         self.write("forge-work/test/walk.json", "{}\n")
         self.assertEqual(self.check("test")[0], 0)
-        plan = os.path.join(self.outside("plan.md", "Level: 3\n"), "plan.md")
+        plan = os.path.join(self.outside("plan.md", "Level: 2\n"), "plan.md")
         symlink(self, plan, os.path.join(self.work, "plan.md"))
         code, out, err = self.level("check", "test", "--report", "forge-work/plan.md")
         self.assertEqual((code, out), (2, ""))
@@ -949,17 +959,18 @@ class LinkTests(Project):
 
 
 class DamagedRecordTests(Project):
-    GOOD = {"level": 4, "said": "vier", "at": "2026-11-10T14:03:11+01:00"}
+    GOOD = {"level": 2, "said": "twee", "at": "2026-11-10T14:03:11+01:00"}
     DAMAGED = [
         "{not json", "", "[]", "null", "42", '"look"', "[" * 200000 + "]" * 200000,
-        {"speed": GOOD}, {"all": GOOD}, {"look": 4}, {"look": "4"}, {"look": [GOOD]}, {"look": None}, {"look": {}},
-        {"look": dict(GOOD, level=0)}, {"look": dict(GOOD, level=6)}, {"look": dict(GOOD, level="4")},
-        {"look": dict(GOOD, level=4.0)}, {"look": dict(GOOD, level=True)}, {"look": dict(GOOD, level=None)},
-        {"look": {"said": "vier", "at": GOOD["at"]}}, {"look": {"level": 4, "at": GOOD["at"]}},
-        {"look": {"level": 4, "said": "vier"}},
+        {"speed": GOOD}, {"all": GOOD}, {"look": 2}, {"look": "2"}, {"look": [GOOD]}, {"look": None}, {"look": {}},
+        {"look": dict(GOOD, level=0)}, {"look": dict(GOOD, level=4)}, {"look": dict(GOOD, level=5)},
+        {"look": dict(GOOD, level=6)}, {"look": dict(GOOD, level="2")},
+        {"look": dict(GOOD, level=2.0)}, {"look": dict(GOOD, level=True)}, {"look": dict(GOOD, level=None)},
+        {"look": {"said": "twee", "at": GOOD["at"]}}, {"look": {"level": 2, "at": GOOD["at"]}},
+        {"look": {"level": 2, "said": "twee"}},
         {"look": dict(GOOD, said="")}, {"look": dict(GOOD, said=" ")}, {"look": dict(GOOD, said="\u200b")},
-        {"look": dict(GOOD, said="<the user's words>")}, {"look": dict(GOOD, said=["vier"])},
-        {"look": dict(GOOD, said=None)}, {"look": dict(GOOD, said=4)},
+        {"look": dict(GOOD, said="<the user's words>")}, {"look": dict(GOOD, said=["twee"])},
+        {"look": dict(GOOD, said=None)}, {"look": dict(GOOD, said=2)},
         {"look": dict(GOOD, at="yesterday")}, {"look": dict(GOOD, at="2026-11-10T14:03:11")},  # no offset
         {"look": dict(GOOD, at="2026-11-31T09:00:00+00:00")},  # no such day
         {"look": dict(GOOD, at="2026-11-10T25:03:11+01:00")},  # hour 25
@@ -988,8 +999,8 @@ class DamagedRecordTests(Project):
     def test_a_record_as_level_py_writes_it_is_fine(self):
         self.write("forge-work/levels.json", json.dumps({
             "look": self.GOOD, "secure": dict(self.GOOD, level=3, said="\u00e9\u00e9n \U0001f44d", note="kept")}))
-        self.assertEqual(self.level("get", "look"), (0, "4 Showpiece\n", ""))
-        self.assertEqual(self.level("get", "secure"), (0, "3 Standard\n", ""))
+        self.assertEqual(self.level("get", "look"), (0, "2 Lively\n", ""))
+        self.assertEqual(self.level("get", "secure"), (0, "3 Thorough\n", ""))
         self.choose("test", 2)
         self.assertEqual(self.record()["secure"]["note"], "kept")
         self.write("forge-work/levels.json", "{}")  # a record with no level yet
@@ -1014,14 +1025,14 @@ class SaveTests(Project):
     def test_no_temporary_file_is_left(self):
         for number in (1, 2, 3):
             self.choose("all", number)
-            self.choose("look", number + 1)
+            self.choose("look", number % 3 + 1)
         self.assertEqual(sorted(os.listdir(self.work)), [".gitignore", "levels.json"])
 
     def test_a_failed_write_keeps_the_old_record(self):
         self.choose("look", 3)
         before = self.record_text()
         with mock.patch.object(level.os, "replace", side_effect=OSError("disk full")):
-            code, out, err = self.level("set", "look", "5", "--said", "vijf")
+            code, out, err = self.level("set", "look", "2", "--said", "twee")
         self.assertEqual((code, out), (2, ""))
         self.assertIn("error: disk full", err)
         self.assertEqual(self.record_text(), before)
@@ -1058,14 +1069,15 @@ class ConsoleTests(Project):
     def test_the_exit_codes_on_the_command_line(self):
         self.assertEqual(self.run_script("get", "look").returncode, 1)
         self.assertEqual(self.run_script("check", "look").returncode, 1)
-        self.assertEqual(self.run_script("set", "look", "4", "--said", "TEXT").returncode, 1)
+        self.assertEqual(self.run_script("set", "look", "3", "--said", "TEXT").returncode, 1)
         done = self.run_script("set", "look", "Showpiece", "--said", "een showpiece")
         self.assertEqual((done.returncode, done.stderr), (0, ""))
         done = self.run_script("get", "look")
-        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "4 Showpiece\n", ""))
+        self.assertEqual((done.returncode, done.stdout, done.stderr), (0, "3 3D\n", ""))
         self.assertEqual(self.run_script("check", "look").returncode, 0)
         self.assertEqual(self.run_script("show", "look").returncode, 0)
-        self.assertEqual(self.run_script("set", "look", "wow", "--said", "wow").returncode, 2)
+        self.assertEqual(self.run_script("set", "look", "4", "--said", "vier").returncode, 2)
+        self.assertEqual(self.run_script("set", "look", "speed", "--said", "speed").returncode, 2)
         self.assertEqual(self.run_script("get", "speed").returncode, 2)
         self.write("forge-work/levels.json", "{not json")
         for args in (["get", "look"], ["check", "look"], ["set", "look", "3", "--said", "drie"]):
@@ -1075,7 +1087,7 @@ class ConsoleTests(Project):
             self.assertNotIn("Traceback", done.stderr)
 
     def test_from_another_folder_there_is_no_level(self):
-        self.choose("look", 4)
+        self.choose("look", 3)
         os.makedirs(os.path.join(self.root, "src"))
         done = subprocess.run([sys.executable, SCRIPT, "get", "look"], cwd=os.path.join(self.root, "src"), timeout=120,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
@@ -1091,15 +1103,15 @@ class ConsoleTests(Project):
         words = "ja \u2192 cinematisch \U0001f44d"
         code, out, err = run_cp1252(SCRIPT, "set", "look", "cinematisch", "--said", words, cwd=self.root)
         self.assertEqual((code, err), (0, ""))
-        self.assertIn("look 5 Cinematic. The user said: " + json.dumps(words), out)
+        self.assertIn("look 3 3D. The user said: " + json.dumps(words), out)
         self.assertEqual(self.record()["look"]["said"], words)
         code, out, err = run_cp1252(SCRIPT, "get", "look", "--json", cwd=self.root)
         self.assertEqual((code, err, json.loads(out)["said"]), (0, "", words))
-        self.write("forge-work/motion.md", "# Motion\nLevel: 5 \u2192 film\n")
+        self.write("forge-work/motion.md", "# Motion\nLevel: 3 \u2192 film\n")
         code, out, err = run_cp1252(SCRIPT, "check", "look", "--report", "forge-work/motion.md", cwd=self.root)
         self.assertEqual((code, err), (1, ""))
         self.assertIn("the user said " + json.dumps(words), out)
-        self.assertIn("(found: Level: 5 \\u2192 film)", out)
+        self.assertIn("(found: Level: 3 \\u2192 film)", out)
         code, out, err = run_cp1252(SCRIPT, "set", "look", "\u2192", "--said", words, cwd=self.root)
         self.assertEqual((code, out), (2, ""))
         self.assertIn('error: LEVEL "\\u2192" is no level', err)
@@ -1126,7 +1138,7 @@ class DocsTests(Project):
                     self.assertRegex(section, r"(?m)^\| %d \| %s \| %s \| " % (row["level"], row["name"], row["nl"]))
                     for alias in row["aliases"]:
                         self.assertRegex(section, r"\b%s\b[^;.]*\(%d\)" % (re.escape(alias), row["level"]), alias)
-            self.assertEqual(len(re.findall(r"(?m)^\| \d \| ", section)), 5)
+            self.assertEqual(len(re.findall(r"(?m)^\| \d \| ", section)), 3)
 
     def test_it_names_the_evidence_and_the_floor(self):
         for name, domain in TABLE.items():
@@ -1142,11 +1154,11 @@ class DocsTests(Project):
     def test_the_question_holds_the_table_that_show_prints(self):
         blocks = re.findall(r"(?ms)^```text\n(.*?)^```", self.text)
         english, dutch = self.level("show", "look")[1], self.level("show", "look", "--nl")[1]
-        self.assertTrue(any(block.startswith("How far should I go with the look?") and english in block
+        self.assertTrue(any(block.startswith("How much should the app move?") and english in block
                             for block in blocks), "the English question, with `level.py show look` as it prints it")
-        self.assertTrue(any(block.startswith("Hoe ver moet ik gaan met het uiterlijk?") and dutch in block
+        self.assertTrue(any(block.startswith("Hoeveel moet de app bewegen?") and dutch in block
                             for block in blocks), "the Dutch question, with `level.py show look --nl` as it prints it")
-        both = ("How far should I go, from 1 to 5?", "Hoe ver moet ik gaan, van 1 tot 5?")
+        both = ("How far should I go, from 1 to 3?", "Hoe ver moet ik gaan, van 1 tot 3?")
         self.assertTrue(any(all(line in block for line in both) for block in blocks),
                         "the question /forge asks for all four, in both languages")
 
@@ -1160,11 +1172,11 @@ class DocsTests(Project):
         for command in re.findall(r"`python3 \.\./forge/level\.py ((?:get|check|show)[^`]*)`", self.text):
             with self.subTest(command=command):
                 self.assertIn(self.level(*command.split())[0], (0, 1))
-        self.assertEqual({name: entry["level"] for name, entry in self.record().items()}, dict.fromkeys(TABLE, 3))
+        self.assertEqual({name: entry["level"] for name, entry in self.record().items()}, dict.fromkeys(TABLE, 2))
         record = re.search(r"(?ms)^```json\n(.*?)^```", self.text).group(1)
         self.write("forge-work/levels.json", record)
-        self.assertEqual(self.level("get", "look"), (0, "4 Showpiece\n", ""))
-        self.assertEqual(self.level("get", "secure"), (0, "3 Standard\n", ""))
+        self.assertEqual(self.level("get", "look"), (0, "1 Calm\n", ""))
+        self.assertEqual(self.level("get", "secure"), (0, "2 Normal\n", ""))
 
 
 if __name__ == "__main__":

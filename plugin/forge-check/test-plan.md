@@ -4,7 +4,7 @@ Build: {{commit}}  Date: {{YYYY-MM-DD}}  Profile: {{laravel | django | next | st
 Runs against: {{http://localhost:3000, the user's own dev server, with two demo accounts | http://localhost:8080, the local compose stack with seed data}}. scope.py: exit {{0}}
 Served: {{what serves the user's own address: npm run dev on http://localhost:3000, from this folder, branch forge/test (theirs: main); no service worker}}
 
-Level: {{3 (Standard)}}
+Level: {{2 (Normal)}}
 
 <!-- The Level line is the test level on record (`python3 ../forge/level.py get test`), on a line of
 its own. `python3 ../forge/level.py check test --report forge-work/test-plan.md` must exit 0. -->
@@ -19,11 +19,11 @@ its own. `python3 ../forge/level.py check test --report forge-work/test-plan.md`
   Without `E2E_PASSWORD` every signed-in test is skipped (an app without accounts has none):
   Playwright still exits 0, so read the skipped count and write each skip in the result column.
   Between two runs, reset the app's rate limits: `{{docker compose exec app php artisan cache:clear | docker compose restart app | wait out the window: a dev server forge did not start is never restarted}}`.
-- The walk, level 3 and up, after the flow specs (every route of `forge-work/test/routes.json` at 390, 768 and 1440 px,
+- The walk, level 2 and up, after the flow specs (every route of `forge-work/test/routes.json` at 390, 768 and 1440 px,
   {{light and dark | light only: the app has one theme}}; the theme as `../forge-check/walk.md` "Light and dark" says, in the command itself, so every round walks the same):
   `cd e2e && FORGE_BASE_URL={{http://localhost:3000}} {{FORGE_INIT_SCRIPT=forge-work/test/theme.js | FORGE_SCHEMES=light | (nothing: the app follows the system setting)}} FORGE_ROUND={{r1}} npx playwright test --project=walk`, then, from the project root,
   `python3 ../forge-check/walkcheck.py forge-work/test/walk.json`.
-- Level 5: every spec three times, the suite command with `--repeat-each=3`.
+- Level 3: every spec three times, the suite command with `--repeat-each=3`.
 
 ## Cases
 
@@ -42,7 +42,7 @@ browser tool). result: `pass`, `fail B003` (the bug in bugs.md) or `skipped: why
 
 ## Not tested
 
-- {{what and why, for example "Google sign-in: needs the user's own test account" or "above level 2: the walk, the axe scan per screen, edge cases, the second-user check"}}
+- {{what and why, for example "Google sign-in: needs the user's own test account" or "above level 2: the edge spec, PWA and offline, keyboard only, round r2"}}
 
 ## Result
 
@@ -50,8 +50,8 @@ Cases: {{n}} run, {{n}} passed, {{n}} failed, {{n}} skipped.
 Bugs (the counts `../forge-check/bugs.py` prints): {{n}} critical, {{n}} high, {{n}} medium, {{n}} low;
 {{n}} open, {{n}} fixed, {{n}} wontfix.
 `python3 ../forge-check/bugs.py forge-work/bugs.md`: exit {{0}}.
-The walk (level 3 and up; below it: none), round {{r1}}: {{n}} routes, {{n}} pages; findings left: {{n}} high, {{n}} medium, {{n}} low.
+The walk (level 2 and up; below it: none), round {{r1}}: {{n}} routes, {{n}} pages; findings left: {{n}} high, {{n}} medium, {{n}} low.
 Slowest page: {{S03-dashboard at 390 px, LCP 1800 ms}}; budget: {{the default | forge-work/test/budget.json}}; {{speed measured on a production build on http://localhost:3100 | speed measured on a dev server}}.
-Screenshots (level 4 and up): {{shotcheck.py r1 r2: 2 changed, both by the fix for B004 | below level 4: not compared}}.
+Screenshots (level 3): {{shotcheck.py r1 r2: 2 changed, both by the fix for B004 | below level 3: not compared}}.
 `python3 ../forge-check/walkcheck.py forge-work/test/walk.json`: exit {{0}}.
 Fixes you can see: {{2, before and after in forge-work/test/shots/r1 and r2 or forge-work/test/fixes/; changed.py: VISIBLE CHANGE, or for a fix in one small spot its percent and box (B004: 0.49%, box x 120 y 1500 w 501 h 83, on the new message) | none: every fix is in the server}}.

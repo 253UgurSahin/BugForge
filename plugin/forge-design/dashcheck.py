@@ -19,12 +19,11 @@ Empty means nothing, "-", "?", "tbd", "todo", "n/a", "none" or a <placeholder>. 
 `forge:allow` in it is not checked. Tables inside code blocks are not read. Next to a dashboard.md it
 also reads every dashboard-<screen>.md (one report per screen of numbers), each checked on its own.
 
---level N (1 to 5, the dashboard level of ../forge/levels.md) also reports, as high: a count of
-numbers that does not fit the level (3 to 5 at level 1, at most 7 at level 2, at most 9 from level
-3; this replaces the medium rule); from level 3, no form cell that names a form that moves or drills
+--level N (1 Simple, 2 Standard, 3 Rich: the dashboard level of ../forge/levels.md) also reports, as
+high: a count of numbers that does not fit the level (3 to 5 at level 1, at most 7 at level 2, at most 9
+at level 3; this replaces the medium rule); at level 3, no form cell that names a form that moves or drills
 down ("draws in", "morphs", "animated", "drill-down", "click-through"); and a file without exactly
-one line `Level: N` for that level outside comments and code blocks (`Level: 4 (Showpiece)` is fine).
-From level 4 a 3D form whose cell also names a table is no finding: the table carries the values.
+one line `Level: N` for that level outside comments and code blocks (`Level: 3 (Rich)` is fine).
 --level auto reads the dashboard level from forge-work/levels.json (next to DASHBOARD.md when that
 sits in forge-work, else under the current folder), which ../forge/level.py writes. None: exit 2.
 
@@ -77,12 +76,10 @@ FORMS = [  # rule, pattern in the form cell, why it misleads, the better form
      "two small charts under each other on one time axis, or both series indexed to 100"),
 ]
 SPAN = re.compile(r"`[^`]*`|\\\|")  # code spans and escaped pipes: a | inside them does not split a cell
-COUNTS = {1: (3, 5), 2: (1, 7), 3: (1, 9), 4: (1, 9), 5: (1, 9)}  # numbers on screen per dashboard level
-NAMES = {1: ("Subtle", "Subtiel"), 2: ("Polished", "Verzorgd"), 3: ("Expressive", "Expressief"),
-         4: ("Showpiece", "Showpiece"), 5: ("Cinematic", "Cinematisch")}
+COUNTS = {1: (3, 5), 2: (1, 7), 3: (1, 9)}  # numbers on screen per dashboard level
+NAMES = {1: ("Simple", "Eenvoudig"), 2: ("Standard", "Standaard"), 3: ("Rich", "Uitgebreid")}
 MOVES = re.compile(r"\b(?:draw(?:s|n)?[- ](?:in|on)|morph\w*|animat\w*|drill(?:s|ed|ing)?[- ]?(?:down|through)"
                    r"|clicks?[- ]through)\b", re.IGNORECASE)
-TABLE = re.compile(r"\btables?\b", re.IGNORECASE)
 UNSEEN = re.compile(r"<!--.*?(?:-->|\Z)|^ {0,3}(`{3,}|~{3,}).*?(?:^ {0,3}\1|\Z)", re.S | re.M)  # comments, code
 ABOUT = re.compile(r"(?im)^[ \t>#*_]*level[ \t*_]*:.*$")  # a line about the level, decorated or not
 
@@ -167,7 +164,7 @@ def check(rows, path, level=None, text=""):
                 "nobody can compare more than 5 slices by eye, and the small ones cannot be labelled",
                 "a horizontal bar chart sorted by value; or the top 4 parts plus Other")
         for rule, pattern, why, better in FORMS:
-            if pattern.search(form) and not (rule == "form-3d" and (level or 0) >= 4 and TABLE.search(form)):
+            if pattern.search(form):
                 add(row, rule, "medium", "'%s' is shown as '%s'" % (name, form), why, better)
     if level is None and len(checked) > MAX_NUMBERS:
         add(checked[MAX_NUMBERS], "too-many-numbers", "medium",
@@ -196,7 +193,7 @@ def level_findings(rows, checked, path, level, text):
             "another level is the user's call" % wanted)
     if level >= 3 and not any(MOVES.search(row["form"]) for row in checked):
         add(first["line"], "level-form", "no form on this level %d dashboard moves or drills down" % level,
-            "from level 3 charts draw in and morph between periods, and a number clicks through to its rows",
+            "at level 3 charts draw in and morph between periods, and a number clicks through to its rows",
             "build it, then name it in the form column: 'line, draws in, morphs between periods; drill-down "
             "to the orders'")
     seen = UNSEEN.sub(lambda match: "\n" * match.group(0).count("\n"), text.replace("\r\n", "\n"))
@@ -241,8 +238,8 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
     parser.add_argument("--fail-on", choices=SEVERITIES, default="high",
                         help="exit 1 when a finding is this bad or worse (default: high)")
-    parser.add_argument("--level", choices=["1", "2", "3", "4", "5", "auto"], metavar="N|auto",
-                        help="also check the dashboard level, 1 to 5, or auto: the one in forge-work/levels.json")
+    parser.add_argument("--level", choices=["1", "2", "3", "auto"], metavar="N|auto",
+                        help="also check the dashboard level, 1 to 3, or auto: the one in forge-work/levels.json")
     args = parser.parse_args(argv)
     try:
         level = level_on_record(args.file) if args.level == "auto" else int(args.level or 0) or None

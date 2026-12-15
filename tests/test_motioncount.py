@@ -226,19 +226,12 @@ def sample_app(level, places):
     js, scene = "", ""
     if level >= 2:
         css += "@keyframes rise { from { opacity: 0; } }\n.hero { animation: rise 300ms both; }\n@view-transition { navigation: auto; }\n"
+        js += "const seen = new IntersectionObserver(reveal);\n"
     if level >= 3:
         css += ".shelf { perspective: 800px; }\n.shelf > .card:hover { transform: rotateY(-6deg); }\n"
-        js += "const seen = new IntersectionObserver(reveal);\n"
-    if level >= 4:
         scene = SCENE
         html += '<section id="hero"><img data-scene-poster src="poster.png" alt=""></section>\n'
         js += "lazyScene(document.getElementById('hero'), () => import('./scene.js'));\n"
-    if level >= 5:
-        scene = scene.replace("  return renderer;", "  const material = new THREE.ShaderMaterial({ fragmentShader: "
-                              "'void main() { gl_FragColor = vec4(1.0); }' });\n  return { setProgress(p) {}, "
-                              "setData(values) {} };")
-        js += ("import('./scenes/journey.js').then((trip) => trip.mount(document.querySelector('.trip'), {}));\n"
-               "fetch('/api/catches').then((r) => r.json()).then((stats) => hero.setData(stats));\n")
     files = {"css/app.css": css, "index.html": html + "</main>\n", "app.js": js, "scene.js": scene}
     return {name: text for name, text in files.items() if text}
 
@@ -249,8 +242,8 @@ class LevelProject(Project):
             self.write(name, text)
 
     def features(self, *args):
-        """{feature name: where it was found, or None} at level 5 with --min 1, so only the features matter."""
-        code, data = self.report("--level", "5", "--min", "1", *args)
+        """{feature name: where it was found, or None} at level 3 with --min 1, so only the features matter."""
+        code, data = self.report("--level", "3", "--min", "1", *args)
         return {item["name"]: item["where"] for item in data["features"]}
 
     def found(self, files, *names):
@@ -433,26 +426,12 @@ class FeatureTests(LevelProject):
             (dict(entry, **{"home.html": '<div class="hero-scene"></div>\n', "auth.html": '<div class="card" '
                             'data-depth="tilt">%s</div>\n' % poster}), [FEATURES[4]] + scene)])  # a depth.js card
 
-    def test_the_journey(self):
-        name = FEATURES[8]
-        self.check([({"a.js": "import { journey } from './scenes/journey.js';\n"}, [name, FEATURES[5], FEATURES[6]]),
-                    ({"a.js": "hero.setProgress(0.4);\n"}, []),  # level 4's depth while scrolling
-                    ({"scene.js": SCENE + "addEventListener('scroll', () => hero.setProgress(scrollY));\n"},
-                     [FEATURES[3], FEATURES[5], FEATURES[6]])])  # level 3's scroll and level 4, not a journey
-
-    def test_custom_shader(self):
-        name = FEATURES[9]
-        self.check([({"a.js": "const m = new THREE.ShaderMaterial({});\n"}, [name]),
-                    ({"a.js": "const frag = `void main() { gl_FragColor = vec4(1.0); }`;\n"}, [name]),  # GLSL: strings
-                    ({"a.js": "import { mount } from './scenes/aurora.js';\n"}, [FEATURES[5], FEATURES[6]]),  # the kit's
-                    ({"a.js": "const m = new THREE.MeshStandardMaterial({});\n"}, [])])
-
-    def test_data_hook(self):
-        name = FEATURES[10]
-        self.check([({"a.js": "hero.setData(stats.catches);\n"}, [name]),
-                    ({"a.js": "material.uniforms.uLevel.value = data.level;\n"}, [name]),
-                    ({"a.js": "material.uniforms.uTime.value = clock.elapsed;\n"}, []),
-                    ({"a.js": "hero.setData();\n"}, [])])
+    def test_no_feature_above_level_3(self):
+        """A scroll journey, a shader of its own and a data hook are no level: only built when the user asks."""
+        self.assertEqual(len(FEATURES), 8)
+        self.check([({"a.js": "import { journey } from './scenes/journey.js';\n"}, [FEATURES[5], FEATURES[6]]),
+                    ({"a.js": "const m = new THREE.ShaderMaterial({});\n"}, []),
+                    ({"a.js": "hero.setData(stats.catches);\n"}, [])])
 
 
 class HonestyTests(LevelProject):
@@ -482,19 +461,19 @@ class HonestyTests(LevelProject):
 
 
 class LevelTests(LevelProject):
-    MINIMUM = {1: 5, 2: 12, 3: 20, 4: 20, 5: 20}
+    MINIMUM = {1: 5, 2: 12, 3: 20}
 
     def test_each_level_passes_with_its_app_and_fails_without(self):
-        for level in range(1, 6):
+        for level in range(1, 4):
             with self.subTest(level=level):
                 shutil.rmtree(self.root, ignore_errors=True)
                 self.build(sample_app(level, self.MINIMUM[level]))
                 code, data = self.report("--level", str(level))
                 self.assertEqual((code, data["level"], data["summary"]["min"]), (0, level, self.MINIMUM[level]))
                 self.assertEqual([item["level"] for item in data["features"]],
-                                 [item for item in (1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5) if item <= level])
+                                 [item for item in (1, 2, 2, 2, 3, 3, 3, 3) if item <= level])
                 self.assertTrue(all(item["found"] and item["where"] for item in data["features"]))
-                if level < 5:  # the next level asks for more
+                if level < 3:  # the next level asks for more
                     code, data = self.report("--level", str(level + 1))
                     self.assertEqual(code, 1)
                     self.assertTrue([item for item in data["features"] if not item["found"]])
@@ -513,10 +492,10 @@ class LevelTests(LevelProject):
         self.assertEqual((code, err), (1, ""))
         lines = out.splitlines()
         self.assertTrue(lines[0].startswith("FAIL: the app barely moves"), lines[0])
-        self.assertEqual(lines[1], "FAIL: not level 2 yet: 2 feature(s) MISSING below.")
+        self.assertEqual(lines[1], "FAIL: not level 2 yet: 3 feature(s) MISSING below.")
         self.assertIn("\n\nLevel 2 needs:\nMISSING  %s: " % FEATURES[1], out)
-        self.assertTrue(all(line.startswith("MISSING  ") for line in lines[5:7]), lines[5:7])
-        self.assertEqual(lines[7], "found  %s  (css/app.css:5)" % FEATURES[0])
+        self.assertTrue(all(line.startswith("MISSING  ") for line in lines[5:8]), lines[5:8])
+        self.assertEqual(lines[8], "found  %s  (css/app.css:5)" % FEATURES[0])
         self.assertLess(out.index("MISSING  "), out.index("What moves:"))
         self.assertIn("\nstyle rule   css/app.css:1  .btn", out[out.index("What moves:"):])
         self.assertNotIn("Level", self.run_main()[1])
@@ -527,8 +506,8 @@ class LevelTests(LevelProject):
             self.assertLessEqual(len("MISSING  %s: %s" % (feature["name"], feature["needs"])), 200, feature["id"])
 
     def test_json_shape(self):
-        self.build(sample_app(4, 20))
-        code, data = self.report("--level", "4")
+        self.build(sample_app(3, 20))
+        code, data = self.report("--level", "3")
         self.assertEqual(code, 0)
         self.assertEqual(sorted(data["features"][0]), ["found", "level", "name", "needs", "where"])
         self.assertEqual(data["features"][7]["where"], "index.html:2")
@@ -541,13 +520,14 @@ class AutoTests(LevelProject):
     def test_auto_reads_the_look_level(self):
         self.build(sample_app(2, 12))
         self.record(json.dumps({"look": {"level": 2, "said": "niveau 2", "at": "2026-11-10T10:00:00+01:00"},
-                                "test": {"level": 5, "said": "alles", "at": "2026-11-10T10:00:00+01:00"}}))
+                                "test": {"level": 3, "said": "alles", "at": "2026-11-10T10:00:00+01:00"}}))
         code, data = self.report("--level", "auto")
         self.assertEqual((code, data["level"], data["summary"]["min"]), (0, 2, 12))
 
     def test_auto_without_a_look_level_is_exit_2_and_says_to_ask(self):
         self.build(sample_app(2, 12))
-        for text in (None, '{"test": {"level": 3}}', '{"look": {"level": 7}}', '{"look": {"level": "4"}}',
+        for text in (None, '{"test": {"level": 3}}', '{"look": {"level": 4}}', '{"look": {"level": 5}}',
+                     '{"look": {"level": 7}}', '{"look": {"level": "2"}}',
                      "not json", "[]"):
             with self.subTest(text=text):
                 if text is not None:
@@ -620,7 +600,7 @@ class MonorepoTests(LevelProject):
 class BadInputTests(LevelProject):
     def test_a_level_out_of_range_is_a_usage_error(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
-            motioncount.main([self.root, "--level", "6"])
+            motioncount.main([self.root, "--level", "4"])
         self.assertEqual(raised.exception.code, 2)
 
     def test_a_missing_or_broken_motioncount_json_is_exit_2(self):
@@ -648,7 +628,7 @@ class BadInputTests(LevelProject):
         self.write("e.js", "'" + "\\'" * 100000 + "\n" + "translate3d(1, 2, " * 10000)  # a quote never closed
         self.write("f.html", "<script src='" * 20000 + "<style>" * 20000 + "<a " * 50000)
         start = time.time()
-        self.assertIn(self.run_main("--level", "5")[0], (1, 2))
+        self.assertIn(self.run_main("--level", "3")[0], (1, 2))
         self.assertLess(time.time() - start, 20)
 
 

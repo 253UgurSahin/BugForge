@@ -1,6 +1,7 @@
-/* bars3d.css: bars with depth for a dashboard at level 4 and 5 (forge-design dashboard, reference
-   section 13). Copy it into the app's styles; it reads only the app's tokens (--color-*, --text-*,
-   --duration-*, --ease-*) and works without script.
+/* bars3d.css: bars with depth, only when the user asks for 3D bars or a 3D data landscape by name
+   (forge-design dashboard, reference section 14): never a dashboard level, never a default, since
+   a 3D chart reads worse than a flat one. Copy it into the app's styles; it reads only the app's
+   tokens (--color-*, --text-*, --duration-*, --ease-*) and works without script.
 
    An oblique projection in CSS: each bar is a front face with a top face and a side face, on one
    baseline and with no perspective, so a near bar never looks bigger than a far bar of the same
@@ -46,7 +47,7 @@
   --bars3d-shade: black;
   --bars3d-on: var(--color-surface);       /* the panel's background: the crosshair passes behind a value */
   position: relative;
-  box-shadow: none;                        /* depth.css gives a tilt card a shadow; a HUD has none */
+  box-shadow: none;                        /* depth.css gives a tilt card a shadow; a dense panel has none */
 }
 .bars3d-plot {
   position: relative;

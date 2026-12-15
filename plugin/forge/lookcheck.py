@@ -20,7 +20,7 @@ looked FILE FOLDER: each look item under ## Fixed of FILE (forge-improve's impro
   frames only). Look items in comments, code or another section do not count.
 moved FOLDER...: the frames the level asks for are in FOLDER (several: in any of them), and changed.py
   --moves says they move. From level 2 the entrance, <name>-390-f1.png to -f4.png of --frames (never f5 to
-  f7: they differ by the scroll alone). With a scene, look level 4 and 5 or dashboard level 5, also
+  f7: they differ by the scroll alone). With a scene, look level 3 (3D), also
   <name>-1440-s1.png to -s6.png of --scene-frames, taken once the scene is live: a scene stuck on its
   poster does not move. One screen whose frames move is enough for each, as a form may stay still; the
   lines name each screen. Level 1 asks for no frames. --level auto reads forge-work/levels.json (level.py
@@ -59,7 +59,8 @@ FRAME = re.compile(r"(.+)-(\d+)-([fs])(\d+)\.png")  # shots.mjs names: home-390-
 KINDS = {"f": ("390", range(1, 5), "the entrance frames f1 to f4", "--frames", "f[1-4]", "the screen arrives in steps"),
          "s": ("1440", range(1, 7), "the scene frames s1 to s6", "--scene-frames", "s*",
                "the scene is live and moves (shots.mjs waits for it; one stuck on its poster stands still)")}
-FROM = {"look": {"f": 2, "s": 4}, "dashboard": {"f": 2, "s": 5}}  # the level that asks for them (../forge/levels.md)
+# the level that asks for them (../forge/levels.md); a dashboard has no scene level (4: never), as 3D is the user's own ask
+FROM = {"look": {"f": 2, "s": 3}, "dashboard": {"f": 2, "s": 4}}
 CAUSES = ("the work is on another branch or folder than the one the app serves, the app was not rebuilt or "
           "restarted, a cache serves the old files, or the change is too small (rules.md section 9)")
 LOADING = ("A proof only where f1 shows the page fully drawn: fonts, pictures or data arriving later change frames "
@@ -201,7 +202,7 @@ def check_moved(folders, level, domain, since=None):
 
 
 def level_on_record(domain):
-    """DOMAIN's level in forge-work/levels.json, which level.py writes. ValueError: none, a link or not 1 to 5."""
+    """DOMAIN's level in forge-work/levels.json, which level.py writes. ValueError: none, a link or not 1 to 3."""
     path = os.path.join("forge-work", "levels.json")
     if os.path.islink("forge-work") or os.path.islink(path):
         raise ValueError("%s is a link, so it was not read: tell the user and change nothing" % path)
@@ -212,8 +213,8 @@ def level_on_record(domain):
     except (OSError, ValueError, LookupError, TypeError, RecursionError) as error:
         raise ValueError("no %s level on record in %s (%s): ask the user, and record their answer with "
                          "level.py set" % (domain, path, error))
-    if type(level) is not int or not 1 <= level <= 5:
-        raise ValueError("the %s level in %s is %r, not 1 to 5: show the user level.py get %s" % (
+    if type(level) is not int or not 1 <= level <= 3:
+        raise ValueError("the %s level in %s is %r, not 1 to 3: show the user level.py get %s" % (
             domain, path, level, domain))
     return level
 
@@ -234,7 +235,7 @@ def main(argv=None):
     looked.add_argument("folder")
     moved = commands.add_parser("moved", help="the frames the level asks for are there, and they move")
     moved.add_argument("folder", nargs="+")
-    moved.add_argument("--level", required=True, choices=list("12345") + ["auto"], metavar="N|auto",
+    moved.add_argument("--level", required=True, choices=list("123") + ["auto"], metavar="N|auto",
                        help="the level, or auto: the one on record")
     moved.add_argument("--domain", choices=sorted(FROM), default="look", help="whose level: look or dashboard")
     judged = commands.add_parser("judged", help="forge-build's look review is newer than its after shots")

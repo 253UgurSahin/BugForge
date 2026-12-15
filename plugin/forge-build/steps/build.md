@@ -30,11 +30,11 @@ shots under `forge-work/design/shots/`.
 
 ## The level
 
-Run `python3 ../forge/level.py get look`. The design part recorded it; it prints, say, `2 Polished`.
+Run `python3 ../forge/level.py get look`. The design part recorded it; it prints, say, `1 Calm`.
 
-- A level in the user's request ("niveau 4", "showpiece", "level 5") is recorded at once:
-  `python3 ../forge/level.py set look 4 --said '<their words>'`.
-- Exit 1, no level yet: ask the one question of `../forge/levels.md` ("The one question"), with the
+- A level in the user's request ("rustig", "niveau 2", "3D") is recorded at once:
+  `python3 ../forge/level.py set look 2 --said '<their words>'`.
+- Exit 1, no level yet: ask the look question of `../forge/levels.md` ("The questions"), with the
   lines `python3 ../forge/level.py show look` prints (`--nl` in Dutch) and where the examples are.
   Ask it in auto mode too, then record the answer the same way. One exception: a feature added to
   the user's own app in its own look (no design part ran) has no look level: the log says
@@ -45,18 +45,16 @@ What each level adds (`../forge/levels.md`):
 
 | level | what the person sees | built with |
 | --- | --- | --- |
-| 1 Subtle (Subtiel) | One clean, consistent design. Every button, link and field reacts to hover, focus and press. Things fade in and out. | CSS only |
-| 2 Polished (Verzorgd) | + content arrives piece by piece, pages change with a transition, numbers count up, an outline of the page shows while it loads, messages and dialogs move in and out, a small reaction on every control | CSS, View Transitions, the Web Animations API |
-| 3 Expressive (Expressief) | + the page tells a story as you scroll, springy movement, charts that draw themselves and change shape, real depth (cards that tilt, panels in layers, perspective), one signature moment built for this app only | + CSS 3D and scroll-driven animation; `scenes/depth.js` of the scene kit |
-| 4 Showpiece | + a living 3D scene at the top, made for what this app is about, light and depth that follow the pointer, 3D inside the screens (cards, objects, charts), depth while scrolling | + Three.js (installed locally), the scene kit |
-| 5 Cinematic (Cinematisch) | + a 3D journey driven by scrolling, custom shaders and particles on the graphics card, forms that react to the pointer and to the app's live data, screens that change in 3D space | + the whole scene kit, composed |
+| 1 Calm (Rustig) | One clean, modern, consistent design. Every button, link and field reacts to hover, focus and press. Things fade in and out. | CSS only |
+| 2 Lively (Levendig) | + content arrives piece by piece, pages change with a transition, numbers count up, an outline shows while loading, messages and dialogs move in and out, things appear as you scroll, charts draw themselves. Still flat: no 3D. | CSS, View Transitions, the Web Animations API, scroll-driven animation |
+| 3 3D | + a living 3D scene made for this app at the top of the first screen, light and depth that follow the pointer, cards and panels with real depth | + Three.js (installed locally), the scene kit, `scenes/depth.js` |
 
 The build lays the base of that level: the design system and every state and `motion` line the
 component specs give at it (level 1: hover, focus and press on every control, fades; from level 2:
 the loading outline, and messages and dialogs that move in and out). The rest of the level is
 built after the build, by the motion part of `/forge-design`: entrances, page transitions, scroll,
-depth, the scenes and Three.js. Dashboards are its dashboard part, at the dashboard level. Here a
-screen of numbers gets only what plan.md's screen asks for. Write `Level: N (Name)` as the first
+and at level 3 depth, the scene and Three.js. A dashboard is its dashboard part, only when the user
+said yes to one. Here a screen of numbers gets only what plan.md's screen asks for. Write `Level: N (Name)` as the first
 line under the title of build-log.md.
 
 ## Clean room and your own words
@@ -236,7 +234,7 @@ After each finished screen, one line to the user: the screen, its address, what 
 5. `/forge-check secure` has run with no critical or high finding open.
 6. Checkpoint, at most 5 lines: must-haves built of total, partial or skipped and why; tests; the look scores and
    the level; the security verdict; and the hand-over of rules.md section 9: the branch, the address, where to
-   click first, the paths of the before and after shots, how to go back. Motion and dashboards come next.
+   click first, the paths of the before and after shots, how to go back. Motion and, when the user wants one, a dashboard come next.
 
 ## Output
 
@@ -246,6 +244,6 @@ and `design/review.md` and, in clone mode, `clone-screens/`; one commit per scre
 
 ## Next
 
-The dashboard and motion parts of `/forge-design`, at the levels the user chose (in `/forge` each is an optional
-phase; motion is skipped only at look level 1, rules.md section 10), then `/forge-check test`; or back to `/forge`
+The motion part of `/forge-design` at the look level, and its dashboard part only when the user said yes to a
+dashboard (in `/forge` each is an optional phase; motion is skipped only at look level 1, rules.md section 10), then `/forge-check test`; or back to `/forge`
 when it runs the phases.

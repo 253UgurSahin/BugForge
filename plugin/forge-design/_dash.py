@@ -9,7 +9,7 @@ import json
 import os
 
 MAX_BYTES = 1000000  # bigger files are not read
-ASK = ("Ask the user how rich the dashboard should be, 1 to 5 (python3 ../forge/level.py show dashboard has "
+ASK = ("Ask the user how much the dashboard should show: 1 Simple, 2 Standard or 3 Rich (python3 ../forge/level.py show dashboard has "
        "the table), then record it: python3 ../forge/level.py set dashboard N --said '<their words>'")
 
 
@@ -24,8 +24,8 @@ def level_on_record(path):
             raise ValueError("there is no such file (of at most 1 MB)")
         with open(record, encoding="utf-8", errors="replace") as handle:
             level = json.load(handle)["dashboard"]["level"]
-        if type(level) is int and 1 <= level <= 5:
+        if type(level) is int and 1 <= level <= 3:
             return level
-        raise ValueError("its dashboard level is %r, not 1 to 5" % (level,))
+        raise ValueError("its dashboard level is %r, not 1 to 3" % (level,))
     except (OSError, ValueError, LookupError, TypeError, RecursionError) as error:
         raise ValueError("no dashboard level on record in %s (%s). %s" % (record, error, ASK))

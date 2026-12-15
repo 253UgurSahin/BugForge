@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BugForge gallery</title>
-<meta name="description" content="What the forge-design skill builds at each look level, from 1 Subtle to 5 Cinematic, on one made-up app, and the 3D scene kit behind levels 4 and 5.">
+<meta name="description" content="How much forge-design can make one made-up app move, from Calm to 3D, and the 3D scene kit behind look level 3.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1013" media="(prefers-color-scheme: dark)">
@@ -233,14 +233,14 @@ code { font-family: var(--font-mono); font-size: 0.875em; }
     <div>
       <p class="label">forge-design &middot; look levels 1 to 5</p>
       <h1 id="title">One app, five levels of look.</h1>
-      <p class="lead"><strong>Tidewatch</strong> is a made-up passage planner for small boats: a paper sea chart under a lamp. Each level below is the same page, with the same words, colours and type, built by forge-design at another level, from 1, Subtle, to 5, Cinematic. Open them side by side, then pick the level for your own app.</p>
+      <p class="lead"><strong>Tidewatch</strong> is a made-up passage planner for small boats: a paper sea chart under a lamp. Each level below is the same page, with the same words, colours and type, built with more and more motion: Calm, Lively, then 3D, and two extras only made on request. Made before the UX rules: its type and colours are richer than a forge app now gets by default, so look at it for the motion, not the style.</p>
       <div class="scale">
         <ol aria-label="The five levels">
-          <li style="--t: var(--t1)"><a href="#level-1"><b>1</b><span>Subtle</span><small>220 &deg;C</small></a></li>
-          <li style="--t: var(--t2)"><a href="#level-2"><b>2</b><span>Polished</span><small>240 &deg;C</small></a></li>
-          <li style="--t: var(--t3)"><a href="#level-3"><b>3</b><span>Expressive</span><small>260 &deg;C</small></a></li>
-          <li style="--t: var(--t4)"><a href="#level-4"><b>4</b><span>Showpiece</span><small>280 &deg;C</small></a></li>
-          <li style="--t: var(--t5)"><a href="#level-5"><b>5</b><span>Cinematic</span><small>300 &deg;C</small></a></li>
+          <li style="--t: var(--t1)"><a href="#level-1"><b>1</b><span>Calm</span><small>220 &deg;C</small></a></li>
+          <li style="--t: var(--t2)"><a href="#level-2"><b>2</b><span>Lively</span><small>240 &deg;C</small></a></li>
+          <li style="--t: var(--t3)"><a href="#level-3"><b>+</b><span>CSS depth</span><small>260 &deg;C</small></a></li>
+          <li style="--t: var(--t4)"><a href="#level-4"><b>3</b><span>3D</span><small>280 &deg;C</small></a></li>
+          <li style="--t: var(--t5)"><a href="#level-5"><b>+</b><span>Journey</span><small>300 &deg;C</small></a></li>
         </ol>
         <p>Each level wears the colour steel turns when it is tempered: pale straw at about 220 &deg;C, blue at about 300 &deg;C. The hotter the level, the more it shows.</p>
       </div>
@@ -253,7 +253,7 @@ code { font-family: var(--font-mono); font-size: 0.875em; }
                alt="Level 5 of Tidewatch: as the page scrolls, the camera flies low over a 3D sea chart along the pencilled course.">
         </picture>
       </div>
-      <figcaption><span class="tag" style="--t: var(--t5)">Level 5</span> Cinematic: scrolling sails the pencil line.</figcaption>
+      <figcaption><span class="tag" style="--t: var(--t5)">On request</span> A scroll journey: scrolling sails the pencil line.</figcaption>
     </figure>
   </section>
 
@@ -261,13 +261,13 @@ code { font-family: var(--font-mono); font-size: 0.875em; }
     <div class="wrap">
       <div class="section__head">
         <h2 id="levels-title">The levels</h2>
-        <p>Each level keeps everything of the level below it and adds to it. forge-design asks which one you want, or you name it in your request: <code>/forge-design make my app look better, level 4</code>, or in Dutch <code>maak mijn app mooier, niveau 4</code>.</p>
+        <p>Three levels: 1 Calm (what most apps want), 2 Lively, 3 3D. Each keeps everything of the level below it. forge-design asks which one you want, or you name it: <code>/forge-design make my app look better, calm</code>, or in Dutch <code>maak mijn app mooier, rustig</code>. The pages marked + show what 3D can add on request.</p>
       </div>
 
       <div class="levels">
         <article class="level" id="level-1" style="--t: var(--t1)" aria-labelledby="l1">
           <div class="level__text">
-            <div class="level__head"><span class="level__no" aria-hidden="true">1</span><h3 id="l1">Subtle <span lang="nl">Subtiel &middot; pale straw, about 220 &deg;C</span></h3></div>
+            <div class="level__head"><span class="level__no" aria-hidden="true">1</span><h3 id="l1">1 Calm <span lang="nl">Rustig &middot; pale straw, about 220 &deg;C</span></h3></div>
             <p class="level__what">One clean, consistent design, and nothing that moves on its own. Every button, link and field answers when you point at it, press it or reach it with the keyboard. Things fade in and out.</p>
             <dl class="facts">
               <div><dt class="label">On Tidewatch</dt><dd>The chart table: warm chart paper, deep sea ink, and chart magenta for the one main action and the safe window. Square corners, ruled like a tide table.</dd></div>
@@ -283,7 +283,7 @@ code { font-family: var(--font-mono); font-size: 0.875em; }
 
         <article class="level" id="level-2" style="--t: var(--t2)" aria-labelledby="l2">
           <div class="level__text">
-            <div class="level__head"><span class="level__no" aria-hidden="true">2</span><h3 id="l2">Polished <span lang="nl">Verzorgd &middot; straw, about 240 &deg;C</span></h3></div>
+            <div class="level__head"><span class="level__no" aria-hidden="true">2</span><h3 id="l2">2 Lively <span lang="nl">Levendig &middot; straw, about 240 &deg;C</span></h3></div>
             <p class="level__what">The page arrives with care. Content comes in piece by piece, the day's figures count up, the tide curve draws itself, and the passage dialog glides in and out.</p>
             <dl class="facts">
               <div><dt class="label">On Tidewatch</dt><dd>The safe window is hatched in across the tide curve; a small reaction on every control.</dd></div>
@@ -299,7 +299,7 @@ code { font-family: var(--font-mono); font-size: 0.875em; }
 
         <article class="level" id="level-3" style="--t: var(--t3)" aria-labelledby="l3">
           <div class="level__text">
-            <div class="level__head"><span class="level__no" aria-hidden="true">3</span><h3 id="l3">Expressive <span lang="nl">Expressief &middot; bronze, about 260 &deg;C</span></h3></div>
+            <div class="level__head"><span class="level__no" aria-hidden="true">3</span><h3 id="l3">Part of 3D: CSS depth <span lang="nl">&middot; bronze, about 260 &deg;C</span></h3></div>
             <p class="level__what">Real depth, and a page that tells a story as you scroll. The chart lies on the table as a sheet you see in 3D, laid back with a corner lifting and a shadow under it. The tide week stays in place while its days go by.</p>
             <dl class="facts">
               <div><dt class="label">On Tidewatch</dt><dd>The signature moment: a lamp swings over the chart on its own and follows your hand when you point. At night it is the red lamp of a boat. Cards and notes tilt and lift like paper.</dd></div>
@@ -315,7 +315,7 @@ code { font-family: var(--font-mono); font-size: 0.875em; }
 
         <article class="level" id="level-4" style="--t: var(--t4)" aria-labelledby="l4">
           <div class="level__text">
-            <div class="level__head"><span class="level__no" aria-hidden="true">4</span><h3 id="l4">Showpiece <span lang="nl">Showpiece &middot; purple, about 280 &deg;C</span></h3></div>
+            <div class="level__head"><span class="level__no" aria-hidden="true">4</span><h3 id="l4">3 3D <span lang="nl">3D &middot; purple, about 280 &deg;C</span></h3></div>
             <p class="level__what">A living 3D scene at the top, made of the app's own content. The printed chart becomes a relief: banks stand up, channels sink, and a sheet of water rises and falls with the tide while your pointer carries a low lamp across it. The chart's figures and names stay on it.</p>
             <dl class="facts">
               <div><dt class="label">On Tidewatch</dt><dd>On first view the next 12 hours play once by themselves: the banks drown at high water and come back, and the safe window opens. The slip&rsquo;s scale lets you drag through them.</dd></div>
@@ -331,7 +331,7 @@ code { font-family: var(--font-mono); font-size: 0.875em; }
 
         <article class="level" id="level-5" style="--t: var(--t5)" aria-labelledby="l5">
           <div class="level__text">
-            <div class="level__head"><span class="level__no" aria-hidden="true">5</span><h3 id="l5">Cinematic <span lang="nl">Cinematisch &middot; blue, about 300 &deg;C</span></h3></div>
+            <div class="level__head"><span class="level__no" aria-hidden="true">5</span><h3 id="l5">On request: a scroll journey <span lang="nl">&middot; blue, about 300 &deg;C</span></h3></div>
             <p class="level__what">A film you steer by scrolling. The camera sails the pencil line: from the whole sheet down behind the pier head at 14:20, across the roads at 14:40, low down the Wielingen between the buoys, and at dusk the lamp turns red for the landfall.</p>
             <dl class="facts">
               <div><dt class="label">On Tidewatch</dt><dd>The water level and the wind come from the page's own tide and wind figures. Its own shaders draw the paper and the tide, the wind is a field of streaks on the graphics card, and &ldquo;Plan a passage&rdquo; unfolds toward you as a sheet of paper.</dd></div>
@@ -379,13 +379,13 @@ code { font-family: var(--font-mono); font-size: 0.875em; }
         <ol class="steps">
           <li><p><strong>From the root of the BugForge repo,</strong> start the gallery:</p><code class="cmd">python3 examples/serve.py</code></li>
           <li><p>It serves this folder on <strong>http://127.0.0.1:8765</strong>, for your machine only, and opens this page. Nothing is sent anywhere. Another port:</p><code class="cmd">python3 examples/serve.py --port 9000</code></li>
-          <li><p><strong>Levels 4 and 5 and the scenes use WebGL.</strong> Without a graphics card they still run, slowly. With less motion asked for in your system settings, each shows its still picture.</p></li>
+          <li><p><strong>The 3D pages and the scenes use WebGL.</strong> Without a graphics card they still run, slowly. With less motion asked for in your system settings, each shows its still picture.</p></li>
         </ol>
         <aside class="own" aria-labelledby="own-title">
           <p class="label">On your own app</p>
           <h3 id="own-title">Pick a level, then see it on your own localhost.</h3>
-          <p>forge-design reads your app first, so the look comes from its own world. It shows three moving concepts at the level you chose; you pick one, it builds it into your app, and you see the change on your own screen, before and after.</p>
-          <code class="cmd">/forge-design make my app look better, level 4</code>
+          <p>forge-design reads your app first, so the look comes from its own world. It shows three calm concepts at the level you chose; you pick one, it builds it into your app, and you see the change on your own screen, before and after.</p>
+          <code class="cmd">/forge-design make my app look better, calm</code>
         </aside>
       </div>
     </div>

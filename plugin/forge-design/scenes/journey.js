@@ -1,5 +1,6 @@
 /**
- * journey.js: the director for look level 5. A scroll-driven trip through one 3D scene.
+ * journey.js: the director of a scroll journey, only when the user asks for one by name (on top
+ * of look level 3). A scroll-driven trip through one 3D scene.
  *
  * A tall section holds a pinned canvas (position: sticky) and text chapters that scroll over it.
  * While the section scrolls, the journey flies the camera along a smooth path through the
