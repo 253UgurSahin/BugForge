@@ -3,8 +3,8 @@ name: forge-launch
 description: >-
   Gets the app forge built ready for its first visitors, inside the app
   itself: a landing page on its own route in the stack profile, built in the
-  concept the user picked at their look level (at look level 3 the page a
-  3D hero belongs on), prices in EUR including VAT read from the app's database, with the
+  concept the user picked at their look level (the page a 3D hero belongs
+  on), prices in EUR including VAT read from the app's database, with the
   checkout and tests to match, a privacy policy that names every processor
   trackers.py finds, terms with the consumer rules, a cookie notice only when
   something non-essential is set, the Dutch business details to verify (KvK

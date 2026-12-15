@@ -106,7 +106,7 @@
     {"check": ["run", "forge-design/changed.py", "forge-work/dashboard/before", "forge-work/dashboard/after"],
      "why": "forge-design dashboard, Step 10: changed.py forge-work/dashboard/before forge-work/dashboard/after must say VISIBLE CHANGE; \"no visible change\" is never a finished run"},
     {"check": ["tool", "forge/lookcheck.py", "moved", "forge-work/dashboard/motion", "--level", "auto", "--domain", "dashboard"],
-     "why": "forge-design dashboard, Steps 10.2 and 10.3: the motion in a second run, --frames into forge-work/dashboard/motion (level 5: --scene-frames too); from level 2, changed.py --moves on its <name>-390-f[1-4].png must say that something moves; at level 5 also --moves on its <name>-1440-s*.png: the scene moves"}
+     "why": "forge-design dashboard, Steps 10.2 and 10.3: the motion in a second run, --frames into forge-work/dashboard/motion (a 3D data landscape the user asked for: --scene-frames too); from level 2, changed.py --moves on its <name>-390-f[1-4].png must say that something moves; with a 3D data landscape also --moves on its <name>-1440-s*.png: the scene moves"}
   ],
   "motion": [
     {"check": ["file", "forge-work/motion.md"], "why": "forge-design motion, Output: forge-work/motion.md"},
@@ -190,11 +190,11 @@
     {"check": ["tool", "forge/level.py", "check", "look", "--report", "forge-work/launch.md"],
      "why": "forge-launch, Step 2: write Level: N in launch.md; Step 7: level.py check look --report forge-work/launch.md exits 0"},
     {"check": ["run", "forge-design/motioncount.py", ".", "--level", "auto"],
-     "why": "forge-launch, Step 2: build exactly what that level asks; levels 4 and 5: the hero scene belongs on this page, from /forge-design motion or else built as ../forge-design/motion.md sections 9 and 10 say; Step 7: motioncount.py . --level auto exits 0"},
+     "why": "forge-launch, Step 2: build exactly what that level asks; level 3: the hero scene belongs on this page, from /forge-design motion or else built as ../forge-design/motion.md section 9 says; Step 7: motioncount.py . --level auto exits 0"},
     {"check": ["run", "forge-design/changed.py", "forge-work/launch/shots/before", "forge-work/launch/shots/after"],
      "why": "forge-launch, Step 7: after shots into forge-work/launch/shots/after; changed.py forge-work/launch/shots/before forge-work/launch/shots/after must say VISIBLE CHANGE (exit 2 is never a pass)"},
     {"check": ["tool", "forge/lookcheck.py", "moved", "forge-work/launch/shots/motion", "--level", "auto"],
-     "why": "forge-launch, Step 7.2: from level 2, --frames of / into forge-work/launch/shots/motion (from level 4 with --scene-frames): changed.py --moves on its home-390-f[1-4].png, and on home-1440-s*.png (the hero scene), says something moves"}
+     "why": "forge-launch, Step 7.2: from level 2, --frames of / into forge-work/launch/shots/motion (at level 3 with --scene-frames): changed.py --moves on its home-390-f[1-4].png, and on home-1440-s*.png (the hero scene), says something moves"}
   ],
   "secure": [
     {"check": ["doc", "forge-work/security.md", "--section", "What was checked", "--section", "Coverage",
@@ -209,7 +209,7 @@
     {"check": ["run", "forge-check/secretscan.py", "."],
      "why": "forge-check secure, The gate: secretscan.py must exit 0; its findings are fixed, not accepted"},
     {"check": ["tool", "forge/level.py", "check", "secure", "--report", "forge-work/security.md"],
-     "why": "forge-check secure, Step 10: the level the user chose (never below 3 inside a project), as Level: N in security.md, with the evidence that level asks for"}
+     "why": "forge-check secure, Step 10: the level the user chose (never below 2 inside a project), as Level: N in security.md, with the evidence that level asks for"}
   ],
   "pack": [
     {"check": ["file", "Dockerfile"], "why": "forge-build pack, Output: Dockerfile, docker-compose.yml, .env.example, .dockerignore, RUN.md"},
@@ -256,10 +256,10 @@
      "why": "forge-improve, Step 6: each look item moves to Fixed with its checks passing as its steps say; forge-design motion, Step 9.2: no finding on a line this run wrote, and one in the app's older code fixed when that is small and safe, else written under ## Checks with why; so on the user's own app the gate stops at a high finding only"},
     {"check": ["tool", "forge/lookcheck.py", "moved", "forge-work/improve/shots/after-frames", "--level", "auto"],
      "when": ["forge-work/improve.md", "Fixed", "### motion"],
-     "why": "forge-improve, Step 7: --moves where it should move, on the entrance frames after-frames/<name>-390-f[1-4].png and a scene's <name>-1440-s*.png (Step 4: motion picked, or design at level 2 to 5, also --frames)"},
+     "why": "forge-improve, Step 7: --moves where it should move, on the entrance frames after-frames/<name>-390-f[1-4].png and a scene's <name>-1440-s*.png (Step 4: motion picked, or design at level 2 or 3, also --frames)"},
     {"check": ["tool", "forge/lookcheck.py", "moved", "forge-work/improve/shots/after-frames", "--level", "auto"],
      "when": ["forge-work/improve.md", "Fixed", "### design"],
-     "why": "forge-improve, Step 7: --moves where it should move, on the entrance frames after-frames/<name>-390-f[1-4].png and a scene's <name>-1440-s*.png (Step 4: motion picked, or design at level 2 to 5, also --frames)"},
+     "why": "forge-improve, Step 7: --moves where it should move, on the entrance frames after-frames/<name>-390-f[1-4].png and a scene's <name>-1440-s*.png (Step 4: motion picked, or design at level 2 or 3, also --frames)"},
     {"check": ["run", "forge-design/dashcheck.py", "forge-work/dashboard.md", "--level", "auto"],
      "when": ["forge-work/improve.md", "Fixed", "### dashboard"],
      "why": "forge-improve, Step 6: each look item moves to Fixed with its checks passing as its steps say; forge-design dashboard, Step 11: dashcheck.py forge-work/dashboard.md --level auto exits 0"},

@@ -515,12 +515,12 @@ class SkipTests(Project):
         self.assertEqual(self.state()["phases"], {})
 
     def test_motion_is_skipped_only_at_look_level_1(self):
-        """W-forge-1: `skip motion --reason 'doe alles zelf'` was recorded at look level 5, so the level was never
+        """W-forge-1: `skip motion --reason 'doe alles zelf'` was recorded at look level 3, so the level was never
         built. From look level 2 motion builds the level (rules.md section 10): the user first records look 1."""
         go = {"status": "done", "approved": "go", "at": "2026-10-27T09:51:44+00:00"}
         phases = dict({phase: go for phase in ("compare", "plan", "design", "build")},
                       dashboard={"status": "skipped", "reason": "no data screens", "at": "2026-10-27T09:52:00+00:00"})
-        for record, refused in ((None, False), (levels(look=1), False), (levels(look=2), True), (levels(look=5), True)):
+        for record, refused in ((None, False), (levels(look=1), False), (levels(look=2), True), (levels(look=3), True)):
             with self.subTest(record=record):
                 self.write_state({"version": 1, "mode": "idea", "phases": phases, "started": "2026-10-27T09:00:00+00:00"})
                 if record:
@@ -536,14 +536,14 @@ class SkipTests(Project):
                     self.assertIn("first level.py set look 1 --said '<their words>'", out)
 
     def test_motion_is_not_skipped_while_the_look_level_cannot_be_read(self):
-        """V3G1-N3: with look 5 on record and levels.json then damaged, level.py get look exits 2 and prints nothing
+        """V3G1-N3: with look 3 on record and levels.json then damaged, level.py get look exits 2 and prints nothing
         on stdout, and the skip was recorded. Only no record (exit 1) or look 1 lets it through; a linked record too
         is never read (level.py)."""
         go = {"status": "done", "approved": "go", "at": "2026-10-27T09:51:44+00:00"}
         phases = dict({phase: go for phase in ("compare", "plan", "design", "build")},
                       dashboard={"status": "skipped", "reason": "no data screens", "at": "2026-10-27T09:52:00+00:00"})
         self.write_state({"version": 1, "mode": "idea", "phases": phases, "started": "2026-10-27T09:00:00+00:00"})
-        write(self.root, "forge-work/levels.json", levels(look=5)[:-3])  # cut short: no longer JSON
+        write(self.root, "forge-work/levels.json", levels(look=3)[:-3])  # cut short: no longer JSON
         code, out, _ = self.gate("skip", "motion", "--reason", "doe alles zelf")
         self.assertEqual((code, "motion" in self.state()["phases"]), (1, False), out)
         self.assertIn("REFUSED: level.py get look cannot read the look level, so motion is not skipped (rules.md "

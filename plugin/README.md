@@ -1,16 +1,17 @@
 # BugForge
 
 Claude skills that turn an app idea, a URL or a repo into a working, tested, container-ready web app,
-and that audit and improve apps you already have, with a look from the app's own world: 1 Calm (clean, modern and
-simple, the default), 2 Lively or 3 3D, the last only when you pick it. Clean-room and safe by default: nothing is deployed, and
-every change shows on your own localhost first.
+and that audit and improve apps you already have, with a look from the app's own world: 1 Calm (clean,
+modern and simple, the default), 2 Lively or 3 3D, the last only when you pick it. A dashboard only when
+you want one. Clean-room and safe by default: nothing is deployed, and every change shows on your own
+localhost first.
 
 | skill | what it does |
 | --- | --- |
 | `/forge` | Runs a whole project phase by phase, with a gate and your go after each phase, or in auto mode. |
 | `/forge-research` | recon and compare: maps an app from its public pages, and puts competitors side by side. |
 | `/forge-plan` | The stack profile (Laravel, Django, Next.js or a static site), schema, routes and build order. |
-| `/forge-design` | design, brand, dashboard and motion: three moving concepts, then the look built into the app. |
+| `/forge-design` | design, brand, motion and (when you want one) a dashboard: three moving concepts, then the look built into the app. |
 | `/forge-build` | build and pack: scaffolds with the official installer, builds screen by screen, fits the containers. |
 | `/forge-check` | test, diff, secure, audit and inspect: tests at your level, the security gate, and code craft (SOLID, clean code). |
 | `/forge-improve` | Fixes what the checks found and the look you pick, on a new branch, one commit each. |

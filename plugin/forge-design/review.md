@@ -356,7 +356,7 @@ of a redesign in particular.
 ```markdown
 # Redesign: Slotwise
 Date: 2026-11-10   Branch: forge/redesign-20261110   Started from: main at 3f2a1c9
-Level: 4 (Showpiece)
+Level: 2 (Lively)
 Concept: B (Open book). The user said: "B, with the colours of A"
 Picked by: the user
 Tests before: 140 passed; after: 140 passed.

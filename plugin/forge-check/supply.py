@@ -288,7 +288,7 @@ def main(argv=None):
     report = check_path(args.path)
     components, _ = {part[:3]: part for part in sorted(report.pop("components"))}, report.pop("root")  # each once
     if args.sbom:
-        reason = write_sbom(args.sbom, None if report["unreadable"] else components.values())  # level 3's evidence
+        reason = write_sbom(args.sbom, None if report["unreadable"] else components.values())  # secure level 2's evidence
         report["sbom"] = {"file": args.sbom, "written": not reason, "reason": reason, "components": len(components)}
     summary = {s: sum(f["severity"] == s for f in report["findings"]) for s in SEVERITIES}
     summary.update(total=len(report["findings"]), packages=len(components), incomplete=bool(report["unreadable"]))

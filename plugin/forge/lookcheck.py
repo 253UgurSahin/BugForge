@@ -8,7 +8,7 @@ Usage:
     python3 lookcheck.py looked forge-work/improve.md forge-work/improve/shots
     python3 lookcheck.py moved forge-work/motion-shots/after --level auto
     python3 lookcheck.py moved forge-work/dashboard/motion --level auto --domain dashboard --json
-    python3 lookcheck.py moved forge-work/launch/shots/after --level 4 --since 2026-10-27T09:51:44+00:00
+    python3 lookcheck.py moved forge-work/launch/shots/after --level 3 --since 2026-10-27T09:51:44+00:00
     python3 lookcheck.py judged forge-work/design/review.md forge-work/design/shots/after
 
 looked FILE FOLDER: each look item under ## Fixed of FILE (forge-improve's improve.md: a ### heading that

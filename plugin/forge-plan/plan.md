@@ -4,6 +4,7 @@ Profile: {{laravel | django | next | static}}
 PWA: {{yes | no}}
 Mode: {{clone | idea}}
 Date: {{YYYY-MM-DD}}
+Language: {{the language the user talks in, for the app's words and the talk; files stay English (../forge/rules.md section 8)}}
 Look: {{1 Calm}}; dashboard: {{2 Standard | none: the user wants none}}. The concept is chosen in /forge-design design.
 
 <!-- Replace every {{...}}, then delete this comment. Profile and PWA: the label plus exactly one
@@ -50,6 +51,25 @@ recon's last ID. Idea mode: every screen and flow.}}
     S01 -> S02 -> S03
     happy path clicks: 4
     edge: slot taken meanwhile, payment fails, back button on the bank page}}
+```
+
+## Use cases and domain words
+
+One line per use case: who does what, and what they get (../forge-check/craft.md CR-U1). The code's
+names follow the words in the second table (CR-N4), so a class, a table and a screen say the same.
+
+| ID | who | does | gets |
+| --- | --- | --- | --- |
+| {{U01}} | {{a customer}} | {{books a free slot}} | {{a confirmed booking and an email}} |
+
+| word | means | not |
+| --- | --- | --- |
+| {{booking}} | {{one customer in one slot}} | {{appointment, reservation}} |
+
+```mermaid
+classDiagram
+  {{Customer "1" --> "*" Booking : makes
+  Booking "*" --> "1" Slot : takes}}
 ```
 
 ## Entities and schema

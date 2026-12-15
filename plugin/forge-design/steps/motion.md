@@ -51,7 +51,7 @@ The level first: Step 2.1 for one in the request ("niveau 2"), else Step 2.2. Th
 
 1. A level in the user's request ("rustig", "niveau 2", "3D") is recorded at once, before
    Step 1: `python3 ../forge/level.py set look 2 --said '<their words>'`. Do not ask about it again.
-2. None in the request: `python3 ../forge/level.py get look`. Exit 1: ask the look question of
+2. None in the request: `python3 ../forge/level.py get look`. Exit 1: ask the ONE question for the look of
    `../forge/levels.md` ("The questions": `python3 ../forge/level.py show look`, in Dutch `--nl`, and
    where the examples are); this is asked in auto mode too. Record the answer with `set`, their words.
 3. Then do exactly what that level asks, never less and never more: levels 1 and 2 get no 3D "as a
@@ -64,9 +64,9 @@ What each level adds (each level builds everything of the levels below it):
 
 | level | name | Dutch | what it adds | built with |
 | --- | --- | --- | --- | --- |
-| 1 | Calm | Rustig | a clean, modern, consistent design system; feedback on every control: hover, focus, press; fades | CSS only |
-| 2 | Lively | Levendig | + content arrives: enter, stagger; page transitions; numbers count up; skeleton to content; toasts and dialogs move in and out; scroll reveals and a sticky scroll scene; springs; charts that draw and morph; one signature moment built for this app only. Still flat: no 3D | CSS, View Transitions, Web Animations API, scroll-driven animation |
-| 3 | 3D | 3D | + a WebGL hero scene made for this app's concept: a generative form, a particle field, a shader atmosphere or a contour field; light and depth that follow the pointer; real depth with CSS 3D: tilting cards, layered panels; Three.js installed without asking again (through the app's own package manager, local, never a CDN), loaded lazily and only on the screens that use it; a still poster for weak devices, for no WebGL and for reduced motion | + Three.js (installed locally), the scene kit with `depth.js` and `depth.css` |
+| 1 | Calm | Rustig | a clean, consistent design system, modern and simple; feedback on every control: hover, focus, press; fades | CSS only |
+| 2 | Lively | Levendig | + content arrives: enter, stagger; page transitions; numbers count up; skeleton to content; toasts and dialogs move in and out; small reactions on every control; reveals as you scroll; charts that draw themselves; where it helps a sticky scroll scene, springs, one signature moment. Still flat: no 3D | CSS, View Transitions, the Web Animations API, scroll-driven animation |
+| 3 | 3D | 3D | + a WebGL hero scene made for this app's concept: a generative form, a particle field, a shader atmosphere or a contour field; light and depth that follow the pointer; real depth with CSS 3D: tilting cards, layered panels (scenes/depth.js); Three.js installed locally through the app's own package manager, never a CDN, loaded lazily and only on the screens that use it; a still poster for weak devices, for no WebGL and for reduced motion; the rest of the app stays calm and readable: the 3D sits behind the content, never in its way | + Three.js (installed locally), the scene kit |
 
 ## Step 3: the concept
 
@@ -128,10 +128,9 @@ section 4 into the app's own templates and components. An element with its own t
 Tailwind classes) gets the property added there (`transition-[color,transform]`). Level 1: press,
 hover lift, focus ring and fades on every control, the reduced-motion rule. Level 2 adds: enter and
 stagger, skeleton to content, dialogs, menus and toasts, count-up, chart draw-on, scroll reveal,
-page transitions, and where they help: a sticky scroll scene, springs, charts that morph between
-periods and the signature moment, built for this app only (motion.md section 8). Still flat: no
-CSS 3D, no depth.js, no scene. No library. Per row, the first layer of motion.md section 3 that
-does the job.
+page transitions; where they help, a sticky scroll scene, springs, charts that morph and the
+signature moment (motion.md section 8). Still flat, no library. Per row, the first layer of
+motion.md section 3 that does the job.
 
 **Level 3 adds** real depth in CSS 3D (tilting cards, stacked panels, folds, a layered hero:
 `../forge-design/scenes/depth.js` and `depth.css` copied into the app's `scenes/` folder, elements
@@ -158,8 +157,8 @@ marks only a mounted scene's own still, inside its container; a picture of the s
 never mounts it has none (the shots would wait for that scene, then fail).
 
 **Only on request, never a level** (motion.md section 10), each only when the user asked for it by
-name, on top of level 3: **the scroll journey**, chapters that move the camera
-(the kit's `journey.js` directing one scene, scenes.md section 6; reduced motion shows stills); **a
+name, on top of level 3: **the scroll journey** (the kit's `journey.js` directing one scene,
+scenes.md section 6; reduced motion shows stills); **a
 custom shader**, a `ShaderMaterial` in the app's own code on `glsl.js` (a kit scene alone is not
 one); **GPU particles**, `field.js`; **the data hook**, `setData` fed from data a signed-in screen
 already loads, on that screen (a new endpoint, or the user's data on a public page such as the
@@ -244,8 +243,7 @@ The motion in the app, on the work branch, and `forge-work/motion.md`. Its first
 - `## Tokens`: the token or variable names added and their values.
 - `## Libraries`: package, version, licence as read, why, size added, where loaded (at level 3:
   three, at least); or "none: CSS and the Web Animations API only".
-- `## Asked for`: only when the user asked for something of motion.md section 10 by name: their
-  words and what was built.
+- `## Asked for`: only for what the user asked by name (motion.md section 10): their words, what was built.
 - `## Checks`: motioncount.py before and after with its level result, motioncheck.py, changed.py,
   the scores, the browser pass, the budget as measured, the paths of the pictures and the clip.
 

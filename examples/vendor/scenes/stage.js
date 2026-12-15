@@ -1,5 +1,5 @@
 /**
- * stage.js: the shared runtime under every WebGL scene of the scene kit (look levels 4 and 5).
+ * stage.js: the shared runtime under every WebGL scene of the scene kit (look level 3).
  *
  * A scene asks for a stage and gets a renderer, a scene graph, a camera and one frame loop that
  * already does the parts that are easy to get wrong: the size and the pixel ratio, the colours of

@@ -64,14 +64,11 @@ Fill in `Profile:` with exactly one of laravel, django, next or static and `PWA:
 each at the start of its own line: the gate checks both. Versions and image tags come from
 profiles.md, following its rule on the check date. Never write a version you did not see.
 
-**The look.** `python3 ../forge/level.py get look`. Exit 1 (nothing on record): ask the look question of
-`../forge/levels.md` ("The questions") with the profile questions (the lines of `level.py show look`, and where
-the examples are; 1 Calm is the default most apps want, 3D only when the user picks it), then record it:
-`python3 ../forge/level.py set look <n> --said '<their words>'`. **A dashboard** only when the user wants one:
-when the app has data screens and `get dashboard` exits 1, ask "Do you want a dashboard? Yes or no." in the same
-message; only after a yes the lines of `show dashboard`, recorded with `set dashboard <n>`. Write what `get`
-prints in the `Look:` line, and `dashboard: none` without a yes. Levels 1 and 2 add no library; 3 adds Three.js,
-wired as the profile's "3D scene" line says. The concept (colours, type, the hero) is picked later, in `/forge-design design`.
+**The look.** `python3 ../forge/level.py get look`. Exit 1: ask the look question of `../forge/levels.md` ("The
+questions": `level.py show look`; 3D only when the user picks it) with the profile questions, and record it with
+`set look <n> --said '<their words>'`. Data screens and `get dashboard` exits 1: also "Do you want a dashboard? Yes
+or no."; only after a yes `show dashboard` and `set dashboard <n>`. Write what `get` prints in the `Look:` line
+(`dashboard: none` without a yes). Only level 3 adds a library, Three.js, wired as the profile's "3D scene" line. The concept (colours, type, the hero) is picked later, in `/forge-design design`.
 
 ## Step 3: screens and flows
 

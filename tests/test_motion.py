@@ -237,9 +237,10 @@ class WireformTests(unittest.TestCase):
 
 LEVELS = os.path.join(ROOT, "forge", "levels.json")
 PATTERNS = {  # the section of motion.md, and the patterns it must hold
-    "## 8. Level 3": ["Sticky scroll scene", "Spring", "Chart that morphs between periods", "Tilt card with depth.js"],
-    "## 9. Level 4": ["Mounting a kit scene in a plain page", "Mounting a kit scene in React (and Next)"],
-    "## 10. Level 5": ["Feeding setData from fetched data", "A count that follows live data",
+    "## 8. Level 2": ["Sticky scroll scene", "Spring", "Chart that morphs between periods"],
+    "## 9. Level 3": ["Tilt card with depth.js", "Mounting a kit scene in a plain page",
+                      "Mounting a kit scene in React (and Next)"],
+    "## 10. Only on request": ["Feeding setData from fetched data", "A count that follows live data",
                        "Screens that change in 3D space"],
 }
 
@@ -411,7 +412,7 @@ class StepsLevelTests(unittest.TestCase):
         with open(LEVELS, encoding="utf-8") as handle:
             look = json.load(handle)["domains"]["look"]["levels"]
         rows = {int(match.group(1)): match.group(0) for match in re.finditer(r"(?m)^\| (\d) \|.*$", self.steps)}
-        self.assertEqual(sorted(rows), [1, 2, 3, 4, 5])
+        self.assertEqual(sorted(rows), [1, 2, 3])
         for level in look:
             with self.subTest(level=level["level"]):
                 row = rows[level["level"]]
@@ -444,7 +445,7 @@ class ReferenceLevelTests(unittest.TestCase):
         self.text = read(REFERENCE)
 
     def test_has_a_part_per_level_with_its_patterns(self):
-        heads = ["## 7. ", "## 8. Level 3", "## 9. Level 4", "## 10. Level 5", "## 11. The budget per level"]
+        heads = ["## 7. ", "## 8. Level 2", "## 9. Level 3", "## 10. Only on request", "## 11. The budget per level"]
         self.assertEqual([self.text.index(head) for head in heads], sorted(self.text.index(head) for head in heads))
         for head, names in PATTERNS.items():
             part = self.text[self.text.index(head):]
@@ -458,8 +459,9 @@ class ReferenceLevelTests(unittest.TestCase):
 
     def test_the_budget_has_a_row_per_level(self):
         budget = self.text[self.text.index("## 11. The budget per level"):]
-        for level, name in enumerate(["Subtle", "Polished", "Expressive", "Showpiece", "Cinematic"], 1):
+        for level, name in enumerate(["Calm", "Lively", "3D"], 1):
             self.assertRegex(budget, r"(?m)^\| %d %s \|" % (level, name))
+        self.assertRegex(budget, r"(?m)^\| on request \(section 10\) \|")
 
     def test_no_code_reaches_another_host(self):
         for language in ["js", "jsx", "html", "css"]:

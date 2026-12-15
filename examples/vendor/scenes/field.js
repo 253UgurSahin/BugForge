@@ -1,5 +1,5 @@
 /**
- * field.js: a volume of soft points adrift in a slow current (scene kit, look levels 4 and 5).
+ * field.js: a volume of soft points adrift in a slow current (scene kit, look level 3).
  *
  * Tens of thousands of points form a twisting ribbon of light, a nebula with a dense core and thin,
  * dark gaps. Every position is worked out on the graphics chip from four random numbers per point

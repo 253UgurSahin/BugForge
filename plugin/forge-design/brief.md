@@ -2,7 +2,7 @@
 
 Concept: {{the letter and name the user picked, such as B (Open book), with the colours of A}}. The user said: "{{their words, as they typed them}}"
 Picked by: {{the user | Claude for the user, on their word ("you choose"), and why this one; they can still pick another}}
-Level: {{the look level on record (python3 ../forge/level.py get look), as a number and its name: 4 (Showpiece)}}
+Level: {{the look level on record (python3 ../forge/level.py get look), as a number and its name: 1 (Calm)}}
 Date: {{YYYY-MM-DD}}
 Kind: {{new app | redesign of an app that exists}}
 

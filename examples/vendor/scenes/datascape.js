@@ -1,5 +1,6 @@
 /**
- * datascape.js: the app's own numbers as a sculpture (scene kit, look level 5, dashboard level 5).
+ * datascape.js: the app's own numbers as a sculpture (scene kit). No level: only when the user
+ * asks for a 3D data landscape by name.
  *
  * Two modes. "bars": a dense field of slim columns rising out of a dark (or paper) floor, their
  * heights the data, seen from a low view that runs off the edge of the frame, like a landscape.

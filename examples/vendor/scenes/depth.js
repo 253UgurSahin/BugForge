@@ -1,5 +1,5 @@
 /**
- * depth.js: real depth in an interface with CSS 3D only, no WebGL (scene kit, look level 3 and up).
+ * depth.js: real depth in an interface with CSS 3D only, no WebGL (scene kit, look level 3).
  *
  * Four behaviours, each switched on by a data-depth attribute in the page's own markup:
  *   data-depth="tilt"   a card that leans toward the pointer: the side under the pointer sinks a few

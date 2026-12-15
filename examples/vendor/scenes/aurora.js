@@ -1,5 +1,5 @@
 /**
- * aurora.js: a shader atmosphere that can sit behind a whole page (scene kit, look levels 4 and 5).
+ * aurora.js: a shader atmosphere that can sit behind a whole page (scene kit, look level 3).
  *
  * One rectangle that fills the container, coloured by one fragment shader. Three moods:
  *   "aurora"  slow curtains of light hanging over silk-like folds of colour, as the northern lights

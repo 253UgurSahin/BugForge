@@ -1,5 +1,5 @@
 /**
- * form.js: a sculptural object made of light, for a hero (look level 4 and 5).
+ * form.js: a sculptural object made of light, for a hero (look level 3).
  *
  * Families of thin luminous strands run along a tube that follows a knot from the torus family,
  * and a slow field of noise bends the whole thing so it never reads as a textbook knot. It breathes

@@ -38,8 +38,7 @@ Never open, print or edit `.env`: what goes in it, and their accounts (rotate a 
 (I001..), `security.md` (X001..), open bugs in `bugs.md` (B001..), the fix plan in `compare.md` (C001..), or
 the user's own list (U001..). No effort: add "effort S" (an hour or less), M (a day) or L (more). **The
 look**, when the app has screens: **design** and **motion** of `/forge-design`, at 1 Calm, 2 Lively or 3 3D (3D
-only when the user picks it); **dashboard** only on request: when the user names one, or, for an app with a data
-screen, a yes to "Do you want a dashboard?" (say which screen). Look findings (L001..) are its why, no row.
+only when picked); **dashboard** only on request: named by the user, or a yes to "Do you want a dashboard?". Look findings (L001..) are its why, no row.
 
 ## Step 2: checkpoint, the user picks
 
@@ -48,8 +47,7 @@ and three concepts, test last; effort-S lows as a batch; "For you" for what only
 ```text
 A001 [high] Any user can open any invoice (effort S)
 The look. Why: L001 (the bookings screen has no clear first thing to look at), L002 (four different greys).
-  design (a redesign, three concepts first), motion (1 Calm, 2 Lively or 3 3D)
-  Do you want a dashboard for your statistics screen? Yes or no.
+  design (a redesign, three concepts first), motion (1 Calm, 2 Lively or 3 3D); a dashboard? yes or no
 test (/forge-check test at a level: a spec per flow; from level 2 every screen at 390, 768 and 1440 wide)
 ```
 Ask which to do ("A001, design and motion at level 2"; "all": list it back, wait for a yes) and if you may
