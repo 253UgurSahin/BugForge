@@ -98,6 +98,16 @@ style a forge app gets.
 | ![Calm: the Tidewatch page; the button and the passage cards answer the pointer](examples/previews/level-1.webp) | ![Lively: the page arrives, the figures count up, the tide line draws itself](examples/previews/level-2.webp) | ![3D: a living 3D chart of the sea floor behind the header; cards lean toward the pointer](examples/previews/level-3.webp) |
 | **1 Calm**, the usual choice ([open](examples/levels/1/index.html)) | **2 Lively**, still no 3D ([open](examples/levels/2/index.html)) | **3 3D**, only when you ask ([open](examples/levels/3/index.html)) |
 
+**Three dashboards from three prompts**, [`examples/dashboards/`](examples/dashboards/index.html): a
+bakery, a help desk and a solar co-op, one per dashboard level. Each shows the one-line prompt, the
+question forge asked back, the result and its report (`dashboard.md`, which passes `dashcheck.py` and
+`dashbuilt.py` at its level). Two prompts are in Dutch, so those dashboards are in Dutch.
+
+| | | |
+| --- | --- | --- |
+| ![Level 1: a bakery's morning: four numbers, pick-ups per hour, what to bake](examples/previews/dashboard-1.webp) | ![Level 2: a help desk: tiles with change and trend, a period filter, two charts](examples/previews/dashboard-2.webp) | ![Level 3: a solar co-op: live readings, a drill-down per roof, a weekday-by-hour matrix](examples/previews/dashboard-3.webp) |
+| **1 Simple**: *"ik wil 's ochtends in één oogopslag zien wat ik moet bakken. Simpel graag."* ([open](examples/dashboards/1/index.html)) | **2 Standard**: *"hoeveel tickets er openstaan, hoe snel we antwoorden en waar het misgaat. Niveau 2."* ([open](examples/dashboards/2/index.html)) | **3 Rich**: *"what our rooftops make today, live, which roofs do best and when the sun pays off. Go rich."* ([open](examples/dashboards/3/index.html)) |
+
 **The 3D scene kit** on its own page, [`examples/scenes/`](examples/scenes/index.html): every scene
 of the kit, with its colours taken from the page, in light and dark, following the pointer.
 
@@ -529,7 +539,8 @@ What the suite covers:
   it runs the script on small local pages (`FORGE_NO_BROWSER=1` skips that).
   `tests/test_examples.py` checks the gallery:
   every level is there, nothing loads from another host, its copy of the kit equals the kit, and
-  each level counts the motion of its level (`motioncount.py`);
+  each level counts the motion of its level (`motioncount.py`), and each example dashboard passes
+  `dashcheck.py` and `dashbuilt.py` at its level;
 - per stack profile: the container templates, installed in a scratch folder the way forge-build
   pack does, pass `packcheck.py --fail-on low` (`tests/test_packcheck.py`). With Docker installed,
   `docker compose -f <template>/docker-compose.yml config -q` checks a template's compose file too.

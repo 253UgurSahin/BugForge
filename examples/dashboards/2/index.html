@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velo support · Overzicht</title>
+<meta name="description" content="Dashboard niveau 2 (Standaard) van een verzonnen supportteam: tickets, antwoordtijd, wat goed gaat en waar het misgaat.">
+<script>
+  try { var t = localStorage.getItem("tidewatch-theme"); document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
+</script>
+<link rel="stylesheet" href="../shared/dash.css">
+<style>
+/* Velo support: a bike-parts webshop's help desk. Cool grey ground, one blue. */
+:root { --accent: #2b59c3; }
+:root[data-theme="dark"] { --accent: #86a8f0; --on-accent: #0c1838; }
+
+td.wait { font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="currentColor"/><circle cx="8.5" cy="15.5" r="3.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="17.5" cy="15.5" r="3.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8.5 15.5 12 9h4l1.5 6.5M11 9h2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Velo support</a>
+    <nav class="nav" aria-label="Hoofdmenu">
+      <a href="#" aria-current="page">Overzicht</a>
+      <a href="#">Tickets</a>
+      <a href="#">Klanten</a>
+      <a href="#">Antwoorden</a>
+    </nav>
+    <div class="bar__end"><button class="btn" type="button" id="theme" aria-label="Donker thema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1>Hoe gaat het met de support?</h1>
+      <p id="period-text">De afgelopen 7 dagen, vergeleken met de 7 dagen ervoor.</p>
+      <span class="seed">Voorbeelddata (seed): de webshop, de tickets en de cijfers zijn verzonnen.</span>
+    </div>
+    <nav class="seg" aria-label="Periode">
+      <a href="?periode=7d" data-period="7d">7 dagen</a>
+      <a href="?periode=30d" data-period="30d">30 dagen</a>
+      <a href="?periode=maand" data-period="maand">Deze maand</a>
+    </nav>
+  </div>
+
+  <div class="board is-loading" id="board" aria-busy="true">
+    <dl class="panel tile span-3"><dt>Open tickets</dt><dd class="value" data-k="open"></dd><dd class="delta" data-d="open"></dd><dd class="spark" data-s="open"></dd></dl>
+    <dl class="panel tile span-3"><dt>Eerste antwoord, mediaan</dt><dd class="value" data-k="reply"></dd><dd class="delta" data-d="reply"></dd><dd class="spark" data-s="reply"></dd></dl>
+    <dl class="panel tile span-3"><dt>Opgelost binnen 24 uur</dt><dd class="value" data-k="solved"></dd><dd class="delta" data-d="solved"></dd><dd class="spark" data-s="solved"></dd></dl>
+    <dl class="panel tile span-3"><dt>Tevredenheid</dt><dd class="value" data-k="csat"></dd><dd class="delta" data-d="csat"></dd><dd class="spark" data-s="csat"></dd></dl>
+
+    <section class="panel span-8" aria-labelledby="flow-title">
+      <div class="panel__head"><h2 id="flow-title">Nieuw en opgelost per dag</h2><p id="flow-note"></p></div>
+      <div class="chart" id="flow"></div>
+      <p class="legend" aria-hidden="true"><span><i></i>Opgelost</span><span><i class="faint"></i>Nieuw</span></p>
+      <p class="visually-hidden" id="flow-text"></p>
+    </section>
+
+    <section class="panel span-4" aria-labelledby="topic-title">
+      <div class="panel__head"><h2 id="topic-title">Waar gaan de tickets over?</h2></div>
+      <div class="chart" id="topics"></div>
+      <p class="visually-hidden" id="topics-text"></p>
+    </section>
+
+    <section class="panel span-12" aria-labelledby="wait-title">
+      <div class="panel__head"><h2 id="wait-title">Wachten het langst</h2><p>Open tickets zonder antwoord, oudste eerst</p></div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Ticket</th><th scope="col">Onderwerp</th><th scope="col">Over</th><th scope="col" class="num">Wacht al</th></tr></thead>
+          <tbody id="wait"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <p class="foot">Dashboard niveau 2, Standaard: tegels met verschil en trendlijn, 2 grafieken, een periodefilter, laden en wisselen ontworpen. <a href="../index.html">Terug naar de dashboards</a></p>
+</main>
+
+<script type="module">
+import { lines, bars, spark, countUp, themeButton } from "../shared/charts.js";
+
+/* seed data, made the same way every time */
+const wave = (n, base, amp, seed) => Array.from({ length: n }, (_, i) => Math.round(base + amp * Math.sin(i * 0.9 + seed) + (i % 3) - 1));
+const days7 = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+const PERIODS = {
+  "7d": { text: "De afgelopen 7 dagen, vergeleken met de 7 dagen ervoor.", days: days7, every: 1,
+    open: [38, 43], reply: [102, 93], solved: [91, 88], csat: [4.6, 4.6],
+    topics: [["Levering", 61], ["Retour", 44], ["Maat en pasvorm", 29], ["Betaling", 17], ["Montage", 12]] },
+  "30d": { text: "De afgelopen 30 dagen, vergeleken met de 30 dagen ervoor.", days: Array.from({ length: 30 }, (_, i) => String(i + 1)), every: 5,
+    open: [38, 51], reply: [95, 118], solved: [89, 85], csat: [4.5, 4.4],
+    topics: [["Levering", 248], ["Retour", 171], ["Maat en pasvorm", 133], ["Betaling", 64], ["Montage", 49]] },
+  "maand": { text: "December tot nu toe (1 t/m 16), vergeleken met 1 t/m 16 november.", days: Array.from({ length: 16 }, (_, i) => String(i + 1)), every: 3,
+    open: [38, 47], reply: [98, 110], solved: [90, 86], csat: [4.6, 4.5],
+    topics: [["Levering", 142], ["Retour", 88], ["Maat en pasvorm", 70], ["Betaling", 31], ["Montage", 22]] },
+};
+const WAIT = [["#10482", "Levering", "Pakket staat al 6 dagen op 'onderweg'", "2 d 4 u"], ["#10497", "Retour", "Retourlabel werkt niet", "1 d 19 u"],
+  ["#10501", "Betaling", "Twee keer afgeschreven", "1 d 6 u"], ["#10512", "Maat en pasvorm", "Frame te groot, ruilen?", "22 u"], ["#10518", "Montage", "Remschijf past niet op naaf", "19 u"]];
+
+const minutes = (m) => `${Math.floor(m / 60)} u ${m % 60} min`;
+const nl = (v, d = 0) => v.toLocaleString("nl-NL", { minimumFractionDigits: d, maximumFractionDigits: d });
+/* each number knows which way is good */
+const NUMBERS = {
+  open: { show: (v) => nl(v), good: "down", diff: (a, b) => `${a < b ? "−" : "+"}${nl(Math.abs(Math.round((a - b) / b * 100)))}%` },
+  reply: { show: minutes, good: "down", diff: (a, b) => `${a < b ? "−" : "+"}${Math.abs(a - b)} min` },
+  solved: { show: (v) => nl(v) + "%", good: "up", diff: (a, b) => `${a < b ? "−" : "+"}${Math.abs(a - b)} procentpunt` },
+  csat: { show: (v) => nl(v, 1) + " / 5", good: "up", diff: (a, b) => `${a < b ? "−" : "+"}${nl(Math.abs(a - b), 1)}` },
+};
+
+const board = document.getElementById("board");
+const links = [...document.querySelectorAll(".seg a")];
+let draws = [];
+
+function render(key, first) {
+  const p = PERIODS[key];
+  links.forEach((a) => a.setAttribute("aria-current", String(a.dataset.period === key)));
+  document.getElementById("period-text").textContent = p.text;
+  for (const [k, n] of Object.entries(NUMBERS)) {
+    const [now, before] = p[k], el = board.querySelector(`[data-k="${k}"]`);
+    el.textContent = n.show(now);
+    const same = now === before, better = n.good === "up" ? now > before : now < before;
+    board.querySelector(`[data-d="${k}"]`).innerHTML = same ? `gelijk aan de periode ervoor (${n.show(before)})`
+      : `<span class="${better ? "better" : "worse"}">${n.diff(now, before)}, ${better ? "beter" : "slechter"}</span> dan ${n.show(before)}`;
+    spark(board.querySelector(`[data-s="${k}"]`), wave(p.days.length, now, now * 0.12, k.length));
+    if (first && k !== "reply") { el.dataset.value = now; countUp(el, { decimals: k === "csat" ? 1 : 0, format: (v) => n.show(k === "csat" ? Math.round(v * 10) / 10 : Math.round(v)) }); }
+  }
+  const made = wave(p.days.length, 31, 7, 1), solved = made.map((v, i) => Math.max(0, v - 2 + (i % 4) - 1));
+  const flow = document.getElementById("flow");
+  lines(flow, p.days, [{ name: "Nieuw", values: made, faint: true }, { name: "Opgelost", values: solved }], { every: p.every });
+  flow.classList.remove("draw"); void flow.offsetWidth; flow.classList.add("draw");
+  document.getElementById("flow-note").textContent = `${nl(made.reduce((a, b) => a + b))} nieuw, ${nl(solved.reduce((a, b) => a + b))} opgelost`;
+  document.getElementById("flow-text").textContent = "Per dag nieuw en opgelost: " + p.days.map((d, i) => `${d}: ${made[i]} nieuw, ${solved[i]} opgelost`).join("; ") + ".";
+  bars(document.getElementById("topics"), p.topics.map(([label, value]) => ({ label, value })), { format: nl });
+  document.getElementById("topics-text").textContent = "Tickets per onderwerp: " + p.topics.map(([t, n]) => `${t} ${n}`).join(", ") + ".";
+}
+
+document.getElementById("wait").innerHTML = WAIT.map(([id, topic, what, wait]) =>
+  `<tr><td>${id}</td><td>${topic}</td><td>${what}</td><td class="num wait">${wait}</td></tr>`).join("");
+
+const start = new URLSearchParams(location.search).get("periode");
+render(PERIODS[start] ? start : "7d", true);
+setTimeout(() => { board.classList.remove("is-loading"); board.removeAttribute("aria-busy"); }, 450);
+
+/* a period is a link (GET ?periode=), switched here without a reload and faded across */
+links.forEach((a) => a.addEventListener("click", (event) => {
+  event.preventDefault();
+  board.classList.add("is-switching");
+  setTimeout(() => { render(a.dataset.period); board.classList.remove("is-switching"); }, 180);
+  try { history.replaceState(null, "", a.getAttribute("href")); } catch (e) { /* a sandbox without history: the view still changes */ }
+}));
+themeButton(document.getElementById("theme"));
+</script>
+</body>
+</html>

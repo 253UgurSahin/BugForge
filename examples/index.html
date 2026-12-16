@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BugForge gallery</title>
-<meta name="description" content="One made-up app at the three look levels of forge-design: Calm, Lively and 3D. Plus the 3D scene kit.">
+<meta name="description" content="One made-up app at the three look levels of forge-design: Calm, Lively and 3D. Three dashboards from three prompts. Plus the 3D scene kit.">
 <meta name="color-scheme" content="light dark">
 <script>
   // The theme chosen earlier (shared with the example app), before the first paint. No choice: the system's.
@@ -47,8 +47,11 @@
 .cmd { display: block; width: fit-content; max-width: 100%; overflow-x: auto; padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm);
   background: var(--color-sunk); font: inherit; }
 
+.dash-teaser { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; overflow: hidden; background: var(--color-border); }
+.dash-teaser img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: top left; background: var(--color-sunk); }
+
 @media (max-width: 960px) { .levels, .scenes { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 640px) { .levels, .scenes { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .levels, .scenes, .dash-teaser { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -59,6 +62,7 @@
     <a class="brand" href="index.html"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="currentColor"/><path d="M8 19 14 8l6 11Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>BugForge gallery</a>
     <nav class="nav" aria-label="Main">
       <a href="#levels">Levels</a>
+      <a href="dashboards/index.html">Dashboards</a>
       <a href="#scenes">3D scenes</a>
       <a href="#open">Open it yourself</a>
     </nav>
@@ -127,6 +131,23 @@
         </article>
       </div>
       <p class="card aside">Never a level, only on request: a scroll journey through a 3D scene, custom shaders, particles on live data or a 3D data landscape. The scene kit below has them; forge-design builds one only when you ask for it by name.</p>
+    </div>
+  </section>
+
+  <section class="section" id="dashboards" aria-labelledby="dashboards-title">
+    <div class="wrap">
+      <div class="section__head">
+        <div>
+          <h2 id="dashboards-title">Three dashboards from three prompts</h2>
+          <p>A bakery, a help desk and a solar co-op, one per dashboard level. See the prompt, the one question forge asked back, the result and its checks.</p>
+        </div>
+      </div>
+      <a class="card dash-teaser" href="dashboards/index.html">
+        <img src="previews/dashboard-1.webp" width="960" height="600" loading="lazy" decoding="async" alt="The bakery dashboard, level 1.">
+        <img src="previews/dashboard-2.webp" width="960" height="600" loading="lazy" decoding="async" alt="The help desk dashboard, level 2.">
+        <img src="previews/dashboard-3.webp" width="960" height="600" loading="lazy" decoding="async" alt="The solar co-op dashboard, level 3.">
+      </a>
+      <p class="scenes-foot"><a class="btn btn--secondary" href="dashboards/index.html">See the prompts and the dashboards</a></p>
     </div>
   </section>
 

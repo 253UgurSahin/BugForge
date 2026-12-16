@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Korenaar · Vandaag</title>
+<meta name="description" content="Dashboard niveau 1 (Eenvoudig) van een verzonnen bakkerij: wat er vandaag besteld is en wat er gebakken moet worden.">
+<script>
+  try { var t = localStorage.getItem("tidewatch-theme"); document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
+</script>
+<link rel="stylesheet" href="../shared/dash.css">
+<style>
+/* De Korenaar: warm paper and rye. One accent, the colour of a well-baked crust. */
+:root { --bg: #f8f6f2; --border: #e4ded4; --sunk: #f0ebe3; --accent: #8a4b1f; }
+:root[data-theme="dark"] { --bg: #15120f; --surface: #1d1915; --sunk: #191512; --border: #342c25; --accent: #e0a172; --on-accent: #21140b; }
+.wrap { width: min(100% - 2.5rem, 68rem); }
+.board > * { animation: in var(--slow) var(--ease) both; }
+.board > :nth-child(2) { animation-delay: 60ms; } .board > :nth-child(3) { animation-delay: 120ms; } .board > :nth-child(4) { animation-delay: 180ms; }
+.board > :nth-child(5) { animation-delay: 240ms; } .board > :nth-child(6) { animation-delay: 300ms; }
+@keyframes in { from { opacity: 0; } }
+td.first { color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="currentColor"/><path d="M13 6c-3 4-3 10 0 14 3-4 3-10 0-14Zm-5 5c0 4 2 7 5 9m5-9c0 4-2 7-5 9" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>De Korenaar</a>
+    <nav class="nav" aria-label="Hoofdmenu">
+      <a href="#" aria-current="page">Vandaag</a>
+      <a href="#">Bestellingen</a>
+      <a href="#">Producten</a>
+      <a href="#">Instellingen</a>
+    </nav>
+    <div class="bar__end"><button class="btn" type="button" id="theme" aria-label="Donker thema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1>Vandaag, woensdag 16 december</h1>
+      <p>Wat er besteld is en wat er gebakken moet worden. Bijgewerkt om 05:40.</p>
+      <span class="seed">Voorbeelddata (seed): de bakkerij en alle bestellingen zijn verzonnen.</span>
+    </div>
+  </div>
+
+  <div class="board">
+    <dl class="panel tile span-3"><dt>Bestellingen vandaag</dt><dd class="value">46</dd><dd class="delta">8 meer dan vorige woensdag (38)</dd></dl>
+    <dl class="panel tile span-3"><dt>Broden te bakken</dt><dd class="value">212</dd><dd class="delta">van 9 soorten, zie de lijst hieronder</dd></dl>
+    <dl class="panel tile span-3"><dt>Afhalen vóór 10:00</dt><dd class="value">31</dd><dd class="delta">van de 46 bestellingen</dd></dl>
+    <dl class="panel tile span-3"><dt>Omzet vandaag</dt><dd class="value">€ 612,40</dd><dd class="delta">vorige woensdag € 548,10</dd></dl>
+
+    <section class="panel span-7" aria-labelledby="hours-title">
+      <div class="panel__head"><h2 id="hours-title">Afhalen per uur</h2><p>De drukte zit tussen 7 en 9 uur</p></div>
+      <div class="chart" id="hours"></div>
+      <p class="visually-hidden" id="hours-text"></p>
+    </section>
+
+    <section class="panel span-5" aria-labelledby="bake-title">
+      <div class="panel__head"><h2 id="bake-title">Wat te bakken</h2><p>Eerste afhaling bovenaan</p></div>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Product</th><th scope="col" class="num">Aantal</th><th scope="col" class="num">Klaar om</th></tr></thead>
+          <tbody id="bake"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <p class="foot">Dashboard niveau 1, Eenvoudig: 4 cijfers, 1 grafiek, 1 tabel. <a href="../index.html">Terug naar de dashboards</a></p>
+</main>
+
+<script type="module">
+import { columns, themeButton } from "../shared/charts.js";
+
+const hours = [["06", 4], ["07", 14], ["08", 11], ["09", 6], ["10", 3], ["11", 1], ["12", 2], ["13", 0], ["14", 1], ["15", 1], ["16", 2], ["17", 1]];
+const bake = [["Volkoren", 48, "06:45"], ["Wit casino", 36, "06:45"], ["Croissant", 34, "06:30"], ["Desem", 28, "07:15"],
+  ["Spelt", 22, "07:15"], ["Krentenbol", 18, "07:30"], ["Rogge", 12, "08:00"], ["Meergranen", 9, "08:00"], ["Suikerbrood", 5, "09:30"]];
+
+columns(document.getElementById("hours"), hours.map(([label, value]) => ({ label: label + ":00", value })), { height: 360, every: 2 });
+document.getElementById("hours-text").textContent = "Afhalen per uur: " + hours.map(([h, n]) => `${h}:00 ${n}`).join(", ") + ".";
+document.getElementById("bake").innerHTML = bake.sort((a, b) => a[2].localeCompare(b[2]) || b[1] - a[1])
+  .map(([p, n, t]) => `<tr><td>${p}</td><td class="num">${n}</td><td class="num first">${t}</td></tr>`).join("");
+themeButton(document.getElementById("theme"));
+</script>
+</body>
+</html>

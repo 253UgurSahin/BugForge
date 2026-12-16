@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three dashboards from three prompts · BugForge gallery</title>
+<meta name="description" content="Three new dashboards made by forge-design, one per dashboard level: the prompt, what forge asked, the result and the checks.">
+<meta name="color-scheme" content="light dark">
+<script>
+  try { var t = localStorage.getItem("tidewatch-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="preload" href="../levels/shared/fonts/instrument-sans/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../levels/shared/tokens.css">
+<link rel="stylesheet" href="../levels/shared/base.css">
+<link rel="stylesheet" href="../levels/1/level.css">
+<style>
+/* The same tokens and parts as the rest of the gallery. */
+.intro { padding: var(--space-16) 0 var(--space-8); }
+.intro .wrap { display: grid; gap: var(--space-6); }
+.intro p { font-size: var(--text-lg); color: var(--color-muted); max-width: 52ch; }
+
+.cases { display: grid; gap: var(--space-8); }
+.case { overflow: hidden; }
+.case__shot { display: block; padding: var(--space-8) var(--space-8) 0; background: var(--color-sunk); border-bottom: 1px solid var(--color-border); }
+.case__shot img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 420; object-fit: cover; object-position: top; border: 1px solid var(--color-border); border-bottom: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.case__shot .dark { display: none; }
+:root[data-theme="dark"] .case__shot .light { display: none; }
+:root[data-theme="dark"] .case__shot .dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .case__shot .light { display: none; }
+  :root:not([data-theme="light"]) .case__shot .dark { display: block; }
+}
+.case__body { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); padding: var(--space-8); }
+.case__col { display: flex; flex-direction: column; gap: var(--space-6); }
+.case__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); }
+.case__note { color: var(--color-muted); font-size: var(--text-sm); white-space: nowrap; }
+.case__label { color: var(--color-muted); font-size: var(--text-sm); margin-bottom: var(--space-2); }
+.prompt { padding: var(--space-4) var(--space-6); border-radius: var(--radius-sm); background: var(--color-sunk); }
+.asked { display: grid; gap: var(--space-3); }
+.asked dt { color: var(--color-muted); }
+.asked dd { padding-left: var(--space-6); position: relative; }
+.asked dd::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 12px; height: 2px; background: var(--color-accent); }
+.checks { display: grid; gap: var(--space-1); color: var(--color-muted); font-size: var(--text-sm); }
+.case__open { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+
+@media (max-width: 960px) {
+  .case__body { grid-template-columns: 1fr; gap: var(--space-6); }
+  .case__shot { padding: var(--space-4) var(--space-4) 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#cases">Skip to the dashboards</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="currentColor"/><path d="M8 19 14 8l6 11Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>BugForge gallery</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../index.html#levels">Levels</a>
+      <a href="index.html" aria-current="page">Dashboards</a>
+      <a href="../index.html#scenes">3D scenes</a>
+    </nav>
+    <div class="topbar__tools">
+      <button class="btn btn--ghost" type="button" id="theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="label">Dark</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro" aria-labelledby="title">
+    <div class="wrap">
+      <h1 id="title">Three prompts, three dashboards.</h1>
+      <p>Each one starts from a single sentence to forge-design. You see the prompt, the one question forge asked back, the result and the checks it passed. All three use made-up seed data.</p>
+      <p class="small muted">Prompts 1 and 2 are in Dutch, so forge answered, asked and built in Dutch. Prompt 3 is in English.</p>
+    </div>
+  </section>
+
+  <section class="section" id="cases" aria-label="The dashboards" style="padding-top: 0">
+    <div class="wrap cases">
+
+      <article class="card case" aria-labelledby="case-1">
+        <a class="case__shot" href="1/index.html" tabindex="-1" aria-hidden="true">
+          <img class="light" src="../previews/dashboard-1.webp" width="960" height="600" loading="lazy" decoding="async" alt="">
+          <img class="dark" src="../previews/dashboard-1-dark.webp" width="960" height="600" loading="lazy" decoding="async" alt="">
+        </a>
+        <div class="case__body">
+          <div class="case__col">
+          <div class="case__head"><h2 id="case-1">De Korenaar, a bakery</h2><span class="case__note">Level 1, Simple</span></div>
+          <div>
+            <p class="case__label">The prompt</p>
+            <p class="prompt" lang="nl">/forge-design dashboard: ik ben bakker en wil 's ochtends om half zes in één oogopslag zien wat er vandaag besteld is en wat ik moet bakken. Simpel graag.</p>
+          </div>
+          <dl class="asked" lang="nl">
+            <dt>forge: Voor jou als bakker, om half zes aan de werkbank: wat er besteld is en wat je moet bakken. Klopt dat, of is het ook voor de verkoop?</dt>
+            <dd>Klopt, alleen voor mij.</dd>
+          </dl>
+          </div>
+          <div class="case__col">
+          <p class="muted">"Simpel" gave level 1, so forge did not ask for a level. You get 4 numbers in words, one chart of pick-ups per hour and the list of what to bake, in order.</p>
+          <ul class="checks" aria-label="Checks passed">
+            <li>dashcheck: 5 numbers, each with a source and a unit</li>
+            <li>dashbuilt: 3 of 3 items of level 1 built · uxcheck: 0 findings</li>
+          </ul>
+          <div class="case__open"><a class="btn btn--secondary" href="1/index.html">Open the bakery dashboard</a><a href="1/dashboard.md">The report</a></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card case" aria-labelledby="case-2">
+        <a class="case__shot" href="2/index.html" tabindex="-1" aria-hidden="true">
+          <img class="light" src="../previews/dashboard-2.webp" width="960" height="600" loading="lazy" decoding="async" alt="">
+          <img class="dark" src="../previews/dashboard-2-dark.webp" width="960" height="600" loading="lazy" decoding="async" alt="">
+        </a>
+        <div class="case__body">
+          <div class="case__col">
+          <div class="case__head"><h2 id="case-2">Velo, a help desk</h2><span class="case__note">Level 2, Standard</span></div>
+          <div>
+            <p class="case__label">The prompt</p>
+            <p class="prompt" lang="nl">/forge-design dashboard voor ons supportteam van de fietsonderdelen-webshop: hoeveel tickets er openstaan, hoe snel we antwoorden en waar het misgaat. Niveau 2.</p>
+          </div>
+          <dl class="asked" lang="nl">
+            <dt>forge: Voor de teamleider en de vier medewerkers, aan het begin van de dienst: wie pakt wat op en gaat het beter dan vorige week. Klopt dat?</dt>
+            <dd>Ja, en op maandag kijken we naar de hele week.</dd>
+          </dl>
+          </div>
+          <div class="case__col">
+          <p class="muted">That answer became the period filter: 7 days, 30 days or this month. Each tile says "beter" or "slechter", not just up or down, and the page shows a skeleton while it loads.</p>
+          <ul class="checks" aria-label="Checks passed">
+            <li>dashcheck: 7 numbers, the most level 2 allows</li>
+            <li>dashbuilt: 6 of 6 items of level 2 built · uxcheck: 0 findings</li>
+          </ul>
+          <div class="case__open"><a class="btn btn--secondary" href="2/index.html">Open the help desk dashboard</a><a href="2/dashboard.md">The report</a></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card case" aria-labelledby="case-3">
+        <a class="case__shot" href="3/index.html" tabindex="-1" aria-hidden="true">
+          <img class="light" src="../previews/dashboard-3.webp" width="960" height="600" loading="lazy" decoding="async" alt="">
+          <img class="dark" src="../previews/dashboard-3-dark.webp" width="960" height="600" loading="lazy" decoding="async" alt="">
+        </a>
+        <div class="case__body">
+          <div class="case__col">
+          <div class="case__head"><h2 id="case-3">Sunfield, a solar co-op</h2><span class="case__note">Level 3, Rich</span></div>
+          <div>
+            <p class="case__label">The prompt</p>
+            <p class="prompt">/forge-design dashboard for our solar co-op: what our rooftops make today, live, which roofs do best and when the sun pays off. Go rich.</p>
+          </div>
+          <dl class="asked">
+            <dt>forge: For the volunteer board and any member who opens the app: is today good, which roof needs a look, when to run the machines. Right?</dt>
+            <dd>Yes. The board also compares with last year.</dd>
+          </dl>
+          </div>
+          <div class="case__col">
+          <p class="muted">"Go rich" gave level 3: the line draws in and follows each live reading, a roof opens its own hours, and a weekday-by-hour matrix shows when the sun pays off. Live updates stop in a hidden tab and on Pause. Still no 3D: it reads worse.</p>
+          <ul class="checks" aria-label="Checks passed">
+            <li>dashcheck: 7 numbers, each form says how it moves</li>
+            <li>dashbuilt: 11 of 11 items of level 3 built · uxcheck: 0 findings</li>
+          </ul>
+          <div class="case__open"><a class="btn btn--secondary" href="3/index.html">Open the solar dashboard</a><a href="3/dashboard.md">The report</a></div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Everything here is made up: the bakery, the help desk, the co-op and their numbers.</p>
+    <p>Instrument Sans, SIL Open Font License 1.1: <a href="../levels/shared/fonts/instrument-sans/LICENSE">licence</a>. <a href="../index.html">Back to the gallery</a></p>
+  </div>
+</footer>
+
+<script type="module" src="../levels/shared/app.js"></script>
+</body>
+</html>

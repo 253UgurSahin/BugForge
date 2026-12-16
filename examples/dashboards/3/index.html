@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunfield · Overview</title>
+<meta name="description" content="Dashboard level 3 (Rich) of a made-up solar co-op: what the rooftops make today, live, with drill-down, comparison and a heat map.">
+<script>
+  try { var t = localStorage.getItem("tidewatch-theme"); document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) {}
+</script>
+<link rel="stylesheet" href="../shared/dash.css">
+<style>
+/* Sunfield: a neighbourhood solar co-op. White ground, one deep green. */
+:root { --accent: #18794e; }
+:root[data-theme="dark"] { --accent: #5fc795; --on-accent: #062014; }
+
+.live { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: var(--sm); }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.live.is-paused i { background: var(--faint); }
+.chart.grow .bar { transform-box: fill-box; transform-origin: left; animation: grow var(--slow) var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
+@keyframes grow { from { transform: scaleX(0); } }
+.drill[hidden] { display: none; }
+.drill .panel__head a { font-weight: 600; }
+.tile .note { color: var(--muted); font-size: var(--sm); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="currentColor"/><circle cx="13" cy="13" r="4" fill="#fff"/><path d="M13 4.5v2.2M13 19.3v2.2M4.5 13h2.2M19.3 13h2.2M7 7l1.5 1.5M17.5 17.5 19 19M7 19l1.5-1.5M17.5 8.5 19 7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>Sunfield</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#" aria-current="page">Overview</a>
+      <a href="#">Rooftops</a>
+      <a href="#">Members</a>
+      <a href="#">Settings</a>
+    </nav>
+    <div class="bar__end">
+      <span class="live" id="live"><i aria-hidden="true"></i><span id="live-text">Live</span></span>
+      <button class="btn" type="button" id="pause" aria-pressed="false">Pause</button>
+      <button class="btn" type="button" id="theme" aria-label="Dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1>What our rooftops make</h1>
+      <p id="period-text">Today until now, against the same day last year.</p>
+      <span class="seed">Seed data: the co-op, its 120 rooftops and every reading are made up.</span>
+    </div>
+    <nav class="seg" aria-label="Period">
+      <a href="?period=today" data-period="today">Today</a>
+      <a href="?period=7d" data-period="7d">7 days</a>
+      <a href="?period=30d" data-period="30d">30 days</a>
+    </nav>
+  </div>
+  <p class="visually-hidden" aria-live="polite" id="summary"></p>
+
+  <div class="board is-loading" id="board" aria-busy="true">
+    <a class="panel tile span-3" href="#made"><dl><dt>Generated</dt><dd class="value"><span data-k="made"></span><span class="unit">kWh</span></dd><dd class="delta" data-d="made"></dd><dd class="spark" data-s="made"></dd></dl></a>
+    <a class="panel tile span-3" href="#roofs"><dl><dt>Used in the neighbourhood</dt><dd class="value"><span data-k="used"></span><span class="unit">%</span></dd><dd class="delta" data-d="used"></dd><dd class="spark" data-s="used"></dd></dl></a>
+    <a class="panel tile span-3" href="#made"><dl><dt>Sold to the grid</dt><dd class="value"><span data-k="sold"></span><span class="unit">kWh</span></dd><dd class="delta" data-d="sold"></dd><dd class="spark" data-s="sold"></dd></dl></a>
+    <a class="panel tile span-3" href="#roofs"><dl><dt>Members saved</dt><dd class="value"><span class="unit" style="margin:0 0.2em 0 0">€</span><span data-k="saved"></span></dd><dd class="delta" data-d="saved"></dd><dd class="spark" data-s="saved"></dd></dl></a>
+
+    <section class="panel span-8" id="made" aria-labelledby="made-title">
+      <div class="panel__head"><h2 id="made-title">Generated</h2><p id="made-note"></p></div>
+      <div class="chart" id="made-chart"></div>
+      <p class="legend" aria-hidden="true"><span><i></i><span id="legend-now">Today</span></span><span><i class="faint"></i><span id="legend-then">Same day last year</span></span></p>
+      <p class="visually-hidden" id="made-text"></p>
+    </section>
+
+    <section class="panel span-4" id="roofs" aria-labelledby="roofs-title">
+      <div class="panel__head"><h2 id="roofs-title">Best rooftops</h2><p>Click one for its readings</p></div>
+      <div class="chart" id="roofs-chart"></div>
+    </section>
+
+    <section class="panel span-12 drill" id="drill" aria-labelledby="drill-title" hidden>
+      <div class="panel__head"><h2 id="drill-title"></h2><a href="#roofs" id="drill-close">All rooftops</a></div>
+      <div class="table-box"><table><thead><tr><th scope="col">Hour</th><th scope="col" class="num">kWh</th><th scope="col" class="num">Used nearby</th><th scope="col" class="num">Same hour last year</th></tr></thead><tbody id="drill-rows"></tbody></table></div>
+    </section>
+
+    <section class="panel span-12" aria-labelledby="week-title">
+      <div class="panel__head"><h2 id="week-title">When the sun pays off</h2><p>Average kWh per hour, the last 4 weeks</p></div>
+      <div class="chart" id="week"></div>
+    </section>
+  </div>
+  <p class="foot">Dashboard level 3, Rich: charts that draw in and move to new values, drill-down, comparison, a value matrix, live refresh every 30 seconds. <a href="../index.html">Back to the dashboards</a></p>
+</main>
+
+<script type="module">
+import { lines, bars, matrix, spark, countUp, themeButton } from "../shared/charts.js";
+
+/* seed data, the same every time */
+const HOURS = ["08", "09", "10", "11", "12", "13", "14", "15", "16", "17"].map((h) => h + ":00");
+const NOW = 6;                                       // readings up to 13:00
+const today = [4, 28, 61, 84, 97, 102, 0, 0, 0, 0].slice(0, NOW);
+const lastYear = [3, 24, 55, 79, 90, 95, 88, 64, 27, 5];
+const ROOFS = [["school", "Primary school", 38], ["hall", "Sports hall", 34], ["pool", "Swimming pool", 29], ["library", "Library", 22],
+  ["centre", "Community centre", 19], ["garage", "Garage Oost", 16], ["church", "Church hall", 14], ["bakery", "Bakery", 9]];
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEK = DAYS.map((_, d) => lastYear.map((v, h) => Math.round(v * (0.78 + 0.05 * ((d * 3 + h) % 5)))));
+const PERIODS = {
+  today: { text: "Today until now, against the same day last year.", labels: HOURS, every: 2, now: "Today", then: "Same day last year" },
+  "7d": { text: "The last 7 days, against the same days last year.", labels: ["10", "11", "12", "13", "14", "15", "16 Dec"], every: 1,
+    now: "These 7 days", then: "Last year", series: [[612, 540, 701, 455, 380, 690, 412], [560, 590, 610, 420, 470, 530, 381]] },
+  "30d": { text: "The last 30 days, against the same days last year.", labels: Array.from({ length: 30 }, (_, i) => (i < 13 ? i + 18 + " Nov" : i - 12 + " Dec")), every: 6,
+    now: "These 30 days", then: "Last year", series: [Array.from({ length: 30 }, (_, i) => 520 + Math.round(180 * Math.sin(i * 0.7))), Array.from({ length: 30 }, (_, i) => 500 + Math.round(150 * Math.sin(i * 0.5 + 1)))] },
+};
+
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const en = (v) => Math.round(v).toLocaleString("en-GB");
+const board = document.getElementById("board");
+let period = "today", paused = false, madeSeries = null, paintMade = null;
+
+/* the numbers of a period, from the series it shows; each knows which way is good (sold has none) */
+function numbers(key) {
+  const [now, then] = key === "today" ? [today, lastYear.slice(0, today.length)] : PERIODS[key].series;
+  const made = sum(now), before = sum(then);
+  return {
+    made: [made, before, "up"], used: [74, 69, "up"], sold: [Math.round(made * 0.26), Math.round(before * 0.31), null],
+    saved: [Math.round(made * 0.233), Math.round(before * 0.22), "up"],
+  };
+}
+
+/* a tile's trend: the period's own series, shaped per number */
+const trend = (k) => {
+  const [now] = period === "today" ? [today] : PERIODS[period].series, f = { made: 1, used: 0.6, sold: 0.26, saved: 0.23 }[k];
+  return k === "used" ? now.map((v, i) => 66 + ((v + i * 5) % 11)) : now.map((v) => v * f);
+};
+
+function tiles(first) {
+  for (const [k, [now, before, good]] of Object.entries(numbers(period))) {
+    spark(board.querySelector(`[data-s="${k}"]`), trend(k));
+    const el = board.querySelector(`[data-k="${k}"]`);
+    el.textContent = en(now);
+    if (first) { el.dataset.value = now; countUp(el, { format: en }); }
+    const points = k === "used";                     // a share changes in percentage points, not per cent
+    const change = points ? now - before : Math.round((now - before) / before * 100), better = good && (good === "up" ? now > before : now < before);
+    const word = !good || change === 0 ? "" : better ? ", better" : ", worse";
+    board.querySelector(`[data-d="${k}"]`).innerHTML = `<span class="${good && change ? (better ? "better" : "worse") : ""}">${change > 0 ? "+" : change < 0 ? "−" : "±"}${Math.abs(change)}${points ? " points" : "%"}${word}</span> vs ${en(before)}${points ? "%" : ""} last year`;
+  }
+}
+
+function chart(draw) {
+  const p = PERIODS[period], box = document.getElementById("made-chart");
+  madeSeries = period === "today" ? [{ name: "Last year", values: lastYear, faint: true }, { name: "Today", values: today.slice() }]
+    : [{ name: "Last year", values: p.series[1], faint: true }, { name: p.now.split(" ")[0] === "These" ? "Now" : p.now, values: p.series[0] }];
+  paintMade = lines(box, p.labels, madeSeries, { height: 260, every: p.every, format: en });
+  if (draw) { box.classList.remove("draw"); void box.offsetWidth; box.classList.add("draw"); }
+  document.getElementById("legend-now").textContent = p.now;
+  document.getElementById("legend-then").textContent = p.then;
+  const now = madeSeries[1].values;
+  document.getElementById("made-note").textContent = period === "today" ? `${en(sum(now))} kWh so far, peak ${Math.max(...now)} kWh at ${HOURS[now.indexOf(Math.max(...now))]}` : `${en(sum(now))} kWh in all`;
+  document.getElementById("made-text").textContent = p.labels.map((l, i) => `${l}: ${now[i] ?? "no reading yet"}${madeSeries[0].values[i] != null ? `, last year ${madeSeries[0].values[i]}` : ""}`).join("; ");
+}
+
+function roofs() {
+  const selected = location.hash.startsWith("#roof-") ? location.hash.slice(6) : null;
+  const box = document.getElementById("roofs-chart");
+  bars(box, ROOFS.map(([key, label, value]) => ({ key, label, value })), { href: (r) => "#roof-" + r.key, format: (v) => v + " kWh", highlight: selected });
+  const drill = document.getElementById("drill"), roof = ROOFS.find(([key]) => key === selected);
+  drill.hidden = !roof;
+  if (!roof) return;
+  const share = roof[2] / sum(today);
+  document.getElementById("drill-title").textContent = `${roof[1]}: ${roof[2]} kWh today, ${Math.round(share * 100)}% of the co-op`;
+  document.getElementById("drill-rows").innerHTML = HOURS.slice(0, today.length).map((h, i) =>
+    `<tr><td>${h}</td><td class="num">${(today[i] * share).toFixed(1)}</td><td class="num">${70 + ((i * 7) % 12)}%</td><td class="num">${(lastYear[i] * share).toFixed(1)}</td></tr>`).join("");
+}
+
+function render(first) {
+  document.querySelectorAll(".seg a").forEach((a) => a.setAttribute("aria-current", String(a.dataset.period === period)));
+  document.getElementById("period-text").textContent = PERIODS[period].text;
+  tiles(first);
+  chart(true);
+}
+
+render(true);
+setTimeout(() => { board.classList.remove("is-loading"); board.removeAttribute("aria-busy"); }, 450);
+const startBars = document.getElementById("roofs-chart");
+roofs(); startBars.classList.add("grow");
+matrix(document.getElementById("week"), DAYS, HOURS.map((h) => h.slice(0, 2)), WEEK);
+addEventListener("hashchange", roofs);
+
+const asked = new URLSearchParams(location.search).get("period");
+if (PERIODS[asked] && asked !== "today") { period = asked; render(false); }
+document.querySelectorAll(".seg a").forEach((a) => a.addEventListener("click", (event) => {
+  event.preventDefault();
+  period = a.dataset.period;
+  board.classList.add("is-switching");           // other points: fade across
+  setTimeout(() => { render(false); board.classList.remove("is-switching"); }, 180);
+  try { history.replaceState(null, "", a.getAttribute("href") + location.hash); } catch (e) { /* the view still changes */ }
+}));
+
+/* live: every 30 seconds a new reading; the line moves to it; stops in a hidden tab and on Pause */
+const liveText = document.getElementById("live-text"), pause = document.getElementById("pause");
+const opened = Date.now(), STORY = Date.UTC(2026, 11, 16, 13, 41, 20);   // the seed day's clock: 13:41:20 when the page opens
+const stamp = () => { liveText.textContent = "Live · updated " + new Date(STORY + Date.now() - opened).toLocaleTimeString("en-GB", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", second: "2-digit" }); };
+stamp();
+pause.addEventListener("click", () => {
+  paused = !paused;
+  pause.setAttribute("aria-pressed", String(paused));
+  pause.textContent = paused ? "Resume" : "Pause";
+  document.getElementById("live").classList.toggle("is-paused", paused);
+  if (paused) liveText.textContent = "Paused";
+  else stamp();
+});
+setInterval(() => {
+  if (paused || document.hidden) return;
+  const last = today.length - 1, from = today[last], to = from + 1 + (Date.now() % 3);
+  today[last] = to;
+  stamp();
+  tiles(false);
+  document.getElementById("summary").textContent = `Generated today: ${en(sum(today))} kWh.`;
+  if (period !== "today" || matchMedia("(prefers-reduced-motion: reduce)").matches) { if (period === "today") chart(false); return; }
+  const values = madeSeries[1].values, start = performance.now();       // the same points: move the last one
+  const step = (t) => {
+    const k = Math.min(1, (t - start) / 600);
+    values[last] = from + (to - from) * (1 - (1 - k) ** 3);
+    paintMade();
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}, 30000);
+
+themeButton(document.getElementById("theme"));
+</script>
+</body>
+</html>

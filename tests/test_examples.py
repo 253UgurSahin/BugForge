@@ -106,5 +106,20 @@ class GalleryTests(unittest.TestCase):
                     self.assertTrue(os.path.isfile(os.path.join(EXAMPLES, "previews", preview)), preview)
         self.assertEqual(start.count("btn--primary"), 1, "one main button")
 
+    def test_each_dashboard_passes_the_checks_of_its_level(self):
+        tools = os.path.join(ROOT, "forge-design")
+        show = read(os.path.join(EXAMPLES, "dashboards", "index.html"))
+        for level in ("1", "2", "3"):
+            report = os.path.join(EXAMPLES, "dashboards", level, "dashboard.md")
+            with self.subTest(dashboard=level):
+                self.assertTrue(read(report).startswith("Level: %s " % level), "the report starts with its level")
+                for tool in ("dashcheck.py", "dashbuilt.py"):
+                    run = subprocess.run([sys.executable, os.path.join(tools, tool), report, "--level", level],
+                                         cwd=REPO, capture_output=True, text=True)
+                    self.assertEqual(run.returncode, 0, "%s: %s" % (tool, run.stdout[-600:]))
+                self.assertIn('href="%s/index.html"' % level, show, "the dashboards page links it")
+                self.assertTrue(os.path.isfile(os.path.join(EXAMPLES, "previews", "dashboard-%s.webp" % level)))
+
+
 if __name__ == "__main__":
     unittest.main()
