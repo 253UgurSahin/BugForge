@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+db.sqlite3
+staticfiles/
+forge-work/design/*.json
+!forge-work/design/tokens.json
+!forge-work/design/fixture.json

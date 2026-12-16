@@ -103,6 +103,10 @@ bakery, a help desk and a solar co-op, one per dashboard level. Each shows the o
 question forge asked back, the result and its report (`dashboard.md`, which passes `dashcheck.py` and
 `dashbuilt.py` at its level). Two prompts are in Dutch, so those dashboards are in Dutch.
 
+**A real run**, [`examples/runs/korenaar/`](examples/runs/korenaar/README.md): the bakery prompt run through
+`/forge-design dashboard` on a small Django app, step by step: the questions it asked, the answers, the
+checks, the commits, and what did not go to plan.
+
 | | | |
 | --- | --- | --- |
 | ![Level 1: a bakery's morning: four numbers, pick-ups per hour, what to bake](examples/previews/dashboard-1.webp) | ![Level 2: a help desk: tiles with change and trend, a period filter, two charts](examples/previews/dashboard-2.webp) | ![Level 3: a solar co-op: live readings, a drill-down per roof, a weekday-by-hour matrix](examples/previews/dashboard-3.webp) |

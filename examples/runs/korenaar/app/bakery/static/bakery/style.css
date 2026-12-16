@@ -1,0 +1,39 @@
+:root {
+  --bg: #faf7f2;
+  --card: #ffffff;
+  --ink: #2b2118;
+  --soft: #6f6253;
+  --line: #e6ddd0;
+  --brand: #8a4b1f;
+  --on-brand: #ffffff;
+  /* chart roles (forge-work/design/tokens.json): chart-1 is the brand colour */
+  --color-chart-1: var(--brand);
+  --color-chart-2: #ad8162;
+  /* the calm dashboard's spacing, radius and shadow */
+  --gap: 24px;
+  --pad: 24px;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(43 33 24 / 0.06), 0 4px 14px rgb(43 33 24 / 0.05);
+  --fade: 240ms;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+a { color: var(--brand); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 0.75rem 1.5rem; background: var(--card); border-bottom: 1px solid var(--line); }
+.logo { font-weight: 700; color: var(--ink); text-decoration: none; }
+.menu { display: flex; gap: 1rem; }
+.menu a { color: var(--soft); text-decoration: none; }
+.menu a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.menu a:hover, .menu a:focus-visible { color: var(--ink); }
+.out { margin-left: auto; }
+button { padding: 0.45rem 0.9rem; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+.page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+.page:has(.today) { padding-top: 1.5rem; }
+h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+.day { margin-bottom: 1.25rem; }
+input { padding: 0.4rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.list { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }
+.list th, .list td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--line); }
+.list th { color: var(--soft); font-weight: 600; }
+.num { text-align: right !important; }
+.login { max-width: 320px; }

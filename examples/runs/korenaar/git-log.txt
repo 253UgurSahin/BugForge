@@ -1,0 +1,17 @@
+01b93d5 build: dashboard
+
+Vandaag (/vandaag/, in the menu): three numbers, pickups per hour and the
+baking list, for the baker and the shop. Level 1, Simple. Chart colours from
+the app's own variables; the header wraps on a phone.
+
+8c58bf5 Vandaag: queries scoped to the reader's bakery, with second-user tests
+
+stats.py counts today's orders, pieces and pickups per hour for one bakery.
+The tests check that another bakery only sees its own totals, that a bakery id
+in the address changes nothing, and that a failing panel leaves the others.
+The old order-list test looked for the letter X, which the CSRF token holds by
+chance; it now looks for a customer name that only bakery B has.
+
+72185ba Bestellingen: lijst per dag, detail, seed-data
+
+

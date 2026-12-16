@@ -1,0 +1,64 @@
+/* Vandaag: calm density (forge-design dashboard level 1). Colours from style.css's variables. */
+.today { display: grid; gap: var(--gap); }
+.today__head h1 { margin: 0; }
+.today__head p { margin: 0.25rem 0 0; }
+.muted { color: var(--soft); }
+.small { font-size: 0.875rem; }
+.seed { color: var(--soft); font-size: 0.875rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--gap); }
+.tile, .panel { min-width: 0; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); }
+.tile { padding: var(--pad); }
+.tile__label { margin: 0; font-size: 0.875rem; font-weight: 400; color: var(--soft); }
+.tile__value { margin: 0.25rem 0; font-size: 2.25rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile__note { margin: 0; font-size: 0.875rem; color: var(--soft); }
+
+.board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.panel { padding: var(--pad); }
+.panel--main { grid-column: span 7; }
+.panel--side { grid-column: span 5; }
+.panel__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; margin-bottom: 1rem; }
+.panel__head h2 { margin: 0; font-size: 1.125rem; }
+.panel__head p { margin: 0; font-size: 0.875rem; }
+
+.hours { margin: 0; }
+.hours__plot { position: relative; height: 290px; padding-top: 1.5rem; }
+.hours__plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hours__bar { fill: var(--color-chart-2); }
+.hours__bar.is-top { fill: var(--color-chart-1); }
+.hours__base { stroke: var(--ink); stroke-width: 1; }
+.hours__values, .hours__axis { display: grid; grid-template-columns: repeat(12, 1fr); margin: 0; padding: 0; list-style: none; text-align: center; font-variant-numeric: tabular-nums; }
+.hours__values { position: absolute; inset: 1.5rem 0 0; pointer-events: none; }
+.hours__values li { align-self: end; height: calc(var(--h) + 1.5rem); font-size: 0.875rem; font-weight: 600; } /* the bar's height plus one line: the count sits on top of its bar */
+.hours__axis { margin-top: 0.5rem; color: var(--soft); font-size: 0.875rem; }
+.as-table { margin-top: 1rem; }
+.as-table summary { cursor: pointer; color: var(--brand); }
+.as-table .list { margin-top: 0.5rem; }
+
+.table-box { overflow-x: auto; }
+.bake td, .bake th { padding: 0.55rem 0.5rem; }
+.bake th, .bake td.num { white-space: nowrap; }
+.bake { border: 0; }
+.bake tbody tr:last-child td { border-bottom: 0; }
+.list td.num, .list th.num { font-variant-numeric: tabular-nums; }
+
+.empty, .failed { margin: 0; padding: 2rem 1rem; text-align: center; color: var(--soft); }
+.failed { color: var(--ink); }
+a:focus-visible, summary:focus-visible, .table-box:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+
+/* level 1 motion: the panels fade in once; controls answer hover and focus (style.css) */
+@media (prefers-reduced-motion: no-preference) {
+  .tile, .panel { animation: fade-in var(--fade) ease-out both; }
+  .panel { animation-delay: 80ms; }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 860px) { .panel--main, .panel--side { grid-column: 1 / -1; } }
+@media (max-width: 420px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tile { padding: 16px; }
+  .tile__value { font-size: 1.75rem; }
+  .hours__plot { height: 220px; }
+  .hours__values li, .hours__axis li { font-size: 0.75rem; }
+}

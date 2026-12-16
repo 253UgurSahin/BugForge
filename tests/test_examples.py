@@ -64,6 +64,8 @@ class GalleryTests(unittest.TestCase):
             if not path.endswith(".html"):
                 continue
             for target in re.findall(r"""(?:src|href)\s*=\s*["']([^"'#?:]+)["']""", read(path)):
+                if "{%" in target or "{{" in target:
+                    continue  # a Django template tag in the recorded run's app, not a file
                 with self.subTest(file=os.path.relpath(path, REPO), target=target):
                     self.assertTrue(os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), target))))
 
@@ -119,6 +121,19 @@ class GalleryTests(unittest.TestCase):
                     self.assertEqual(run.returncode, 0, "%s: %s" % (tool, run.stdout[-600:]))
                 self.assertIn('href="%s/index.html"' % level, show, "the dashboards page links it")
                 self.assertTrue(os.path.isfile(os.path.join(EXAMPLES, "previews", "dashboard-%s.webp" % level)))
+
+
+    def test_the_recorded_run_passes_the_dashboard_checks(self):
+        app = os.path.join(EXAMPLES, "runs", "korenaar", "app")
+        report = os.path.join(app, "forge-work", "dashboard.md")
+        self.assertIn("Ook voor de verkoop", read(report), "the reader the user gave in the run")
+        for tool in ("dashcheck.py", "dashbuilt.py"):
+            run = subprocess.run([sys.executable, os.path.join(ROOT, "forge-design", tool), "forge-work/dashboard.md",
+                                  "--level", "auto"], cwd=app, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, "%s: %s" % (tool, run.stdout[-600:]))
+        level = subprocess.run([sys.executable, os.path.join(ROOT, "forge", "level.py"), "check", "dashboard",
+                                "--report", "forge-work/dashboard.md"], cwd=app, capture_output=True, text=True)
+        self.assertEqual(level.returncode, 0, level.stdout[-600:])
 
 
 if __name__ == "__main__":

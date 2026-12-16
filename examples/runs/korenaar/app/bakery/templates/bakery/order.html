@@ -1,0 +1,11 @@
+{% extends "bakery/base.html" %}{% load euro %}
+{% block content %}
+<p><a href="{% url 'orders' %}?dag={{ order.pickup_date|date:'Y-m-d' }}">← Bestellingen</a></p>
+<h1>{{ order.customer }}</h1>
+<p>Afhalen {{ order.pickup_date|date:"l j F" }} om {{ order.pickup_time|time:"H:i" }} · {{ order.get_status_display }}</p>
+<table class="list">
+  <thead><tr><th>Product</th><th class="num">Aantal</th><th class="num">Prijs</th></tr></thead>
+  <tbody>{% for l in order.lines.all %}<tr><td>{{ l.product.name }}</td><td class="num">{{ l.quantity }}</td><td class="num">{{ l.price_cents|euro }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><th>Totaal</th><td></td><td class="num">{{ order.total_cents|euro }}</td></tr></tfoot>
+</table>
+{% endblock %}

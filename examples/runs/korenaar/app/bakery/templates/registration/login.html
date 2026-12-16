@@ -1,0 +1,8 @@
+{% extends "bakery/base.html" %}
+{% block content %}
+<h1>Inloggen</h1>
+<form method="post" class="login">{% csrf_token %}
+  {{ form.as_p }}
+  <button>Inloggen</button>
+</form>
+{% endblock %}

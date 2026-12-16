@@ -1,0 +1,93 @@
+{% extends "bakery/base.html" %}{% load static %}
+{% block title %}Vandaag · De Korenaar{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'bakery/today.css' %}">{% endblock %}
+{% block content %}
+<div class="today">
+  <header class="today__head">
+    <h1>Vandaag, {{ day|date:"l j F" }}</h1>
+    <p class="muted">Wat er besteld is en wat er gebakken moet worden. Bijgewerkt om {{ now|time:"H:i" }}, Nederlandse tijd.</p>
+    <p class="seed">Voorbeelddata (seed): in deze ontwikkelversie zijn de bestellingen verzonnen.</p>
+  </header>
+
+  <section class="tiles" aria-label="Kerncijfers">
+    {% if tiles %}
+    <div class="tile">
+      <h2 class="tile__label">Bestellingen vandaag</h2>
+      <p class="tile__value">{{ tiles.orders }}</p>
+      <p class="tile__note">{{ tiles.compare }}</p>
+    </div>
+    <div class="tile">
+      <h2 class="tile__label">Stuks te bakken</h2>
+      <p class="tile__value">{{ tiles.pieces }}</p>
+      <p class="tile__note">{% if bake %}{{ bake|length }} soorten, zie de bakkerslijst{% else %}zie de bakkerslijst{% endif %}</p>
+    </div>
+    <div class="tile">
+      <h2 class="tile__label">Nog af te halen</h2>
+      <p class="tile__value">{{ tiles.open }}</p>
+      <p class="tile__note">{% if tiles.orders %}van de {{ tiles.orders }} bestellingen{% else %}nog geen bestellingen{% endif %}</p>
+    </div>
+    {% else %}
+    <p class="failed" role="alert">De kerncijfers konden niet laden. <a href="">Probeer opnieuw</a>.</p>
+    {% endif %}
+  </section>
+
+  <div class="board">
+    <section class="panel panel--main" aria-labelledby="hours-title">
+      <div class="panel__head">
+        <h2 id="hours-title">Afhalen per uur</h2>
+        {% if hours.busiest %}<p class="muted">Het drukst om {{ hours.busiest.hour }}:00</p>{% endif %}
+      </div>
+      {% if hours is None %}
+      <p class="failed" role="alert">Deze grafiek kon niet laden. <a href="">Probeer opnieuw</a>.</p>
+      {% elif not hours.total %}
+      <p class="empty">Nog geen bestellingen voor vandaag. Ze verschijnen hier zodra ze binnenkomen.</p>
+      {% else %}
+      <figure class="hours">
+        <figcaption class="visually-hidden">Bestellingen per afhaaluur, vandaag</figcaption>
+        <div class="hours__plot">
+          <svg viewBox="0 0 {{ hours.width }} 100" preserveAspectRatio="none" role="img" aria-labelledby="hours-t hours-d">
+            <title id="hours-t">Bestellingen per afhaaluur, {{ day|date:"j F" }}</title>
+            <desc id="hours-d">{{ hours.desc }}</desc>
+            {% for h in hours.rows %}<rect class="hours__bar{% if h == hours.busiest %} is-top{% endif %}" x="{{ h.x }}" y="{{ h.y|floatformat:'2u' }}" width="6" height="{{ h.height|floatformat:'2u' }}"/>{% endfor %}
+            <line class="hours__base" x1="0" y1="100" x2="{{ hours.width }}" y2="100" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <ol class="hours__values" aria-hidden="true">
+            {% for h in hours.rows %}<li style="--h: {{ h.height|floatformat:'2u' }}%">{% if h.count %}{{ h.count }}{% endif %}</li>{% endfor %}
+          </ol>
+        </div>
+        <ol class="hours__axis" aria-hidden="true">
+          {% for h in hours.rows %}<li>{{ h.hour|stringformat:"02d" }}</li>{% endfor %}
+        </ol>
+        {% if hours.outside %}<p class="muted small">En {{ hours.outside }} buiten deze uren.</p>{% endif %}
+        <details class="as-table">
+          <summary>Toon als tabel</summary>
+          <table class="list"><thead><tr><th scope="col">Uur</th><th scope="col" class="num">Bestellingen</th></tr></thead>
+            <tbody>{% for h in hours.rows %}<tr><td>{{ h.hour|stringformat:"02d" }}:00</td><td class="num">{{ h.count }}</td></tr>{% endfor %}</tbody></table>
+        </details>
+      </figure>
+      {% endif %}
+    </section>
+
+    <section class="panel panel--side" aria-labelledby="bake-title">
+      <div class="panel__head">
+        <h2 id="bake-title">Wat te bakken</h2>
+        <p class="muted">Eerst uit de oven bovenaan</p>
+      </div>
+      {% if bake is None %}
+      <p class="failed" role="alert">De bakkerslijst kon niet laden. <a href="">Probeer opnieuw</a>.</p>
+      {% elif not bake %}
+      <p class="empty">Nog niets te bakken: er zijn nog geen bestellingen voor vandaag.</p>
+      {% else %}
+      <div class="table-box" tabindex="0" role="region" aria-labelledby="bake-title">
+        <table class="list bake">
+          <thead><tr><th scope="col">Product</th><th scope="col" class="num">Stuks</th><th scope="col" class="num">Klaar om</th></tr></thead>
+          <tbody>
+            {% for row in bake %}<tr><td>{{ row.product__name }}</td><td class="num">{{ row.pieces }}</td><td class="num"><time>{{ row.product__ready_at|time:"H:i" }}</time></td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

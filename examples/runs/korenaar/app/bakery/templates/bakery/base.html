@@ -1,0 +1,27 @@
+{% load static %}<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}De Korenaar{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'bakery/style.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="{% url 'orders' %}">De Korenaar</a>
+  {% if user.is_authenticated %}
+  <nav class="menu">
+    {% with here=request.resolver_match.url_name %}
+    <a href="{% url 'today' %}"{% if here == 'today' %} aria-current="page"{% endif %}>Vandaag</a>
+    <a href="{% url 'orders' %}"{% if here == 'orders' %} aria-current="page"{% endif %}>Bestellingen</a>
+    {% endwith %}
+  </nav>
+  <form method="post" action="{% url 'logout' %}" class="out">{% csrf_token %}<button>Uitloggen</button></form>
+  {% endif %}
+</header>
+<main class="page">
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

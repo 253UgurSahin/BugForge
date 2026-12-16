@@ -1,0 +1,19 @@
+{% extends "bakery/base.html" %}{% load euro %}
+{% block content %}
+<h1>Bestellingen {{ day|date:"l j F" }}</h1>
+<form method="get" class="day"><label for="dag">Dag</label> <input type="date" id="dag" name="dag" value="{{ day|date:'Y-m-d' }}"> <button>Toon</button></form>
+{% if orders %}
+<table class="list">
+  <thead><tr><th>Afhalen</th><th>Klant</th><th>Wat</th><th class="num">Bedrag</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr><td>{{ o.pickup_time|time:"H:i" }}</td><td><a href="{% url 'order' o.pk %}">{{ o.customer }}</a></td>
+      <td>{% for l in o.lines.all %}{{ l.quantity }}× {{ l.product.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+      <td class="num">{{ o.total_cents|euro }}</td><td>{{ o.get_status_display }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Geen bestellingen voor deze dag.</p>
+{% endif %}
+{% endblock %}
