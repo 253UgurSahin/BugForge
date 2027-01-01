@@ -34,7 +34,8 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
   it at a glance, beside the list and never instead of it, each mark the item itself with its state. It may be
   lively and have depth: this is what makes a tool a pleasure to open, and it is content, not decoration. It says
   more than the list (where, how full, what order) and loses none of its names or states, also at 390; empty
-  places take little room, and on a desktop it takes at most a third of the width unless people act in it. Drawn
+  places take little room, and on a desktop it may take half the
+  width. Drawn
   from the app's own data, no map tiles or art from another host.
 - One fact blown up into a poster (a giant number or plate) is not such a picture. The work starts above the
   middle at 1440 by 900; no picture pushes it down.
@@ -73,13 +74,17 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
 - A border, a background or space: one of the three per group, not all. No card inside a card.
 - One left edge per column; numbers right-aligned with tabular figures; labels near their values.
 
+- On a desktop a working screen uses the width: navigation of its own, the picture and the list side by side,
+  never a narrow column in the middle.
+
 ## 3. Type and colour
 
 - Text 16px or larger (18px for reading), dense tables 14px at least. Line height 1.4 to 1.6, headings 1.1
   to 1.25. Lines of 45 to 80 characters: a full-width paragraph on a wide screen is a fault.
 - A scale with real jumps (for example 14, 16, 20, 28, 40), two weights or three.
-- Neutrals do almost all the work. One accent, on the primary action and the current state. Red, orange and
-  green only mean something. Colour never carries a meaning alone.
+- One colour world of the app's own carries it: the name, the picture of the work, the numbers that belong
+  together, the primary action. Not grey cards with one bright button. Red, orange and green only mean
+  something. Colour never carries a meaning alone.
 
 ## 4. Behaviour
 

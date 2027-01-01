@@ -136,7 +136,7 @@ taste, not a fault): <the list, pasted with the two sentences above it>
 For each screen, score each line 0 (wrong), 1 (acceptable) or 2 (good), on what you see:
 hierarchy (the eye lands on the one thing the screen is for), type (few sizes, clear steps,
 readable lines), space (more between groups than inside them, nothing cramped at 390px),
-alignment (shared edges), colour (the accent only on the main action and the current state),
+alignment (shared edges), colour (one colour world with meaning; the main action and current state stand out),
 density (as the brief says, the same on every screen), consistency (one radius, border, shadow and
 icon style), states (designed, not default), responsive (390px is a design of its own),
 authenticity (with the name covered it could only be this business, and what makes it so tells the user
@@ -202,7 +202,7 @@ scores run high: before scoring, write for each screen what a stranger would cal
 | type | two or three sizes per screen, clear steps between them, lines of 45 to 75 characters, no orphans |
 | space | spacing from the scale only; more space between groups than inside them; nothing cramped at 390px |
 | alignment | a few shared edges; numbers right-aligned in tables; icons optically centred |
-| colour | the accent only on the main action and the current state; neutrals do the rest; contrast.py exits 0 |
+| colour | one colour world with meaning; the main action and the current state stand out; contrast.py exits 0 |
 | density | fits the brief: calm, standard or dense, the same on every screen |
 | consistency | one radius family, one border weight, one shadow style, one icon set, the same component everywhere |
 | states | hover, focus, disabled, loading, empty and error are designed, not default |

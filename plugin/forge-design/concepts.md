@@ -25,13 +25,11 @@ craft floor (`../forge-design/quality.md`) and the principles of `forge-work/des
 
 ## 2. Three concepts that really differ
 
-**Write your habits down first**, under `## Not these` in world.md: what you would make without thinking for this
-app: the metaphor, the two faces, the ground and accent colour, the layout, the working name. No concept uses any
-of them. Left alone, every run lands on the same ones (a tag or ticket motif, a condensed signage face or
-Bricolage Grotesque, a pale sage or paper ground, a traffic blue button, a street or house-number plate, a made-up trade name): those are spent.
-Then write eight ideas, a line each, drawn from different places (a tool, the paperwork, the room, the season,
-the customer's side, the numbers themselves, a print tradition of the country, a ritual of the day); drop the
-three anyone would think of and build three of the rest. A working name says what the app is; naming is brand's.
+**Start from what the owner would draw** on paper to explain their day: the round on a map with its route, the
+bikes on their hooks, the week's shifts. One concept is exactly that, done beautifully: obvious is not a fault
+when it is their own world. Then, under `## Not these` in world.md, the looks you reach for without thinking
+(a tag or ticket motif, a condensed signage face or Bricolage Grotesque, a pale sage or paper ground, a made-up
+trade name): the other two concepts use none of them. A working name says what the app is; naming is brand's.
 
 Each concept is one idea from that world, carried through everything. Where the main screen is a visitor screen
 (quality.md section 0), all three put the thing on offer large and differ in how. Where it is a working screen
@@ -154,8 +152,8 @@ your reply and go on; do not ask again.
 
 ## 5. After the choice
 
-- The user left the pick to you ("choose yourself"): take the one whose own idea is strongest among those that
-  pass the craft floor on a phone, not the safest, and say why in one line.
+- The user left the pick to you ("choose yourself"): take the one in which the owner sees their own day at a
+  glance, among those that pass the craft floor on a phone, and say why in one line.
 - Write the choice at the top of `forge-work/design/brief.md`: `Concept: B (Bridge at night), with
   the colours of A. The user said: "<their words>"`, then fill in the brief from that concept.
 - Keep the concepts folder: it is the record of what was offered. It never ships (forge-work).
