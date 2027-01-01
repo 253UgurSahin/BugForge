@@ -9,7 +9,9 @@ Look: {{4 Showpiece}}; dashboard: {{3 Expressive | none: no data screens}}. The 
 <!-- Replace every {{...}}, then delete this comment. Profile and PWA: the label plus exactly one
      word from its list, at the start of the line. The forge gate reads them. Look: what
      `python3 ../forge/level.py get look` prints, and `get dashboard` for the dashboard (rules.md
-     section 10). The plan names no style: the three concepts come in the design part of /forge-design. -->
+     section 10). The plan names no style: the three concepts come in the design part of /forge-design.
+     TO-FILL is no answer under For you or Infrastructure: propose the host, the backup place and who
+     keeps it running, each with its price. -->
 
 ## For you
 

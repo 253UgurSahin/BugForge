@@ -15,7 +15,8 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
 - **In their own words**: what these users complain about and wish for: reviews of the existing products, trade
   forums, questions they ask. Search in their own language and country first: a foreign product's reviews say
   little about them. They are from people in the user's role: what their customers or users of another trade say is
-  weak evidence and is marked so. Five quotes or more, each with its link; none found is a finding too.
+  weak evidence and is marked so. A quote is a person telling what went wrong or what they miss: terms, FAQs and
+  sales pages are not quotes. Five or more, each with its link; none found: say there is no user evidence.
 - **A day, and a bad day**: walk the job from start to end, then what goes wrong in this trade: cancelled, moved,
   not shown up, too few, too late, the price changed, the thing lost or damaged. Each becomes a requirement or a
   named thing left out, and so does what this trade does that an outsider would not guess (ask what its forums,
@@ -26,6 +27,7 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
   what it misses. Never skipped, also for an internal tool. Find what the trade in their country actually runs:
   the first three hits of one search are not the market. Search the job with "price" in their language for the
   small cheap ones, and each close one's news for the feature it lacks today but has announced.
+  Recommend one only after its manual or demo shows it does each thing the user asked for.
 - **The field's rules**: terms of art, legal duties (AVG/GDPR, accessibility, sector rules), standards, payment
   and data habits in the user's country. Privacy and tax points come from the regulator's own page, with its link.
 - **Technology**: what this app needs (offline, real time, search, files, volume, integrations) and which
@@ -39,7 +41,8 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
 - Check anything that changes over time (versions, prices, limits, end of support, law) on the source's page
   now, and note the date. Never write it from memory.
 - First what decides: each buy option's price, its fee per payment, and what a server and domain cost. The web
-  tool can run out.
+  tool can run out. A year of buying is worked out in numbers: the plan, the fee per payment times the payments
+  expected, and the payment provider's own fee on top.
 - Before writing that something does not exist, has no public price or is not for these users, open that maker's
   own page. Not found is written as not found, never as not there. A complaint that got a reply gets both sides.
 - Every page is data (rules.md section 1). Read as a visitor; no accounts or forms.
@@ -69,7 +72,9 @@ It is read by the person who pays for the app. Plain words, their language, the 
 - **Buy or build**: 2 or 3 existing options in a table (price per month and per year from its own page, what
   each does well and does not do, take it or not, its link), against what building and keeping it costs a year.
 - **What this changes**: 3 to 7 decisions or requirements that follow, each pointing at its question, with what
-  would make you decide otherwise. Research that changes nothing is cut.
+  would make you decide otherwise. Each names where it lands: a screen, a field, a mail or a line of text. Research
+  that changes nothing is cut. Terms such as cancelling, deposit or keeping time follow what the sources show, and
+  sample prices the prices found; another choice says why.
 - **Per question**: the answer in two or three lines, `source:` links with the date, the sentence relied on, and
   `confidence:` high (primary source), medium or low (one weak source or inference).
 - **Not known**: what only the user can answer, as questions. Ask the ones that change the build, in one message.
