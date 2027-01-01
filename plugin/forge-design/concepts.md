@@ -25,7 +25,8 @@ craft floor (`../forge-design/quality.md`) and the principles of `forge-work/des
 
 ## 2. Three concepts that really differ
 
-Each concept is one idea from that world, carried through everything. Write for each:
+Each concept is one idea from that world, carried through everything. The first metaphor that comes up (a
+tag, a ticket, a ledger) is the one anyone would draw: write it down and look further. Write for each:
 
 | field | what it holds |
 | --- | --- |
@@ -34,7 +35,7 @@ Each concept is one idea from that world, carried through everything. Write for 
 | type | the heading face and the text face (open fonts), and why they fit the idea |
 | colour | the neutrals, the one accent and where it is allowed; light, dark or both |
 | shape and space | sharp or round, dense or airy, lines or surfaces |
-| signature | the one moment a person will remember, at the chosen level |
+| signature | the one thing to remember that only this app would have, at the chosen level; at 1 and 2 a way of showing state, time or stock |
 | the level in it | what levels 1 to N look like in this idea: at 4 or 5, which scene and what it becomes |
 | notice first | what the user sees in the first second |
 

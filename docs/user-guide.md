@@ -32,7 +32,7 @@ security check always waits for your answer.
 ## Get a map of your code
 
 Type `/forge-map`. Claude writes `docs/map/MAP.md`: what the app is, which file to open for which change, and
-what runs where. Read it instead of the code; Claude reads it first too.
+what runs where. Read it instead of the code. Claude uses it when it does not know where to start.
 
 ## Check an app
 

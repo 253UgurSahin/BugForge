@@ -8,7 +8,7 @@ every change shows on your own localhost first.
 | skill | what it does |
 | --- | --- |
 | `/forge` | Analyses what is there, proposes the steps that add something and runs them, with a gate, or in auto mode. |
-| `/forge-map` | A map of the code and infrastructure that a person can skim and an AI reads first. |
+| `/forge-map` | A map of the code and infrastructure that a person can skim and an AI starts from when it cannot search by name. |
 | `/forge-research` | study, recon and compare: what has to be known first, with sources; maps an app; competitors. |
 | `/forge-plan` | Software and infrastructure choices with reasons, schema, routes and build order. |
 | `/forge-design` | design, brand, dashboard and motion: three moving concepts, then the look built into the app. |

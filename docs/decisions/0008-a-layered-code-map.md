@@ -12,3 +12,7 @@ infrastructure. `codemap.py` owns the facts and marks a hand-written line `(chec
 
 ## Consequences
 The index stays short, and the map says where it can no longer be trusted. Someone has to update those lines.
+
+Measured on 2027-01-01 (this repo, 8 questions, each twice): with the map an AI answered as well but opened more
+files (12 and 17 against 7 and 8). So the map is not sold as saving an AI reading: search by name comes first,
+the map is for not knowing where to start, and for people. Not measured: large or badly named code, and people.

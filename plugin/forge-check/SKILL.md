@@ -3,9 +3,8 @@ name: forge-check
 description: >-
   Checks an app from every side and fixes what it finds. Five parts. test: a
   test plan, unit and Playwright tests, a walk of every page at three widths,
-  light and dark, edge cases, bugs in forge-work/bugs.md
-  and a fix loop, as deep as the test level the user picks (1 Quick to 5
-  Exhaustive). diff: scores a clone against the original. secure: the
+  light and dark, edge cases, bugs in forge-work/bugs.md and a fix loop, as
+  deep as the test level (1 Quick to 5 Exhaustive). diff: scores a clone against the original. secure: the
   security and privacy gate (secrets, risky code, dependencies, supply chain,
   headers, probes and an access check on the user's own app,
   trackers, AVG/GDPR) at a level from 1 to 5, verdict PASS or FAIL. audit:

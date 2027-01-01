@@ -5,7 +5,7 @@
     "idea": ["compare", "plan", "design", "build", "dashboard", "motion", "test", "brand", "launch", "secure", "pack"],
     "improve": ["audit", "inspect", "improve", "test", "secure"]
   },
-  "optional": ["compare", "inspect", "dashboard", "motion"],
+  "optional": ["compare", "inspect", "dashboard", "motion", "launch"],
   "skip_only": {"motion": ", at look level 1 only"},
   "added": ["dashboard", "motion"],
   "asks": ["secure"],

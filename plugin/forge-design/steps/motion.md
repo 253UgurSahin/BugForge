@@ -206,7 +206,7 @@ stay outside. The app's CSP stays as strict as it is: no inline `style` attribut
 
 1. `python3 ../forge-design/motioncount.py . --level auto` must exit 0 (a monorepo: Step 1.3's
    folders, here and in item 2, as the gate's own run from the root reads every app): level 1 needs
-   3 places, level 2 5, levels 3 to 5 at least 8, in 2 files or more, well above Step 1.3. It
+   3 places, level 2 5, levels 3 to 5 at least 8, from level 2 in 2 files or more, well above Step 1.3. It
    lists what the level misses and each motion class no element uses (put it to work, or delete
    its rule). `git diff --stat` shows templates or components, not only stylesheets. Level 5: the
    count sees journey.js, the app's own shader and `setData`, not what they show: write under

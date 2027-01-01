@@ -203,7 +203,7 @@ Score each screen 0, 1 or 2 on each line: 0 = wrong, 1 = acceptable, 2 = good. W
 | density | fits the brief: calm, standard or dense, the same on every screen |
 | consistency | one radius family, one border weight, one shadow style, one icon set, the same component everywhere |
 | states | hover, focus, disabled, loading, empty and error are designed, not default |
-| responsive | 390px is a design of its own, not the desktop squeezed: no side scroll, targets 44px for main actions |
+| responsive | 390px is a design of its own, not the desktop squeezed: no side scroll, every target at least 44 by 44px |
 | authenticity | the brief's concept and signature are visible; nothing from "The generic look" below |
 | polish | no cut-off text, no double borders, no misaligned baselines, images sharp at 2x |
 

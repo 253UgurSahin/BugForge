@@ -1,9 +1,10 @@
 ---
 name: forge-plan
 description: >-
-  Plans the app before any code is written. Picks one of four stack profiles
-  with the user (Laravel + MariaDB, Django + Postgres or MariaDB, Next.js +
-  Postgres, or a static site or SPA with Vite and nginx), decides whether it
+  Plans the app before any code is written. Chooses software and infrastructure
+  from what the app needs, after a buy-or-build check: a tested profile
+  (Laravel + MariaDB, Django + Postgres or MariaDB, Next.js + Postgres, or a
+  static site or SPA with Vite and nginx) or another stack, decides whether it
   is a PWA, records the look level, and writes forge-work/plan.md: why this
   stack, the screens and flows, the schema, every route, auth and roles,
   payments, emails, background jobs, the parts that bite and the build
@@ -59,8 +60,8 @@ files, jobs, real time, search, offline, integrations, law, what they can run an
    Check versions, limits and prices on the source's page now.
 4. As small as the needs allow: no queue, cache or extra service without a need that names it.
 
-Recommend with one line of why and go on; ask only what depends on something only the user knows. A native
-app-store app is outside forge: offer a PWA.
+Recommend with one line of why and go on; ask only what only the user knows. `Buy or build:` comes from
+study.md, else compare what exists now. A native app-store app is outside forge: offer a PWA.
 
 No plan.md yet: copy the template to `forge-work/plan.md`. Its title is the user's own name for the
 app, or else a working name that the brand part of `/forge-design` replaces; never the original's.

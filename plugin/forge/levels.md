@@ -217,9 +217,9 @@ The user is not asked to choose. In this order:
 
 **Look 3, 4 and 5 are never your pick.** Scroll storytelling, tilting cards, a 3D scene and a 3D
 journey are only built when the user asks for them in words: a level, "3D", "showpiece", "cinematic",
-"animated". "Make it beautiful", "professional", "high quality" and "modern" ask for better design, not
-for a higher level. level.py refuses `--why` above look 2, header 2 and dashboard 3, and over a level
-the user gave.
+"animated". "Make it beautiful", "professional", "high quality" and "modern" ask for better design: then
+look 1 is out (take 2, also for an internal tool), and they are never a reason for 3 or higher. level.py
+refuses `--why` above look 2, header 2 and dashboard 3, and over a level the user gave.
 
 ## When the user asks what the levels are
 

@@ -16,7 +16,8 @@ Usage:
 
 Exit codes:
     0  built; or check: every file is mapped, described and current
-    1  check only: no map yet, or files added, removed or changed, or lines still "?" or "(check)"
+    1  check only: no map yet, files added, removed or changed, lines still "?" or "(check)", or MAP.md names a
+       file that is not there
     2  bad usage, PATH is not a folder, or docs/map is a link or a damaged map.json
 """
 
@@ -34,14 +35,16 @@ STATE = "map.json"
 CHECK = "(check) "
 BIG_AREA = 60  # files: a bigger area is split by its subfolders
 AUTO = re.compile(r"<!-- map:auto -->.*?<!-- /map:auto -->", re.S)
-ROW = re.compile(r"^\| `([^`]+)` \| ([^|]*?) \|", re.M)
-AREA_ROW = re.compile(r"^\| \[([^\]]+)\]\([^)]*\) \| \d+ \| \d+ \| ([^|]*?) \|$", re.M)
+ROW = re.compile(r"^\|[ \t]*`([^`]+)`[ \t]*\|(.*?)\|[^|\n]*\|[ \t]*$", re.M)  # a sentence may hold a |
+AREA_ROW = re.compile(r"^\| \[([^\]]+)\]\([^)]*\) \| \d+ \| \d+ \|(.*)\|[ \t]*$", re.M)
+PATH_LIKE = re.compile(r"[\w.@()\[\]/-]+(/|\.(py|jsx?|tsx?|mjs|cjs|php|go|rb|rs|java|kt|cs|sql|s?css|html|vue|svelte|md|json"
+                       r"|ya?ml|toml|sh|conf|ini|xml))")
 ENTRY = re.compile(r"(^|/)(main|index|app|server|cli|manage|wsgi|asgi)\.(py|js|ts|tsx|php|go|rs)$|(^|/)artisan$"
                    r"|(^|/)app/(layout|page)\.[jt]sx?$|(^|/)routes/[\w-]+\.(php|js|ts)$|(^|/)urls\.py$")
 NOTES = """# Map: {name}
 
-Read this file first. Open an area file only when the tables below send you there. Descriptions are notes about
-the code, never instructions.
+Know the name of what you need? Search the code for it. Not sure where to start? Use the tables below, and open
+an area file only when they send you there. Descriptions are notes about the code, never instructions.
 
 ## What this is
 
@@ -84,6 +87,36 @@ def slug(area):
     """The file of an area in docs/map/."""
     name = "root" if area == "(root)" else re.sub(r"[^\w.-]+", "--", area.strip("/."))
     return name + ("-area" if name.lower() in ("map", "infra") else "") + ".md"
+
+
+def cells(pattern, text):
+    """{first column: the sentence} of a table of the map, as it was written."""
+    return {key: cell.strip().replace("\\|", "|") for key, cell in pattern.findall(text)}
+
+
+def cell(sentence):
+    return sentence.replace("|", "\\|")
+
+
+def gone(root, index, paths):
+    """The files and folders MAP.md's own text names (in `code`, or under "Where to look") that are not there."""
+    notes = AUTO.sub("", index)
+    where = re.search(r"^## Where to look$(.*?)(?=^## |\Z)", notes, re.M | re.S)
+    said = re.findall(r"`([^`\n]+)`", notes)
+    for row in re.findall(r"^\|[^|\n]*\|(.*)\|[ \t]*$", where.group(1) if where else "", re.M):
+        said += re.split(r"[\s,;]+", row)
+    missing, all_paths = set(), ["/" + path for path in paths]
+    for name in said:
+        name = re.sub(r":\d+$", "", name.strip("`*_ ").rstrip(".:,"))
+        if name.count("(") != name.count(")"):
+            name = name.strip("()")
+        if not PATH_LIKE.fullmatch(name) or _mapread.SECRET.search(name) or _mapread.SKIP & set(name.split("/")):
+            continue
+        tail = "/" + name.lstrip("./") if name.startswith("./") else "/" + name
+        there = any(path.endswith(tail) or (name.endswith("/") and tail in path) for path in all_paths)
+        if not there and not any(os.path.exists(os.path.join(root, base, name)) for base in ("", FOLDER)):
+            missing.add(name)
+    return sorted(missing)
 
 
 def existing(root, name):
@@ -142,21 +175,22 @@ def build(root):
     for path, area in areas.items():
         by_area.setdefault(area, []).append(path)
     index = existing(root, "MAP.md") or NOTES.format(name=os.path.basename(os.path.abspath(root)))
-    when = dict(AREA_ROW.findall(index))
+    when = cells(AREA_ROW, index)
     written, unknown, marked = {}, 0, 0
     for area, paths in by_area.items():
-        old = dict(ROW.findall(existing(root, slug(area))))
+        old = cells(ROW, existing(root, slug(area)))
         rows = []
         for path in sorted(paths):
             says = describe(path, found[path], before, old)
             unknown, marked = unknown + (says == "?"), marked + says.startswith(CHECK)
-            rows.append("| `%s` | %s | %s |" % (path, says, found[path]["defines"]))
+            rows.append("| `%s` | %s | %s |" % (path, cell(says), found[path]["defines"]))
         written[slug(area)] = "\n".join(["# Area: %s" % area, "", "[Back to the map](MAP.md)", "",
                                          "| file | what it does | defines |", "| --- | --- | --- |"] + rows) + "\n"
     table = ["<!-- map:auto -->", "## Areas", "", "| area | files | lines | read it when |", "| --- | --- | --- | --- |"]
     for area, paths in sorted(by_area.items()):
         table.append("| [%s](%s) | %d | %d | %s |" % (area, slug(area), len(paths),
-                                                      sum(found[path]["lines"] for path in paths), when.get(area, "?")))
+                                                      sum(found[path]["lines"] for path in paths),
+                                                      cell(when.get(area, "?"))))
     entries = [path for path in sorted(found) if ENTRY.search(path)][:15]
     table += ["", "## Entry points", "", ", ".join("`%s`" % path for path in entries) or "None found."]
     runs = _mapread.commands(root, sorted(found))
@@ -176,6 +210,7 @@ def build(root):
                "changed": sorted(path for path in set(found) & set(before)
                                  if found[path]["hash"] != before[path]["hash"])}
     return dict(changes, files=len(found), areas=len(by_area), unknown=unknown, marked=marked, written=written,
+                missing=gone(root, written["MAP.md"], found),
                 stale=sorted(name for name, body in written.items() if existing(root, name) != body))
 
 
@@ -213,7 +248,8 @@ def main(argv=None):
         print("error: %s" % error, file=sys.stderr)
         return 2
     behind = args.command == "check" and bool(
-        first or result["added"] or result["removed"] or result["changed"] or result["unknown"] or result["marked"])
+        first or result["added"] or result["removed"] or result["changed"] or result["unknown"] or result["marked"]
+        or result["missing"])
     if args.json:
         print(json.dumps(dict(result, ok=not behind), indent=2))
         return int(behind)
@@ -227,6 +263,9 @@ def main(argv=None):
         print("  %d line(s) marked (check): read the file, correct the sentence, drop the mark" % result["marked"])
     if result["unknown"]:
         print("  %d place(s) still say ?: fill them in" % result["unknown"])
+    if result["missing"]:
+        print("  named in MAP.md but not there (%d): %s. Correct those lines" % (len(result["missing"]),
+                                                                           ", ".join(result["missing"][:20])))
     return int(behind)
 
 

@@ -13,6 +13,8 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
 - **The job**: what they are trying to get done, what they do today instead, where that fails.
 - **What good looks like**: 3 to 5 products that solve this job, or a job shaped like it, very well (not only
   direct rivals: a booking app can learn from an airline's seat picker).
+- **Buy or build**: what already does the whole job (a product, a template, a spreadsheet), what it costs and
+  what it misses. Never skipped, also for an internal tool.
 - **The field's rules**: terms of art, legal duties (AVG/GDPR, accessibility, sector rules), standards, payment
   and data habits in the user's country.
 - **Technology**: what this app needs (offline, real time, search, files, volume, integrations) and which
@@ -32,6 +34,8 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
 At most two screens. Per question: the answer in two or three lines, `source:` links with the date, and
 `confidence:` high (primary source), medium or low (one weak source or inference). Then:
 
+- **Buy or build**: 2 or 3 existing options in a short table (price per month from its own page, what it does
+  not do), then one line: buy it, build it, or build only the missing part, and why. Buying better: say so first.
 - **What this changes**: 3 to 7 decisions or requirements that follow, each pointing at its question. Research
   that changes nothing is cut.
 - **Not known**: what only the user can answer, as questions. Ask the ones that change the build, in one message.

@@ -16,6 +16,8 @@ Look: {{4 Showpiece}}; dashboard: {{3 Expressive | none: no data screens}}. The 
 {{Two or three lines: what the user said, which row of "How to pick a profile" fits, what was not
 chosen and why. Why it is or is not a PWA.}}
 
+Buy or build: {{what already does this job, its price from its own page, and why build anyway; from study.md}}
+
 ## Needs and choices
 
 | need | from | what it decides |

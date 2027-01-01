@@ -222,7 +222,8 @@ tables are in `../forge/levels.md`. The user is never asked to fill them in.
 - None given: choose it from the app, as "Choosing the level" in levels.md says, record your reason
   (`set look 2 --why '<one line>'`), say it in one line and go on. No question, no waiting.
 - **Quality has no level.** Research, design, code and docs are always done at your best. A look level
-  only sets how much moves and how deep; never read "beautiful" or "professional" as a higher one.
+  only sets how much moves and how deep; "beautiful" or "professional" rules out
+  look 1 and is never a reason for 3 or higher.
 - 3D, scroll journeys and tilting cards (look 3 to 5) are only built on the user's own ask.
 - A level is a promise in both directions: never build less than it asks, and never more. A look level
   shows on the first screen at rest, in the default theme, at 1440 and at 390 wide; it keeps all of the

@@ -84,7 +84,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(gate.MODES["idea"], ["compare", "plan", "design", "build", "dashboard", "motion", "test",
                                               "brand", "launch", "secure", "pack"])
         self.assertEqual(gate.MODES["improve"], ["audit", "inspect", "improve", "test", "secure"])
-        self.assertEqual(set(gate.OPTIONAL), {"compare", "inspect", "dashboard", "motion"})
+        self.assertEqual(set(gate.OPTIONAL), {"compare", "inspect", "dashboard", "motion", "launch"})
         self.assertEqual((gate.ADDED, gate.ASKS), (["dashboard", "motion"], ["secure"]))
 
     def test_every_phase_has_checks_a_skill_and_secure_is_everywhere(self):
@@ -507,11 +507,11 @@ class SkipTests(Project):
 
     def test_required_phases_are_never_skipped(self):
         self.gate("init", "--mode", "clone")
-        for phase in ("recon", "plan", "design", "build", "test", "diff", "brand", "launch", "pack"):
+        for phase in ("recon", "plan", "design", "build", "test", "diff", "brand", "pack"):
             with self.subTest(phase=phase):
                 code, out, _ = self.gate("skip", phase, "--reason", "not needed")
                 self.assertEqual(code, 1)
-                self.assertIn("REFUSED: %s cannot be skipped. Only compare, inspect, dashboard, motion may be." % phase, out)
+                self.assertIn("REFUSED: %s cannot be skipped. Only compare, inspect, dashboard, motion, launch may be." % phase, out)
         self.assertEqual(self.state()["phases"], {})
 
     def test_motion_is_skipped_only_at_look_level_1(self):

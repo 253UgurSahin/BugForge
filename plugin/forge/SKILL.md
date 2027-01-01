@@ -40,13 +40,14 @@ Also for this skill:
 
 | mode | starts from | phases (`*` may be skipped with the user's reason) |
 | --- | --- | --- |
-| clone | the URL of an app to rebuild | recon, compare*, plan, design, build, dashboard*, motion*, test, diff, brand, launch, secure, pack |
-| idea | an idea in the user's words | compare*, plan, design, build, dashboard*, motion*, test, brand, launch, secure, pack |
+| clone | the URL of an app to rebuild | recon, compare*, plan, design, build, dashboard*, motion*, test, diff, brand, launch*, secure, pack |
+| idea | an idea in the user's words | compare*, plan, design, build, dashboard*, motion*, test, brand, launch*, secure, pack |
 | improve | the user's own repo or folder | audit, inspect*, improve, test, secure |
 
-`gate.py status` names the skill of the next phase. secure is never skipped. Improve mode has no compare, design,
-dashboard, motion or pack phase: `/forge-improve` offers the look and the findings of the checks as picks; `/forge-research` before it and `/forge-build pack` after secure run
-when the analysis calls for them.
+`gate.py status` names the skill of the next phase. secure is never skipped; launch when nobody outside will
+visit the app. Improve mode has no compare, design, dashboard, motion or pack phase: `/forge-improve` offers
+the look and the findings as picks; `/forge-research` before it and `/forge-build pack` after secure run when
+the analysis calls for them.
 
 ## The gate
 
@@ -70,9 +71,8 @@ after the idea, beside this one).
 
 Then learn what is there, as deep as it takes to decide, without changing the app:
 
-- **Existing code**: `python3 ../forge-check/detect.py .`, `python3 ../forge-check/inventory.py .`, then
-  `/forge-map` (its `docs/map/` is the analysis you and the user both keep). Read the code the map points at.
-  When it runs locally, open it and look at the main screens at 1440 and 390: design is judged by looking.
+- **Existing code**: `python3 ../forge-check/detect.py .`, `python3 ../forge-check/inventory.py .`, `docs/map/`
+  when there, and the code that matters. Running locally: look at the main screens at 1440 and 390.
 - **Idea or clone**: `/forge-research study` (the users, the job, what good products in this field do, the
   rules that apply); clone mode then `recon`.
 
@@ -84,7 +84,7 @@ or missing, with the evidence (a file, a screenshot, a source); and the proposed
 
 Tell the user, in their language, in at most 12 lines: the three things that matter most in what you found;
 the steps in order, each with why and how deep (your picks, `../forge/levels.md` "Choosing the level"); what
-you leave out and why. A step that adds nothing here is left out, not run for completeness. Then one
+you leave out and why (a `*` phase that adds nothing here, not run for completeness). Then one
 question: "Go? With a stop after each step, or straight through?"
 
 Never ask for levels, stack or style here: you propose them, the user corrects what they care about.
@@ -96,9 +96,9 @@ Never ask for levels, stack or style here: you propose them, the user corrects w
    asks) forgets every approval, and test, diff, secure, audit, inspect and improve run again.
 2. Record each level: the user's words with `python3 ../forge/level.py set <part> <n> --said '<words>'`, your
    picks with `--why '<one line>'`. In a project, secure is never below 3 and test never below 2.
-3. Write `forge-work/analysis.md` now (`init` keeps `forge-work/` out of git and it never ships). Scope: when the user says a domain is theirs (their live app, a staging site), ask the question in rules.md
-   section 3. Only after a clear yes, write `forge-work/scope.json` (`{"own_domains": ["example.com"]}`) and
-   confirm with `python3 ../forge-check/scope.py <domain>`.
+3. Write `forge-work/analysis.md` (`forge-work/` never ships); existing code: `/forge-map`, only now. A domain
+   the user says is theirs: ask rules.md section 3's question, and only after a clear yes write
+   `forge-work/scope.json` (`{"own_domains": ["example.com"]}`), then `python3 ../forge-check/scope.py <domain>`.
 
 ## Step 4: the loop
 

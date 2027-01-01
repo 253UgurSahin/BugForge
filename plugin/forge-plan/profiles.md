@@ -8,7 +8,7 @@ versions django`, `composer show -a laravel/framework`.
 
 ## How to pick a profile
 
-Ask only what the user has not already told you, one question at a time:
+Answer these from the request, the code and study.md; ask only what only the user knows:
 
 1. Is there an existing codebase? Use the profile `python3 ../forge-check/detect.py .` names: forge
    does not move an app to another stack. It names `none` (Rails, Flask, ...), or none of the four fits the needs:

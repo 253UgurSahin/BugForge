@@ -74,11 +74,28 @@ def read_text(root, path):
     return "" if b"\0" in data[:4096] else data.decode("utf-8", "replace")
 
 
-def clean(line, limit=110):
-    """One line for a table cell: no comment marks, no pipes that break the row, not too long."""
+def clean(line, limit=160):
+    """One line for a table cell: no comment marks, no pipes that break the row, not too long. A long one loses
+    its asides in brackets and then ends at a clause, so it reads as a whole; only without one, at a word."""
     line = re.sub(r"\s+", " ", line.strip().strip("\"'#*/").replace("<!--", "").replace("-->", "")).strip()
     line = line.replace("|", "/")
-    return line if len(line) <= limit else line[:limit].rsplit(" ", 1)[0] + " ..."
+    if len(line) > limit:
+        line = re.sub(r" \([^()]*\)", "", line)
+    if len(line) <= limit:
+        return line
+    breaks = [found.start() for found in re.finditer(r"[;:,](?= )| \(| - ", line[:limit]) if found.start() >= 50]
+    return line[:breaks[-1]] if breaks else line[:limit].rsplit(" ", 1)[0] + " ..."
+
+
+def sentence(first, rest):
+    """The first sentence of a comment, which may run over the next comment lines."""
+    parts = [first]
+    for line in rest:
+        more = re.match(r"\s*(?://+|#+(?![!\[])|\*(?!/)|--(?=\s))\s*(\S.*)", line)
+        if not more or re.search(r"([.!?]|\*/|-->)\s*$", parts[-1]) or more.group(1).startswith("@"):
+            break
+        parts.append(more.group(1))
+    return re.split(r"(?<=[.!?])\s", " ".join(parts).replace("*/", "").replace("--}}", "").strip())[0]
 
 
 def says(path, text):
@@ -107,14 +124,14 @@ def says(path, text):
         if comment:
             words = clean(comment.group(2).replace("*/", "").replace("--}}", ""))
             if words and not NOT_SAID.match(words):
-                return words
+                return clean(sentence(comment.group(2), lines[number + 1:number + 5]))
         elif stripped and not re.match(r"(<\?php|declare|['\"]use |package |namespace |<!doctype|<html|$)",
                                        stripped, re.I) and number > 0:
             break
     return ""
 
 
-def defines(path, text, limit=8):
+def defines(path, text, limit=5):
     """The names and routes PATH defines, as a short list; "" when none."""
     kind = os.path.splitext(path)[1].lower()
     names = []
@@ -152,6 +169,16 @@ def compose_services(text):
     return found
 
 
+def test_command(root, paths):
+    """The command for a Python tests folder, which no manifest names."""
+    tests = [path for path in paths if re.match(r"tests?/(.*/)?test_\w+\.py$", path)]
+    if not tests:
+        return []
+    folder = tests[0].split("/")[0]
+    unittest = any(re.search(r"^(import unittest|from unittest)", read_text(root, path), re.M) for path in tests[:10])
+    return [("python3 -m unittest discover -s %s" % folder if unittest else "pytest %s" % folder, folder)]
+
+
 def commands(root, paths):
     """[(command, where it is defined)] to run, test and build: package.json and composer.json scripts, Make
     targets, manage.py and artisan."""
@@ -171,7 +198,7 @@ def commands(root, paths):
                       for key in re.findall(r"^([a-zA-Z][\w-]*):(?!=)", read_text(root, path), re.M)]
         elif name in ("manage.py", "artisan"):
             found.append((where + ("python manage.py" if name == "manage.py" else "php artisan"), path))
-    return found[:25]
+    return (found + test_command(root, paths))[:25]
 
 
 def infra(root, paths):

@@ -151,7 +151,45 @@ class BuildTests(Project):
         self.assertEqual(os.listdir(other), [])
 
 
+class KeptAndCheckedTests(Project):
+    def test_a_sentence_with_a_pipe_survives_rebuilds(self):
+        self.run_map("build")
+        self.fill()
+        self.edit("docs/map/src.md", "| `src/plain.js` | filled in |", "| `src/plain.js` | Adds net | gross totals |")
+        self.edit("docs/map/MAP.md", "| 5 | filled in |", "| 5 | booking | billing |")
+        self.run_map("build")
+        self.run_map("build")
+        self.assertIn("Adds net \\| gross totals |", self.read("docs/map/src.md"))
+        self.assertIn("booking \\| billing |", self.read("docs/map/MAP.md"))
+        self.assertEqual(self.run_map("check")[0], 0)
+
+    def test_a_file_the_index_names_that_was_renamed_is_reported(self):
+        self.run_map("build")
+        self.fill()
+        self.edit("docs/map/MAP.md", "| filled in | b |", "| a booking rule | src/booking.py:3, then `plain.js` |")
+        self.edit("docs/map/MAP.md", "- money is cents", "- money is cents; see `src/` and `.env`, not User.save")
+        self.assertEqual(self.run_map("check")[0], 0)
+        os.rename(os.path.join(self.root, "src/booking.py"), os.path.join(self.root, "src/slots.py"))
+        self.run_map("build")
+        self.fill()
+        code, out = self.run_map("check")
+        self.assertEqual(code, 1)
+        self.assertIn("named in MAP.md but not there (1): src/booking.py.", out)
+        self.assertEqual(json.loads(self.run_map("check", "--json")[1])["missing"], ["src/booking.py"])
+
+    def test_a_python_tests_folder_gives_its_command(self):
+        self.write("tests/test_booking.py", "import unittest\n")
+        self.run_map("build")
+        self.assertIn("- `python3 -m unittest discover -s tests`", self.read("docs/map/MAP.md"))
+
+
 class ReadTests(unittest.TestCase):
+    def test_a_long_sentence_ends_at_a_clause_and_a_comment_runs_on(self):
+        long = "Books a slot for a customer and refuses a double booking, " + "then writes the audit row " * 8
+        self.assertEqual(reads.clean(long), "Books a slot for a customer and refuses a double booking")
+        self.assertEqual(reads.says("a.js", "// Adds up the totals of an order and\n// rounds once. Not twice.\nlet a;\n"),
+                         "Adds up the totals of an order and rounds once.")
+
     def test_what_a_file_says_about_itself(self):
         for path, text, said in [
             ("a.ts", "// eslint-disable\n// Sends the reminders.\n", "Sends the reminders."),

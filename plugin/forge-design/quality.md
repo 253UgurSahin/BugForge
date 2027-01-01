@@ -40,6 +40,7 @@ The app's own taste and the brief decide the style; a brief may break one line o
 - Anything slower than 300ms shows progress without the layout jumping. Saving keeps what was typed.
 - Destructive actions can be undone, or ask with the thing's name.
 - Forms: a label above each field, the right keyboard and autocomplete, validation when a field is left.
+- At 390px every button, link and field a finger uses is at least 44 by 44px, also the small ones in a list row.
 - At 390px it is designed again, not shrunk: the main action within thumb reach, no sideways scroll, tables
   become rows that still compare.
 
