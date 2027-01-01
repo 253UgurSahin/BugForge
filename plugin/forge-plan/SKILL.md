@@ -18,9 +18,8 @@ description: >-
 
 # forge-plan
 
-Reads `forge-work/study.md`, `forge-work/analysis.md`, `forge-work/recon.md` (clone mode),
-`forge-work/features.csv` and `forge-work/compare.md`, each when it exists. Writes `forge-work/plan.md` from `../forge-plan/plan.md` and, in idea mode,
-the user's features in features.csv. The stacks are in `../forge-plan/profiles.md`: read it before Step 2.
+Reads study.md, analysis.md, recon.md, features.csv and compare.md in `forge-work/`, each when there. Writes
+`forge-work/plan.md` from `../forge-plan/plan.md` and, in idea mode, the user's features in features.csv. The stacks are in `../forge-plan/profiles.md`: read it before Step 2.
 
 ## Ground rules
 
@@ -58,7 +57,9 @@ files, jobs, real time, search, offline, integrations, law, what they can run an
    another stack or shape clearly fits better (CLI, worker, desktop, another framework): `Profile: other`.
 3. Framework, database, where it runs: compare two real options on the needs, pick one, say what would change it.
    Check versions, limits and prices on the source's page now.
-4. As small as the needs allow: no queue, cache or extra service without a need that names it.
+4. As small as the needs allow: no queue, cache or service without a need that names it. Write the size (people,
+   records a year): one SQLite file and one container holding it is the option to beat. Money: compare the fee per
+   payment on two providers' own pages.
 
 Recommend with one line of why and go on; ask only what only the user knows. `Buy or build:` comes from
 study.md, else compare what exists now. A native app-store app is outside forge: offer a PWA.
@@ -125,8 +126,7 @@ One row per page, form handler, API endpoint and webhook, grouped by flow, in th
      from the iDEAL payment); otherwise take a deposit up front.
 
   Server profiles: Stripe Checkout in test mode. Static: Payment Links. `/forge-build` has the details.
-- **Emails**: every email with its trigger.
-- **Jobs**: every background job with its trigger or schedule in UTC and what happens on failure.
+- **Emails** and **jobs**: each with its trigger or schedule (UTC) and what happens on failure.
 
 ## Step 7: the parts that bite
 
@@ -137,6 +137,9 @@ Fill in every line of that section in the template, or "n/a" with the reason. Ea
   Checkout's `expires_at` at 30 minutes (the default is 24 hours), release on
   `checkout.session.expired`, and an automatic refund when a payment lands after the release.
 - With `PWA: yes`: the caching rules and the payment return page from profiles.md's PWA section.
+
+**Walk it** before you show it: each promise has a field, a route and a role; deleting a person works through
+every foreign key; a second colleague sees what they need; each time limit has margin over the provider's minimum.
 
 ## Step 8: build order
 
@@ -151,17 +154,14 @@ Rows with `clone` = skip go under "Not building" with the reason.
 
 ## Step 9: decisions log
 
-Every choice, the user's or yours, gets a row (date, decision, why, what was rejected): later skills read it
-instead of asking again.
+Every choice, the user's or yours, gets a row (date, decision, why, rejected): later skills read it, not ask.
 
 ## Output
-- `forge-work/plan.md` from the template, with the `Profile:`, `PWA:` and `Look:` lines.
-- In idea mode, the user's features as rows in `forge-work/features.csv`.
+`forge-work/plan.md` with the `Profile:`, `PWA:` and `Look:` lines; in idea mode also rows in `forge-work/features.csv`.
 
 ## Checkpoint
-Show the user a short plain summary, five lines at most: the profile and PWA choice with the one-line why, and the
-look level; the number of screens, tables and routes; what the vertical slice is; the three riskiest parts; anything
-they still have to decide. Then stop and wait for the user's go. Change the plan when they ask, and log the change.
+Five plain lines at most: plan.md's "For you" in short (what they get, cost per month, what they decide), the
+riskiest part and the stack with its why. Then stop and wait for the user's go. Change the plan when they ask.
 
 ## Next
 `/forge-design design`, which starts with the three concepts. When `/forge` started this skill, go back to `/forge`.

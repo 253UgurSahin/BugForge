@@ -139,7 +139,8 @@ readable lines), space (more between groups than inside them, nothing cramped at
 alignment (shared edges), colour (the accent only on the main action and the current state),
 density (as the brief says, the same on every screen), consistency (one radius, border, shadow and
 icon style), states (designed, not default), responsive (390px is a design of its own),
-authenticity (the brief's concept and signature are visible, nothing from the generic look),
+authenticity (with the name covered it could only be this business, and what makes it so tells the user
+something; the brief's concept is visible, nothing from the generic look),
 polish (no cut-off text, double borders or blurry images).
 Then the three weakest things on that screen: where, what is wrong, what would fix it.
 Then answer yes or no per screen, with what you saw for each no:
@@ -191,7 +192,9 @@ weakest things.
 ## 3. No subagent: the rubric
 
 Open every shot (read the PNG: do not judge from the code) next to `forge-work/design/brief.md`.
-Score each screen 0, 1 or 2 on each line: 0 = wrong, 1 = acceptable, 2 = good. Write `judge: self`.
+Score each screen 0, 1 or 2 on each line: 0 = wrong, 1 = acceptable, 2 = good. Write `judge: self`. Your own
+scores run high: before scoring, write for each screen what a stranger would call it in three words. "A form",
+"a table", "a dashboard" or "a template" scores authenticity 0.
 
 | line | what a 2 looks like |
 | --- | --- |
@@ -204,7 +207,7 @@ Score each screen 0, 1 or 2 on each line: 0 = wrong, 1 = acceptable, 2 = good. W
 | consistency | one radius family, one border weight, one shadow style, one icon set, the same component everywhere |
 | states | hover, focus, disabled, loading, empty and error are designed, not default |
 | responsive | 390px is a design of its own, not the desktop squeezed: no side scroll, every target at least 44 by 44px |
-| authenticity | the brief's concept and signature are visible; nothing from "The generic look" below |
+| authenticity | name covered, it could only be this business, and what makes it so informs; nothing from "The generic look" |
 | polish | no cut-off text, no double borders, no misaligned baselines, images sharp at 2x |
 
 Then the yes or no answers of section 2 for each screen (at rest, big enough, readable, phone,
@@ -235,7 +238,7 @@ per round:
 - Let the app reload or rebuild it, take the next round in a new folder (`round-2`), and compare:
   `python3 ../forge-check/shotcheck.py forge-work/design/shots/round-1 forge-work/design/shots/round-2`
   lists every screen whose layout moved, so a fix that broke another screen shows.
-- Stop when every screen has 18 or more (20 of 24 in the whole look), no line is 0 and no answer is
+- Stop when every screen has 18 or more (20 of 24 in the whole look), authenticity is 2, no line is 0 and no answer is
   no, or after three rounds: then list what is left under `## Left` with why. Never score higher,
   or argue a score up, to stop sooner.
 - In the whole look at level 4 and 5, the screen with the scene also needs 2 on motion and 2 on
@@ -317,6 +320,8 @@ asks for it by name, as its `## Keep` does for the app's own taste.
 - Cards that tilt, sections that fade in one by one, or scroll that is taken over, on screens people work in.
 - A row of stat tiles nobody decides anything from, and numbers that count up where people compare them.
 - Everything in a card in a grid, with the same weight, whatever the data is.
+- A white page, a narrow column and hairlines that could be any office's form.
+- Rendered objects standing in for photos; props behind or around the content.
 
 What to do instead comes from the brief: the concept decides the type, the neutrals, the density
 and the signature detail. When a choice has no reason in the brief, it is probably a default.

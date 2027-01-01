@@ -25,8 +25,15 @@ craft floor (`../forge-design/quality.md`) and the principles of `forge-work/des
 
 ## 2. Three concepts that really differ
 
-Each concept is one idea from that world, carried through everything. The first metaphor that comes up (a
-tag, a ticket, a ledger) is the one anyone would draw: write it down and look further. Write for each:
+**Write your habits down first**, under `## Not these` in world.md: what you would make without thinking for this
+app: the metaphor, the two faces, the ground and accent colour, the layout, the working name. No concept uses any
+of them. Left alone, every run lands on the same ones (a tag or ticket motif, a condensed signage face or
+Bricolage Grotesque, a pale sage or paper ground, a traffic blue button, a made-up trade name): those are spent.
+Then write eight ideas, a line each, drawn from different places (a tool, the paperwork, the room, the season,
+the customer's side, the numbers themselves, a print tradition of the country, a ritual of the day); drop the
+three anyone would think of and build three of the rest. A working name says what the app is; naming is brand's.
+
+Each concept is one idea from that world, carried through everything. Write for each:
 
 | field | what it holds |
 | --- | --- |
@@ -123,6 +130,8 @@ detail the small board loses. Then the board itself: the same command with `--wi
 --viewport-only --scene-frames /`, and its still `home-1440-light.png` (taken once all three are
 live) copied to `forge-work/design/concepts/board.png`.
 
+Each preview is the real first screen at the quality you would ship, not a sketch: it decides what gets built.
+
 ## 4. Show them and ask once
 
 Tell the user, in their language, in this order:
@@ -143,6 +152,8 @@ your reply and go on; do not ask again.
 
 ## 5. After the choice
 
+- The user left the pick to you ("choose yourself"): take the one whose own idea is strongest among those that
+  pass the craft floor on a phone, not the safest, and say why in one line.
 - Write the choice at the top of `forge-work/design/brief.md`: `Concept: B (Bridge at night), with
   the colours of A. The user said: "<their words>"`, then fill in the brief from that concept.
 - Keep the concepts folder: it is the record of what was offered. It never ships (forge-work).

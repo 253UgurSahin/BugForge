@@ -56,6 +56,8 @@ Design made from imagination looks like every other app. Before the concepts, lo
   to learn (how it makes the first thing obvious, handles density, teaches in the empty state). Save your own
   stills of public pages in `forge-work/design/references/` for the judge. Never take pixels, colours, fonts,
   words or art (rules.md section 4).
+- Pages that cannot be opened (a blocked network): say so in the checkpoint and in references.md, and never write
+  as if you saw them. What you recall of a product is marked `from memory`; the judge then has no reference stills.
 - For each screen you will design, one line: the question it answers, the primary action, the data in order of
   importance. The craft floor, `../forge-design/quality.md`, holds for every screen at every level.
 
