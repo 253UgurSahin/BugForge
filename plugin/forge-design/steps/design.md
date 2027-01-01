@@ -58,7 +58,8 @@ Design made from imagination looks like every other app. Before the concepts, lo
   A reference is a screen doing the job (help centres and docs show product screens), not a home page selling it.
   Look at every still you saved: a cookie wall, an error page or a marketing headline is deleted, not counted. Never take pixels, colours, fonts,
   words or art (rules.md section 4).
-- The web tool at its limit is not a blocked page: still take stills with a screenshot script (Playwright).
+- The web tool at its limit is not a blocked page: still take stills with a screenshot script (Playwright, with the
+  browser already installed: do not download another).
 - Pages that cannot be opened (a blocked network): say so in the checkpoint and in references.md, and never write
   as if you saw them. What you recall of a product is marked `from memory`; the judge then has no reference stills.
 - For each screen you will design, one line: the question it answers, the primary action, the data in order of
@@ -134,7 +135,8 @@ detect.py said; the user's own app: its own style entry, the Tailwind major of i
 `--tailwind no` when no markup uses a utility class). A theme that computes with its values
 (Bootstrap's Sass, MUI, Chakra, Mantine) also gets literal ones (`--format scss` or `js`). With a
 dark group the command also carries the switch: the app's own (a concept that opens dark changes its
-default) or a new Light, Dark, System (Licht, Donker, Systeem); components.md's `## Theme` says how.
+default), or, only when the user asks for one, a new Light, Dark, System (Licht, Donker, Systeem);
+components.md's `## Theme` says how.
 
 Run it without `--write` to check what it prints. The app's own file gets it only in the theme
 commit (Build item 1, right after retheme.py: `../forge-design/restyle.md` section 2), then after

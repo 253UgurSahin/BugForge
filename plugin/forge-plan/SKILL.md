@@ -99,8 +99,7 @@ not only the UI: no double booking, one active subscription per user, unique inv
 each method from "Rules the database enforces" in profiles.md and write it down. On MariaDB a unique
 index on the start time is not enough: bookings of different lengths still overlap.
 
-Static (no database): no tables or migration. Write instead the data the browser keeps: its storage
-key, its shape with a version number, the limits the code checks on save and on load.
+Static: no tables. Write what the browser keeps: storage key, versioned shape, limits checked on save and load.
 
 ## Step 5: routes and API
 
@@ -138,8 +137,9 @@ Fill in every line of that section in the template, or "n/a" with the reason. Ea
   `checkout.session.expired`, and an automatic refund when a payment lands after the release.
 - With `PWA: yes`: the caching rules and the payment return page from profiles.md's PWA section.
 
-**Walk it** first: every promise and flow step can be done by this stack (a static app sends no mail) and has a
-field, route and role; deleting a person passes every foreign key; time limits have margin; nothing "to be chosen".
+**Walk it** first: each promise and step works in this stack (a static app sends no mail), with field (an
+index's too), route and role (an owner's cancel refunds and mails); study.md's changes are in; years of records
+not only in a browser; deleting a person passes every foreign key; time limits have margin; nothing "to be chosen".
 
 ## Step 8: build order
 

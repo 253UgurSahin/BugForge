@@ -13,7 +13,7 @@ Look: {{4 Showpiece}}; dashboard: {{3 Expressive | none: no data screens}}. The 
 
 ## For you
 
-{{The user's language, no jargon: what you get; cost per month and per year; what you do; who keeps it running; what you decide}}
+{{The user's language, no jargon: what you get; cost per month and per year, server and domain from a provider's page; what you do; who keeps it running; what you decide}}
 
 ## Why
 
@@ -36,7 +36,7 @@ Buy or build: {{what already does this job, its price from its own page, and why
 
 - Runs on: {{one VPS with the compose stack | static hosting | other, and why}}
 - Public address and TLS: {{the concrete way HTTPS gets there, e.g. a proxy in the stack that fetches the certificate}}
-- Data, files and backups: {{where they live, how often, the copy off the premises, how a restore is tried}}
+- Data, files and backups: {{where they live, how often, the named place off the premises, how a restore is tried; codes and secrets encrypted}}
 - Jobs, email and other services: {{each with the need that asks for it, or none}}
 - Knowing it works: {{health URL, logs, who notices when it stops}}
 - Kept running by: {{who updates it, and the hours a month; nobody: that argues for buying}}

@@ -13,9 +13,11 @@ second like the first gives a catalogue nobody wants. On a visitor screen:
 
 - The subject of the first view is the thing itself, what they will make, eat, wear or get: large, with light and
   material, warm. The owner's photo, or until there is one a well made picture or rendering of it. A diagram, a
-  cross-section, a table or a list explains; it is never the hero.
+  cross-section, a table or a list explains; it is never the hero. At 1440 by 900 the start of what is on offer
+  (the next dates, the prices) shows under it.
 - The headline says what they get to do or have, in their words. Date, price and places sit quietly by the button.
-- One composition with air, not a page ruled into boxes. A name and a mark, also when both are working ones.
+- One composition with air, not a page ruled into boxes. A mark, and a name that could be the real one (never
+  "The pottery studio"), also when both are working ones.
 - The first phone screen holds the thing, that sentence and the button. The list comes after.
 
 Two ways to fail: **bare** (white, thin lines, a narrow column, a form any office could have) and **dressed up**
@@ -28,19 +30,23 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
 - On a screen people work in, show the work as a picture too, where it has a shape: places as a drawn map of the
   round, capacity as the room, the shelf or the seats, a day as a line, stages as the things in them. The whole of
   it at a glance, beside the list and never instead of it, each mark the item itself with its state. It may be
-  lively and have depth: this is what makes a tool a pleasure to open, and it is content, not decoration. Drawn
+  lively and have depth: this is what makes a tool a pleasure to open, and it is content, not decoration. It says
+  more than the list (where, how full, what order) and loses none of its names or states, also at 390; empty
+  places take little room, and on a desktop it takes at most a third of the width unless people act in it. Drawn
   from the app's own data, no map tiles or art from another host.
 - One fact blown up into a poster (a giant number or plate) is not such a picture. The work starts above the
   middle at 1440 by 900; no picture pushes it down.
-- The name is set as a mark (its face, weight, a small sign of the app's own), not typed in the body font.
+- The name is set as a mark (its face, weight, a small sign of the app's own), not typed in the body font. Mark,
+  ground and that one thing are on every screen, the quiet ones too.
 - The screen's answer is large: a display size at least 2.5 times the body text, set in words a person would say.
   A date or a section name is not the headline.
 - The app has a ground or a colour of its own on more than a button: a band, a column, a surface that means
   something. Neutrals alone are for the dense rows, not for the whole app.
 - Things are shown as themselves where it helps choose: the owner's own photos, with a slot for each, or a flat
   picture until then. A visitor screen of a business with a room, people or made things has a place for photos
-  of them in its first two screens. A drawing reads at the smallest size it is used, or it goes: broken or
-  dashed outlines look like a fault.
+  of them in its first two screens. A slot is one the owner fills without code. No props that only fill a
+  scene and no stand-in faces that are one drawing recoloured: until there is a photo, an initial. A drawing
+  reads at the smallest size it is used, or it goes: broken or dashed outlines look like a fault.
 
 ## 1. Think before pixels
 
@@ -82,7 +88,7 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
 - Forms: a label above each field, the right keyboard and autocomplete, validation when a field is left.
 - At 390px every button, link and field a finger uses is at least 44 by 44px, also the small ones in a list row.
 - At 390px it is designed again, not shrunk: the main action within thumb reach, no sideways scroll, tables
-  become rows that still compare.
+  become rows that still compare and keep every action the desktop row has.
 
 ## 5. The finish
 
@@ -91,7 +97,8 @@ the longest real values (a long surname, "donderdag", a four-figure price): no t
 main button is cut by the edge. Then walk every screen once for these: each colour, shape or dot that codes something has its word next to it (filled
 means taken, not free); a warning on the list is also on the detail; lists are in the order their words promise;
 no separator with nothing after it; nothing meant for the builder on screen (TO-FILL, a note that pictures are
-not real): an unknown fact is a setting the owner fills in, or is left off.
+not real): an unknown fact is a setting the owner fills in, or is left off. A light and dark
+switch stands on screen only where the app had one or the user asked: else the app follows the device.
 
 ## 6. The bar
 

@@ -77,7 +77,7 @@ No preference and no clear row: laravel. Write the reason in plan.md either way.
   skeleton defaults to SQLite. Both come with Tailwind CSS 4. Health URL: `/up` (built in).
 - **Compose**: `app` (php-fpm), `web` (nginx: serves `public/`, passes PHP to `app`), `db` (mariadb),
   `mailpit` (dev). Optional, same image as `app`: `worker` (`php artisan queue:work`) and `scheduler`
-  (`php artisan schedule:work`). Queue, cache and sessions use the database driver: no Redis.
+  (`php artisan schedule:work`). No Redis: tables `sessions`, `cache`, `jobs` are taken.
 - **Auth**: an official starter kit (Livewire, React, Vue or Svelte) with Laravel's built-in auth,
   not WorkOS AuthKit (hosted outside the stack); own front end: Fortify 1.x; API tokens or an SPA:
   Sanctum (`php artisan install:api`); not Breeze (old). The kits and `fortify:install` turn on
