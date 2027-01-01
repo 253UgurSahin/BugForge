@@ -30,7 +30,9 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
 - On a screen people work in, show the work as a picture too, where it has a shape: places as a drawn map of the
   round, capacity as the room, the shelf or the seats, a day as a line, stages as the things in them. Take the one the job moves
   along: going from address to address is a map of the route, also when a van or a bag fills up on the way (how
-  full is then a count beside it). The whole of
+  full is then a count beside it). A drawn map looks like a
+  place: houses along the streets, water with its bridges, the park, street names. Bare grey blocks with a line
+  across them are a diagram, not a neighbourhood. The whole of
   it at a glance, beside the list and never instead of it, each mark the item itself with its state. It may be
   lively and have depth: this is what makes a tool a pleasure to open, and it is content, not decoration. It says
   more than the list (where, how full, what order) and loses none of its names or states, also at 390; empty
