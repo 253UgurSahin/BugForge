@@ -322,6 +322,7 @@ asks for it by name, as its `## Keep` does for the app's own taste.
 - Everything in a card in a grid, with the same weight, whatever the data is.
 - A white page, a narrow column and hairlines that could be any office's form.
 - Rendered objects standing in for photos; props behind or around the content.
+- Text meant for the builder on screen ("still to fill in", TO-FILL, "not a real photo").
 
 What to do instead comes from the brief: the concept decides the type, the neutrals, the density
 and the signature detail. When a choice has no reason in the brief, it is probably a default.

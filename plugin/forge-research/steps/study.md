@@ -13,7 +13,8 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
 - **The job**: what they are trying to get done, what they do today instead, where that fails, how often, and
   what a failure costs them in time or money.
 - **In their own words**: what these users complain about and wish for: reviews of the existing products, trade
-  forums, questions they ask. Five quotes or more, each with its link; none found is a finding too.
+  forums, questions they ask. Search in their own language and country first: a foreign product's reviews say
+  little about them. Five quotes or more, each with its link; none found is a finding too.
 - **A day, and a bad day**: walk the job from start to end, then what goes wrong in this trade: cancelled, moved,
   not shown up, too few, too late, the price changed, the thing lost or damaged. Each becomes a requirement or a
   named thing left out, and so does what this trade does that an outsider would not guess (ask what its forums,
@@ -21,7 +22,8 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
 - **What good looks like**: 3 to 5 products that solve this job, or a job shaped like it, very well (not only
   direct rivals: a booking app can learn from an airline's seat picker).
 - **Buy or build**: what already does the whole job (a product, a template, a spreadsheet), what it costs and
-  what it misses. Never skipped, also for an internal tool.
+  what it misses. Never skipped, also for an internal tool. Find what the trade in their country actually runs:
+  the first three hits of one search are not the market.
 - **The field's rules**: terms of art, legal duties (AVG/GDPR, accessibility, sector rules), standards, payment
   and data habits in the user's country.
 - **Technology**: what this app needs (offline, real time, search, files, volume, integrations) and which
@@ -38,6 +40,9 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
 - A source counts for what it says, not for what it is about. Copy the sentence you rely on under the answer. No
   such sentence: the claim goes, or is marked your own inference. A seller's page proves what they sell, not what
   users suffer.
+- A price or a limit: copy the line of the pricing page for the plan that does what this app needs (taking payment,
+  sending a message, that many users). "Free" often excludes exactly that. A product or server you recommend must
+  be on sale now: a page that says unavailable is not an option.
 
 ## Step 3: try to break it
 

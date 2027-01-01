@@ -258,7 +258,7 @@ report. It still stops for:
   two fit, prices;
 - a failure it could not fix in three tries, or a fix that turns out bigger than it looked.
 
-The optional phases run, unless you said at the start which to leave out. Choices that are cheap
+The phases of the flow you agreed to run; those it leaves out are skipped. Choices that are cheap
 to change it makes itself and writes down with why; a fact only you can give (a business detail,
 a domain, a key) becomes a `TO-FILL` line under "For you". In every mode a failed test, check or
 scan is fixed at its cause, never by loosening the check. Auto mode does not carry over to a new

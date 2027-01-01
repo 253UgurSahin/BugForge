@@ -54,7 +54,9 @@ Design made from imagination looks like every other app. Before the concepts, lo
   the same shape of job), and look at their public pages or screenshots. Open them; do not work from memory.
 - Write `forge-work/design/references.md`: per product its link, the screen you looked at, and the one principle
   to learn (how it makes the first thing obvious, handles density, teaches in the empty state). Save your own
-  stills of public pages in `forge-work/design/references/` for the judge. Never take pixels, colours, fonts,
+  stills of public pages in `forge-work/design/references/` for the judge.
+  A reference is a screen doing the job (help centres and docs show product screens), not a home page selling it.
+  Look at every still you saved: a cookie wall, an error page or a marketing headline is deleted, not counted. Never take pixels, colours, fonts,
   words or art (rules.md section 4).
 - Pages that cannot be opened (a blocked network): say so in the checkpoint and in references.md, and never write
   as if you saw them. What you recall of a product is marked `from memory`; the judge then has no reference stills.

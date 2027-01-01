@@ -138,8 +138,8 @@ Fill in every line of that section in the template, or "n/a" with the reason. Ea
   `checkout.session.expired`, and an automatic refund when a payment lands after the release.
 - With `PWA: yes`: the caching rules and the payment return page from profiles.md's PWA section.
 
-**Walk it** before you show it: each promise has a field, a route and a role; deleting a person works through
-every foreign key; a second colleague sees what they need; each time limit has margin over the provider's minimum.
+**Walk it** first: every promise and flow step can be done by this stack (a static app sends no mail) and has a
+field, route and role; deleting a person passes every foreign key; time limits have margin; nothing "to be chosen".
 
 ## Step 8: build order
 

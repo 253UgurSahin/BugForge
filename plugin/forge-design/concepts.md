@@ -28,7 +28,7 @@ craft floor (`../forge-design/quality.md`) and the principles of `forge-work/des
 **Write your habits down first**, under `## Not these` in world.md: what you would make without thinking for this
 app: the metaphor, the two faces, the ground and accent colour, the layout, the working name. No concept uses any
 of them. Left alone, every run lands on the same ones (a tag or ticket motif, a condensed signage face or
-Bricolage Grotesque, a pale sage or paper ground, a traffic blue button, a made-up trade name): those are spent.
+Bricolage Grotesque, a pale sage or paper ground, a traffic blue button, a street or house-number plate, a made-up trade name): those are spent.
 Then write eight ideas, a line each, drawn from different places (a tool, the paperwork, the room, the season,
 the customer's side, the numbers themselves, a print tradition of the country, a ritual of the day); drop the
 three anyone would think of and build three of the rest. A working name says what the app is; naming is brand's.

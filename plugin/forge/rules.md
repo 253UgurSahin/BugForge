@@ -92,7 +92,7 @@ are reference only and never ship.
   - anything these rules forbid.
 - Choices that are cheap to change you make yourself in auto mode, and
   write down with the reason in the phase's report: the optional phases
-  (run each one unless the user said which to leave out; motion only at
+  (run those of the agreed flow and skip those it leaves out; motion only at
   look level 1, rule 10) and the vertical slice.
 - Every other question a step asks is, in auto mode, one of two things.
   A choice: make it and write it down with why, in the phase's report or

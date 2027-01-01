@@ -12,13 +12,19 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
 
 - Cover the name. A stranger can still say what kind of business this is and can point at one thing they have not
   seen elsewhere. That thing shows something true (a state, a time, what is left, what it will become), comes
-  from the app's world, and comes back on at least three screens or states. Decoration does not count.
+  from the app's world, is understood at first sight by the person it is for, and comes back on at least three
+  screens or states. Decoration does not count.
+- On a screen people work in, identity lives in the rows and their state, not in a hero above them: at 1440 by
+  900 the work starts above the middle, and a picture is no taller than the facts it tells apart.
+- The name is set as a mark (its face, weight, a small sign of the app's own), not typed in the body font.
 - The screen's answer is large: a display size at least 2.5 times the body text, set in words a person would say.
   A date or a section name is not the headline.
 - The app has a ground or a colour of its own on more than a button: a band, a column, a surface that means
   something. Neutrals alone are for the dense rows, not for the whole app.
 - Things are shown as themselves where it helps choose: the owner's own photos, with a slot for each, or a flat
-  drawing from the data until then. No rendered objects that pass for product photos.
+  drawing from the data until then. No rendered objects that pass for product photos. A public page of a business
+  with a room, people or made things has a place for photos of them in its first two screens. A drawing reads
+  at the smallest size it is used, or it goes: broken or dashed outlines look like a fault.
 
 ## 1. Think before pixels
 
@@ -64,7 +70,9 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
 
 ## 5. The finish
 
-Walk every screen once for these: each colour, shape or dot that codes something has its word next to it (filled
+Look at the window itself, not only the full page (`--viewport-only`, at 390 by 844 and 1440 by 900), filled with
+the longest real values (a long surname, "donderdag", a four-figure price): no text runs into other text and no
+main button is cut by the edge. Then walk every screen once for these: each colour, shape or dot that codes something has its word next to it (filled
 means taken, not free); a warning on the list is also on the detail; lists are in the order their words promise;
 no separator with nothing after it; nothing meant for the builder on screen (TO-FILL, a note that pictures are
 not real): an unknown fact is a setting the owner fills in, or is left off.
