@@ -323,6 +323,7 @@ asks for it by name, as its `## Keep` does for the app's own taste.
 - A white page, a narrow column and hairlines that could be any office's form.
 - A diagram, a table or a list as the first thing a visitor sees, where the thing itself could be.
 - Props behind or around the content that show nothing of what is on offer.
+- A working screen that is only rows and boxes when its work has a shape to draw (places, seats, a day).
 - Text meant for the builder on screen ("still to fill in", TO-FILL, "not a real photo").
 
 What to do instead comes from the brief: the concept decides the type, the neutrals, the density

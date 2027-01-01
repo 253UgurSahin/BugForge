@@ -221,6 +221,10 @@ journey are only built when the user asks for them in words: a level, "3D", "sho
 look 1 is out (take 2, also for an internal tool), and they are never a reason for 3 or higher. level.py
 refuses `--why` above look 2, header 2 and dashboard 3, and over a level the user gave.
 
+The level is about movement and effects. A still picture of the app's own content (the round on a map, the places
+in the room, the thing on offer), drawn with depth where that helps to read it, is design and belongs to every
+level (`../forge-design/quality.md`, section 0).
+
 ## When the user asks what the levels are
 
 Nobody is asked to pick. When the user wants to see the choices, show the table of `python3
