@@ -107,9 +107,8 @@ user. `get` refuses a lower level on record there and prints the command that re
 ## Check everything
 
 1. audit, then inspect when there is a live URL, then test, then secure. diff only in a clone project.
-2. Before the first part, ask once, in one message, for the two levels not on record yet: the
-   lines of `level.py show test` and `level.py show secure`, "one level for both, or one each".
-   Record each with `set` and the user's words.
+2. Levels for test and secure not on record: choose them (`../forge/levels.md`, "Choosing the level"), record
+   each with `set ... --why '<one line>'` (the user's words: `--said`) and say them in one line. Do not ask.
 3. Run each part in full, as its steps file says. Each ends with its own checkpoint, and a go
    covers that part only. A bug that audit or inspect finds goes through the fix loop of the test part.
 

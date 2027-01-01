@@ -24,7 +24,7 @@ runs" in walk.md), and skip the improve.md steps.
 
 Without asking, up to the checkpoint in Next: write the plan and routes.json, set up `e2e/`, start
 what does not run yet, run every test the level asks for, file each bug you reproduced, fix it (at
-most 3 tries per bug), test again and show the fixes. Stop and ask only for: the level; a
+most 3 tries per bug), test again and show the fixes. Stop and ask only for: a
 `[wontfix]`, a looser budget or a route left out of the walk; a fix bigger than it looked or a bug
 open after 3 tries; a missing seed or demo password; a seed command that empties a database, or
 the app's own tests when `testdb.py` exits 1 (Step 2.6); what scope.py does not allow. Never wait
