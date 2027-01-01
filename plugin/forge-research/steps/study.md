@@ -27,7 +27,8 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
   what it misses. Never skipped, also for an internal tool. Find what the trade in their country actually runs:
   the first three hits of one search are not the market. Search the job with "price" in their language for the
   small cheap ones, and each close one's news for the feature it lacks today but has announced.
-  Recommend one only after its manual or demo shows it does each thing the user asked for.
+  Recommend one only after its manual or demo shows it does each thing the user asked for. Weigh the middle way too: an own page
+  with the bought part embedded or linked.
 - **The field's rules**: terms of art, legal duties (AVG/GDPR, accessibility, sector rules), standards, payment
   and data habits in the user's country. Privacy and tax points come from the regulator's own page, with its link.
 - **Technology**: what this app needs (offline, real time, search, files, volume, integrations) and which
