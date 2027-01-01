@@ -34,11 +34,10 @@ Run `python3 ../forge/level.py get look`. The design part recorded it; it prints
 
 - A level in the user's request ("niveau 4", "showpiece", "level 5") is recorded at once:
   `python3 ../forge/level.py set look 4 --said '<their words>'`.
-- Exit 1, no level yet: ask the one question of `../forge/levels.md` ("The one question"), with the
-  lines `python3 ../forge/level.py show look` prints (`--nl` in Dutch) and where the examples are.
-  Ask it in auto mode too, then record the answer the same way. One exception: a feature added to
-  the user's own app in its own look (no design part ran) has no look level: the log says
-  `Level: none, the app's own look`.
+- Exit 1, no level yet: choose it, never ask (`../forge/levels.md`, "Choosing the level"): `set look 2
+  --why '<one line>'` (or 1), and say it in one line. One exception: a feature added to the user's own
+  app in its own look (no design part ran) has no look level: the log says `Level: none, the app's own
+  look`.
 - Then do exactly what that level asks of the build, never less and never more.
 
 What each level adds (`../forge/levels.md`):

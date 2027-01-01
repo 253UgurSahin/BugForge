@@ -10,9 +10,14 @@ changes the rest:
 - **It builds.** From a URL, an idea or your repo to a running, tested app, not a to-do list.
 - **It reads apps that exist.** Your codebase, your live site, and competitors side by side. Fixes
   go on a separate branch, one small commit per finding, with a test where one can be written.
-- **You pick the level.** How far it goes, from 1 (Subtle) to 5 (Cinematic), for the look, the
-  dashboards, the tests and the security check. Say "niveau 4" or "showpiece"; with no level it
-  asks you once.
+- **It looks first, then proposes.** `/forge` analyses what is there, maps the code, and proposes only the
+  steps that add something. You say go once.
+- **A map for you and the AI.** `/forge-map` writes `docs/map/`: what is where, what to read for which change,
+  and the infrastructure. A script keeps it current and marks the lines that are no longer to be trusted.
+- **No forms to fill in.** Claude chooses how deep to go from the app itself and says which in one line. You can
+  always name a level, from 1 (Subtle) to 5 (Cinematic). Motion, depth and 3D beyond level 2 only on your ask.
+- **Research and choices with reasons.** What good products in the field do, the rules that apply, and why this
+  database or hosting and not another, with dated sources.
 - **A look from the app's own world.** Three moving concepts drawn from what your app is about,
   you pick one, and that look is built into your app; what is yours and good (a logo, a colour, a
   font, a voice) stays. From level 4 a living 3D scene made for the app follows the pointer; at
@@ -20,7 +25,8 @@ changes the rest:
 - **You see the result on your own screen.** Every change shows on your localhost, with before
   and after screenshots, a pixel count that proves it changed, and a short film. For the look, the
   gate checks that proof.
-- **Your stack.** Four stack profiles, and any web profile can be a PWA.
+- **Your stack.** Four tested stack profiles as the default, another stack when the needs ask for it, and any web
+  profile can be a PWA.
 - **Containers, not hosting.** You get a Dockerfile, a compose file and a RUN.md. BugForge never deploys.
 - **Stripe with iDEAL**, in test mode only.
 - **Safety is a gate.** Scripts check secrets, risky code, dependencies, headers, trackers and the
@@ -30,7 +36,7 @@ changes the rest:
 - **You decide.** A checkpoint after every phase, or auto mode: say "run it all" and it goes from
   phase to phase on its own and fixes what fails. The security go is always yours.
 
-BugForge has 8 skills. `/forge` runs a whole project; the other seven each do one kind of work.
+BugForge has 10 skills. `/forge` runs a whole project; the other nine each do one kind of work.
 Four of them have parts you can call on their own, such as `/forge-design motion` or
 `/forge-check secure`. The skills' scripts are standard-library Python 3.9+, each with its tests.
 
@@ -58,11 +64,14 @@ Or ask one skill for one thing, with a level if you like:
 - `/forge-check test grondig`: the tests at level 4 (Thorough).
 - `/forge-check secure`: the security gate; it asks how deep.
 
-Claude asks a few questions, runs the first phase, shows you a checkpoint of at most 5 lines plus
+Claude analyses first, proposes the steps, asks for your go, runs the first phase, shows you a checkpoint of at most 5 lines plus
 the gate's result, and waits. Say "go" to continue, or ask for changes first. Say "run it all on
 your own" for auto mode (below). Say "where were we" in a new session to pick up where you left off.
 
 ## Levels
+
+You never have to pick one. When you name none, Claude picks from the app: look 1 or 2, dashboards 1 to 3, tests
+2 to 4, security 3 or 4. A level is about how much moves and how deep it goes, not about quality.
 
 Each level includes the ones below it. A level is a promise both ways: never less than it asks,
 never more.
@@ -95,9 +104,8 @@ The other three scales:
   plain words, text and buttons big enough, forms in steps, empty screens and errors that say what
   to do. `plaincheck.py` checks the pages at every test level; from test level 2 a fresh tester
   plays a newcomer of 75 and does the main tasks from screenshots alone.
-- Say it in any words, English or Dutch: "niveau 4", "showpiece", "level 2", "grondig", "snel".
-  With no level, the skill asks one question with the table above, also in auto mode. `/forge`
-  asks once at the start, only for the parts that have no level yet.
+- Say it in any words, English or Dutch: "niveau 4", "showpiece", "level 2", "grondig", "snel". With no level,
+  Claude chooses and says why; your words always win.
 - A look level shows on the first screen at rest (no scroll, no click), in the default theme, at
   1440 and 390 wide, and it keeps all of the level below. There you see at least: one consistent
   design in the app's own taste, its controls with a focus ring, hover and press you notice (1);
@@ -304,12 +312,13 @@ it out of git and out of every image. The reports you will read most:
 
 ## The skills
 
-The nine skills are the folders in [`plugin/`](plugin), which is all the plugin holds. The
+The ten skills are the folders in [`plugin/`](plugin), which is all the plugin holds. The
 gallery (`examples/`) and the tests stay outside it, so an install holds only what the skills run.
 
 | skill | parts | what it does |
 | --- | --- | --- |
-| `/forge` | | Runs a whole project, phase by phase, with the gate and your go after each phase, or straight through in auto mode. |
+| `/forge-map` | | A layered map of the code and infrastructure in `docs/map/`, for a person and an AI, kept current. |
+| `/forge` | | Analyses first, then runs the steps that add something, with the gate and your go after each phase, or straight through in auto mode. |
 | `/forge-research` | recon, compare | Maps an app from public pages and your own account (screens, flows, components, data model, feature list); puts 2 to 5 competitors side by side and ranks what their users complain about and miss. |
 | `/forge-plan` | | Picks the stack profile and PWA with you, records the look and dashboard levels; writes the schema, routes, payments and build order. |
 | `/forge-design` | design, brand, dashboard, motion | Three moving concepts from the app's own world, then the brief, tokens, the theme and how you switch it, open fonts and icons, WCAG AA contrast, and the look built into your app (in an app that exists: the theme, the fonts, each component, then screen by screen, one commit each); your own name, palette and voice; dashboards on the app's own data; motion and 3D at your level, with the scene kit. Shows the result on your localhost with proof. |

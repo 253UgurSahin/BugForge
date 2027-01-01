@@ -470,9 +470,9 @@ class SkillAgrees(unittest.TestCase):
         for clumsy in ("forge-design design", "forge-design dashboard's", "forge-check test's"):
             self.assertNotIn(clumsy, self.steps)
 
-    def test_reads_records_and_asks_for_the_level(self):
-        for part in ["python3 ../forge/level.py get dashboard", "python3 ../forge/level.py show dashboard",
-                     "python3 ../forge/level.py set dashboard", "--said '", "ONE question", "auto mode too",
+    def test_reads_records_and_chooses_the_level(self):
+        for part in ["python3 ../forge/level.py get dashboard", "Choosing the level",
+                     "python3 ../forge/level.py set dashboard", "--said '", "--why",
                      "python3 ../forge/level.py check dashboard --report forge-work/dashboard.md", "`Level: N",
                      "python3 ../forge-design/dashcheck.py forge-work/dashboard.md --level auto"]:
             self.assertTrue(part in self.steps, part)

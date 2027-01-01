@@ -65,9 +65,9 @@ Also for this skill:
 ## Step 2: the landing page
 Public, no login, full HTML from the server (link previews skip JavaScript). It is the app's front door, built in
 the concept the user picked (the `Concept:` line of `forge-work/design/brief.md`, and its tokens) at the look level.
-**The level.** `python3 ../forge/level.py get look` prints it. Exit 1, none yet: ask the one question of rules.md
-section 10 (the lines of `python3 ../forge/level.py show look`, and where the examples are), also in auto mode, and
-record it: `python3 ../forge/level.py set look <n> --said '<their words>'`. Then build exactly what that level asks,
+**The level.** `python3 ../forge/level.py get look` prints it. Exit 1, none yet: choose it (`../forge/levels.md`,
+"Choosing the level"): `set look 2 --why '<one line>'` (or 1), and say it; no question. A level the user names:
+`python3 ../forge/level.py set look <n> --said '<their words>'`. Then build exactly what that level asks,
 never less and never more, and write `Level: N` in launch.md. What each level adds, and what the first screen
 shows at rest at 1440 and 390 wide: the look table and "What each look level shows" in `../forge/levels.md`.
 

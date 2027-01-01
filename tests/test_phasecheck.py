@@ -264,6 +264,7 @@ PASSING = {
                             write(root, "forge-work/levels.json", LEVELS),
                             write(root, "forge-work/design/components.md", COMPONENTS),
                             write(root, "forge-work/design/world.md", "# The world of Slotwise\nA salon's week.\n"),
+                            write(root, "forge-work/design/references.md", "# References\nA planner: the next slot first.\n"),
                             [write(root, "forge-work/design/concepts/%s" % name, CONCEPT)  # the board and the three
                              for name in ("index.html", "a/index.html", "b/index.html", "c/index.html")]),
     "build": lambda root: (write(root, "forge-work/build-log.md", BUILD_LOG), copy_static_pack(root),
@@ -497,7 +498,7 @@ class PhaseTests(Checks):
     def test_plan_lines(self):
         self.finish("plan")
         write(self.root, "forge-work/plan.md", template("forge-plan", "plan.md"))
-        self.assert_fails("plan", "needs exactly one line `Profile: laravel|django|next|static`",
+        self.assert_fails("plan", "needs exactly one line `Profile: laravel|django|next|static|other`",
                           "needs exactly one line `PWA: yes|no`")
         body = PLAN.split("\n## ", 1)[1]
         for head in ("Profile: Next\nPWA: no\n", "Profile: next\nPWA: maybe\n", "**Profile:** next\nPWA: no\n",
@@ -1080,7 +1081,7 @@ class DesignWorkTests(Checks):
     the build gate never asked for the look review, the pack's guard against a generic look."""
 
     def test_the_world_the_board_and_the_three_concepts(self):
-        for name in ("world.md", "concepts/index.html", "concepts/a/index.html", "concepts/b/index.html",
+        for name in ("references.md", "world.md", "concepts/index.html", "concepts/a/index.html", "concepts/b/index.html",
                      "concepts/c/index.html"):
             with self.subTest(name=name):
                 self.finish("design")

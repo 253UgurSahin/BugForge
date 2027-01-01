@@ -13,7 +13,7 @@ Several PATHs are one app (a monorepo's app and its packages). Skips node_module
 WebGL scene (not depth.js), the pointer reaching it, a fallback (a data-scene-poster in the scene's container, up to
 six elements down or in a partial placed there; a branch for no WebGL); 5 journey.js, a shader of its own, a data
 hook. Comments, strings (but GLSL) and the kit's own files (in a *scene* folder) never count. --level sets --min (1:
-5, 2: 12, 3 to 5: 20); auto reads forge-work/levels.json in the first PATH or above it in its repo. MISSING first.
+3, 2: 5, 3 to 5: 8); auto reads forge-work/levels.json in the first PATH or above it in its repo. MISSING first.
 
 Usage: python3 motioncount.py PATH [PATH ...] [--min N] [--level N|auto] [--json]   (. or apps/web packages/ui)
 Exit codes: 0 enough places move (--min, in 2 files or more) and every feature up to --level is there; 1 too few

@@ -103,7 +103,8 @@ node forge-work/design/shots.mjs http://localhost:3000 forge-work/design/shots/m
 
 Who built a screen sees what they meant, not what is there. So when the session has an Agent or
 Task tool, a separate subagent judges each round. Give it only these: the paths of this round's
-stills, and from level 3 also those of the stills its movement run took (section 1, Movement: the
+stills, those of the reference stills (`forge-work/design/references/`), `../forge-design/quality.md`, and from
+level 3 also those of the stills its movement run took (section 1, Movement: the
 same screens with motion on, where cards lean and scenes are live), `forge-work/design/brief.md`,
 the level's line from `python3 ../forge/level.py show look` with its row of "What each look level
 shows" in `../forge/levels.md` (what and how big), the theme the app opens in (the theme command's
@@ -118,6 +119,8 @@ with the paths, the line, the row, the theme and the list filled in:
 ```text
 You judge the look of an app from screenshots only. Open each file below and look at it; open
 nothing else. File names are <screen>-<width>-<light|dark>.png.
+The craft floor every screen must hold: <absolute path of quality.md>
+Reference screens, the bar for craft and not a style to copy: <absolute paths of the reference stills, or none>
 Screenshots: <absolute paths of this round's stills>
 These are the reduced-motion version: cards lie flat and a scene shows its still picture.
 The same screens with motion on: <absolute paths of the movement run's stills, or none>
@@ -155,12 +158,14 @@ Then answer yes or no per screen, with what you saw for each no:
   of a scene with the page's own header or menu painted into it is a no.
 - Kept: everything the before stills show is still there (each section, chapter, chart, table, effect
   and piece of printed content), restyled or built upon, not dropped.
+- Craft: nothing of the craft floor is broken on this screen, and its care stands next to the references;
+  name what does not.
 - Plain: a newcomer of 75 with reading glasses could say within 5 seconds what this screen is for and
   what to press; the main button says what it does with a verb and the thing; no icon stands alone;
   every field has a visible label; body text and buttons are big enough to read and hit; no effect
   sits on top of the words or the main button; the words are simple but professional, never childish
   (no exclamation marks, jokes or emoji in messages).
-Answer per screen: its total out of 22, the eleven scores, the three weakest things, the six answers.
+Answer per screen: its total out of 22, the eleven scores, the three weakest things, the seven answers.
 Then one line: does the whole app look like the brief's concept, and which item of the generic look
 you saw, if any. Be strict. Do not guess what was meant. Do not soften a score.
 ```
@@ -203,7 +208,7 @@ Score each screen 0, 1 or 2 on each line: 0 = wrong, 1 = acceptable, 2 = good. W
 | polish | no cut-off text, no double borders, no misaligned baselines, images sharp at 2x |
 
 Then the yes or no answers of section 2 for each screen (at rest, big enough, readable, phone,
-kept; in the whole look also own, adds and holds), and for each no what you saw. From level 3 judge
+kept, craft; in the whole look also own, adds and holds), and for each no what you saw. From level 3 judge
 at rest and big enough on the movement run's stills: in the plain ones cards lie flat.
 
 Measure where you can instead of guessing: `python3 ../forge-design/eyedropper.py <shot> --box x,y,w,h`
@@ -308,6 +313,10 @@ asks for it by name, as its `## Keep` does for the app's own taste.
 - Placeholder copy ("Welcome back!", "Supercharge your workflow") where the product's own words belong.
 - A 3D object that has nothing to do with the app (a random torus, floating cubes, a globe for an
   app that is not about places).
+- Glowing strands, particles or an aurora behind a headline: movement that shows nothing of the app.
+- Cards that tilt, sections that fade in one by one, or scroll that is taken over, on screens people work in.
+- A row of stat tiles nobody decides anything from, and numbers that count up where people compare them.
+- Everything in a card in a grid, with the same weight, whatever the data is.
 
 What to do instead comes from the brief: the concept decides the type, the neutrals, the density
 and the signature detail. When a choice has no reason in the brief, it is probably a default.

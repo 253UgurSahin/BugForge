@@ -1,6 +1,6 @@
 # Plan: {{the user's name for the app, or a working name: never the original's}}
 
-Profile: {{laravel | django | next | static}}
+Profile: {{laravel | django | next | static | other}}
 PWA: {{yes | no}}
 Mode: {{clone | idea}}
 Date: {{YYYY-MM-DD}}
@@ -15,6 +15,24 @@ Look: {{4 Showpiece}}; dashboard: {{3 Expressive | none: no data screens}}. The 
 
 {{Two or three lines: what the user said, which row of "How to pick a profile" fits, what was not
 chosen and why. Why it is or is not a PWA.}}
+
+## Needs and choices
+
+| need | from | what it decides |
+| --- | --- | --- |
+| {{remind people the day before}} | {{study.md, question 3}} | {{a scheduled job and email}} |
+
+| choice | picked | instead of | why | what would change it |
+| --- | --- | --- | --- | --- |
+| {{database}} | {{PostgreSQL}} | {{SQLite}} | {{two processes write at once}} | {{a single-user tool}} |
+
+## Infrastructure
+
+- Runs on: {{one VPS with the compose stack | static hosting | other, and why}}
+- Public address and TLS: {{the user's reverse proxy | ...}}
+- Data, files and backups: {{where they live, how often backed up, how restored}}
+- Jobs, email and other services: {{each with the need that asks for it, or none}}
+- Knowing it works: {{health URL, logs, who notices when it stops}}
 
 ## Stack and versions
 

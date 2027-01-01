@@ -20,13 +20,19 @@ In Claude Code, type these two commands, one at a time:
 1. Open Claude Code in the folder of your project, or in an empty folder for a new app.
 2. Type `/forge` and say what you want, for example "build my idea: a booking app for my salon" or
    "improve my app".
-3. Claude asks how far to go, from 1 to 5. Answer with a number or a name, for example "level 2".
-   For a striking header and calm screens, say "look 2, header 4".
+3. Claude first looks at what is there, then tells you what it found and which steps it proposes.
+   Say go, or change what you like. You do not have to pick levels; if you want more movement or
+   3D, say so, for example "level 4" or "look 2, header 4".
 4. After each step Claude shows what was done and waits. Reply in your own words, for example
    "ja, ga door". Claude records your words and continues.
 
 If you want Claude to continue without stopping after each step, say "run it all on your own". The
 security check always waits for your answer.
+
+## Get a map of your code
+
+Type `/forge-map`. Claude writes `docs/map/MAP.md`: what the app is, which file to open for which change, and
+what runs where. Read it instead of the code; Claude reads it first too.
 
 ## Check an app
 

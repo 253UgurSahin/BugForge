@@ -20,7 +20,8 @@ from the app itself and the user's words (and for a clone: your recon, never the
   theirs; a redesign that throws away a brand the user likes has failed.
 - **What every rival looks like**, so that none of the three concepts looks like that.
 
-Write this down in `forge-work/design/world.md`, half a page. Every concept must point back to it.
+Write this down in `forge-work/design/world.md`, half a page. Every concept must point back to it, and hold the
+craft floor (`../forge-design/quality.md`) and the principles of `forge-work/design/references.md`.
 
 ## 2. Three concepts that really differ
 

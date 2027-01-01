@@ -10,8 +10,8 @@ styles and stack: `python3 ../forge-check/detect.py .`); writes the screen and `
 (Step 3.1). Recipes, the HUD, 3D bars, the data scene, the shots' sign-in: `../forge-design/dashboard.md`.
 
 The first thing you do: a level in the user's request ("niveau 3", "showpiece") is recorded at once,
-`python3 ../forge/level.py set dashboard 3 --said '<their words>'`. This part asks for the dashboard
-level only, never for the look's.
+`python3 ../forge/level.py set dashboard 3 --said '<their words>'`. This part records the dashboard
+level only, never the look's.
 
 - **Honest numbers.** Every number on the screen traces back to a table and a query. Never a number
   that cannot be traced, never invented data shown as real. Seed data is fine in development: the
@@ -42,11 +42,10 @@ Follow `../forge/rules.md` section 9 from the start.
 ## Step 2: the level
 
 1. `python3 ../forge/level.py get dashboard`. It prints the number and the name: work at that level.
-2. Exit 1: do Step 3.1, then ask the ONE question of `../forge/rules.md` section 10, "How far should
-   I go with the dashboard?" (Dutch: "Hoe ver moet ik gaan met het dashboard?"), with the lines that
-   `python3 ../forge/level.py show dashboard` prints (`--nl` in Dutch; the gallery in the BugForge
-   repo has no dashboard example yet), and the reader of Step 3.2 in the same message.
-   Record it: `python3 ../forge/level.py set dashboard N --said '<their words>'`. Asked in auto mode too.
+2. Exit 1: do Step 3.1, then choose it from who reads the numbers and what they decide with them
+   (`../forge/levels.md`, "Choosing the level"): `python3 ../forge/level.py set dashboard 2 --why
+   '<one line>'` (1 to 3; 4 and 5 only on the user's own ask). Say it in one line and go on. A level
+   the user names is recorded with `python3 ../forge/level.py set dashboard N --said '<their words>'`.
 3. Write `Level: N (Name)` as the first line of `forge-work/dashboard.md` (and of each other
    report), `Served:` under it; no other line starts with `Level:`. Build every row up to that level
    and nothing of the rows above.

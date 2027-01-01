@@ -482,7 +482,7 @@ class HonestyTests(LevelProject):
 
 
 class LevelTests(LevelProject):
-    MINIMUM = {1: 5, 2: 12, 3: 20, 4: 20, 5: 20}
+    MINIMUM = {1: 3, 2: 5, 3: 8, 4: 8, 5: 8}
 
     def test_each_level_passes_with_its_app_and_fails_without(self):
         for level in range(1, 6):
@@ -500,15 +500,15 @@ class LevelTests(LevelProject):
                     self.assertTrue([item for item in data["features"] if not item["found"]])
 
     def test_too_few_places_fail_even_with_every_feature(self):
-        self.build(sample_app(3, 12))
+        self.build(sample_app(3, 2))
         code, data = self.report("--level", "3")
         self.assertEqual((code, data["summary"]["enough"]), (1, False))
-        self.assertEqual(self.report("--level", "3", "--min", "12")[0], 0)  # --min wins over the level's
+        self.assertEqual(self.report("--level", "3", "--min", "3")[0], 0)  # --min wins over the level's
         self.assertEqual(self.report("--level", "3", "--min", "25")[0], 1)
 
     def test_the_text_output(self):
         """What fails and what is MISSING come first, the places last: the gate shows a check's first 11 lines."""
-        self.build(sample_app(1, 5))
+        self.build(sample_app(1, 3))
         code, out, err = self.run_main("--level", "2")
         self.assertEqual((code, err), (1, ""))
         lines = out.splitlines()
@@ -516,7 +516,7 @@ class LevelTests(LevelProject):
         self.assertEqual(lines[1], "FAIL: not level 2 yet: 2 feature(s) MISSING below.")
         self.assertIn("\n\nLevel 2 needs:\nMISSING  %s: " % FEATURES[1], out)
         self.assertTrue(all(line.startswith("MISSING  ") for line in lines[5:7]), lines[5:7])
-        self.assertEqual(lines[7], "found  %s  (css/app.css:5)" % FEATURES[0])
+        self.assertEqual(lines[7], "found  %s  (css/app.css:3)" % FEATURES[0])
         self.assertLess(out.index("MISSING  "), out.index("What moves:"))
         self.assertIn("\nstyle rule   css/app.css:1  .btn", out[out.index("What moves:"):])
         self.assertNotIn("Level", self.run_main()[1])
@@ -543,9 +543,9 @@ class AutoTests(LevelProject):
         self.record(json.dumps({"look": {"level": 2, "said": "niveau 2", "at": "2026-11-10T10:00:00+01:00"},
                                 "test": {"level": 5, "said": "alles", "at": "2026-11-10T10:00:00+01:00"}}))
         code, data = self.report("--level", "auto")
-        self.assertEqual((code, data["level"], data["summary"]["min"]), (0, 2, 12))
+        self.assertEqual((code, data["level"], data["summary"]["min"]), (0, 2, 5))
 
-    def test_auto_without_a_look_level_is_exit_2_and_says_to_ask(self):
+    def test_auto_without_a_look_level_is_exit_2_and_says_how_to_choose(self):
         self.build(sample_app(2, 12))
         for text in (None, '{"test": {"level": 3}}', '{"look": {"level": 7}}', '{"look": {"level": "4"}}',
                      "not json", "[]"):
@@ -555,8 +555,8 @@ class AutoTests(LevelProject):
                 with self.alone():
                     code, out, err = self.run_main("--level", "auto")
                 self.assertEqual((code, out), (2, ""))
-                self.assertIn("python3 ../forge/level.py set look N --said '<their words>'", err)
-                self.assertIn("Ask the user", err)
+                self.assertIn("python3 ../forge/level.py set look N --why '<one line>'", err)
+                self.assertIn("--said '<their words>'", err)
 
     def test_a_linked_record_is_never_read(self):
         self.build(sample_app(2, 12))

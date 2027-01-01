@@ -50,12 +50,12 @@ The look. Why: L001 (the bookings screen has no clear first thing to look at), L
   design (a redesign, three concepts first), motion (motion and 3D), dashboard (your statistics screen)
 test (/forge-check test at a level: a spec per flow; from level 3 every screen at 390, 768 and 1440 wide)
 ```
-Ask which to do ("A001, design and motion at level 4"; "all": list it back, wait for a yes) and if you may
-install dev packages; under `/forge` test is its next phase, not a pick. Ask now, in one message, in auto mode too:
-- **Levels**: for look and a listed dashboard, test when picked, and secure, each whose `python3 ../forge/level.py
-  get <part>` exits 1: the one question of `../forge/levels.md` (`show <part>`; secure level 4 needs the two
-  accounts of `../forge-check/steps/secure.md`, none for an app with no sign-in). Given ("het uiterlijk, niveau 4"):
-  `level.py set look 4 --said '<their words>'` at once, and `set dashboard 4` if picked.
+Ask which to do ("A001, design and motion"; "all": list it back, wait for a yes) and if you may
+install dev packages; under `/forge` test is its next phase, not a pick. Levels are not asked:
+- **Levels**: for look, dashboard, test and secure as picked, each whose `python3 ../forge/level.py get <part>`
+  exits 1: choose it (`../forge/levels.md`, "Choosing the level"), `set <part> <n> --why '<one line>'`, and show
+  it in the list. A level the user gives: `set look 4 --said '<their words>'`. Secure level 4 needs the two
+  accounts of `../forge-check/steps/secure.md`, none for an app with no sign-in.
 - **Dashboard without design**: its reader (dashboard.md Step 3.2; auto: decide).
 
 Wait for their go; record each level. An older improve.md and `forge-work/improve/` become `improve-<its date>.md`
@@ -69,7 +69,7 @@ to 5 builds motion too: `### motion [look]`, report `forge-work/motion.md`); eac
    itself, a built app, containers), from which folder and branch (`git worktree list`), any service worker:
    `Served:` in improve.md. Unsure: ask "How do you open the app, and at which address?" Work in that folder.
 2. `git status --short` lists `forge-work/`: add it to the file `git rev-parse --git-path info/exclude`
-   names. Anything else is the user's: ask them to commit or stash it; local files go in `.gitignore`.
+   names. `docs/map/` and the pointer line forge-map wrote: commit them on the new branch first (`docs: code map`). Anything else is the user's: ask them to commit or stash it; local files go in `.gitignore`.
 3. Note `git branch --show-current` (empty: a detached HEAD, ask where to start) and `git rev-parse --short
    HEAD`. `git switch -c forge/improve-<yyyymmdd>` (that name exists: add `-2`, `-3` ...) and tell the user;
    after a break, stay on it. `python3 ../forge/gitguard.py --clean` must exit 0.

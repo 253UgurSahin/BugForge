@@ -46,11 +46,24 @@ under `## Original brand colours` in components.md, for brand's sweep only.
 - **Then write `forge-work/design/world.md`**, as `../forge-design/concepts.md` section 1 says
   (rivals: two or three public home pages, to see what they all do; take nothing; offline, say so).
 
+## References and the bar
+
+Design made from imagination looks like every other app. Before the concepts, look at real ones:
+
+- Find 3 to 5 products whose screens do this job very well (study.md has them when it ran; also from fields with
+  the same shape of job), and look at their public pages or screenshots. Open them; do not work from memory.
+- Write `forge-work/design/references.md`: per product its link, the screen you looked at, and the one principle
+  to learn (how it makes the first thing obvious, handles density, teaches in the empty state). Save your own
+  stills of public pages in `forge-work/design/references/` for the judge. Never take pixels, colours, fonts,
+  words or art (rules.md section 4).
+- For each screen you will design, one line: the question it answers, the primary action, the data in order of
+  importance. The craft floor, `../forge-design/quality.md`, holds for every screen at every level.
+
 ## The level
 
-Record a level the request gives (`python3 ../forge/level.py set look N --said '<their words>'`), or
-ask the one question, as `../forge-design/SKILL.md` ("The level") says (the whole look: the
-dashboard's too), also in auto mode, before the concepts. Then do exactly what the look table of
+Record a level the request gives (`python3 ../forge/level.py set look N --said '<their words>'`), else
+choose it yourself with `--why`, as `../forge-design/SKILL.md` ("The level") says (the whole look: the
+dashboard's too). No question. Then do exactly what the look table of
 `../forge/levels.md` asks, never less and never more; it shapes the concepts and the specs (the kit,
 from `depth.js` at level 3 up: `../forge-design/scenes.md`). Write `Level: N (Name)` in the brief
 and redesign.md. Motion and 3D are built with `../forge-design/steps/motion.md`: in `/forge`'s
@@ -89,6 +102,7 @@ mode: the concept and plan.md. Estimated values go under `_notes` in tokens.json
 
 - **Colour roles**, not colours: bg, surface, border, border-input, text, text-muted, accent,
   on-accent, danger, success, warning. Usually 5 to 7 greys.
+- The floors of `../forge-design/quality.md` apply to every value below.
 - A **type scale** (sizes, line heights, weights: 12, 14, 16, 20, 28, 40), **spacing** (a 4 or 8
   base), **radius, shadow, motion** (two or three of each), **layout**, **sizes** (borders, focus
   ring, icons, controls); a **dark theme** when the concept, the app or the user has one.
@@ -212,7 +226,7 @@ shoot it through that address in each theme at 1440 and 390 (`../forge-design/re
 ## Judge with fresh eyes
 
 Take shots of the app as it is now. With an Agent or Task tool a separate subagent judges them,
-with only what `../forge-design/review.md` section 2 lists (this round's stills, the brief, the
+with only what `../forge-design/review.md` section 2 lists (this round's stills, the reference stills, quality.md, the brief, the
 level's line and its row, the theme it opens in, the generic look, the before stills); without one,
 score them yourself with its rubric. Fix in the tokens or the component, never per screen, and go
 again: up to three rounds, in `forge-work/design/review.md`. The whole look (and design alone at
@@ -246,7 +260,7 @@ Rules.md section 9 for the user's own app (a new app: `/forge-build` does it); e
 `forge-work/design/brief.md` from its template with every `{{...}}` filled in; `tokens.json`, on
 which contrast.py exits 0; and `components.md` from the template with every `<...>` filled in, but
 those in the `## Theme` code block (it is the mapping), and in clone mode its `## Original brand
-colours` lists the original's colours. Also `world.md`, `concepts/` with `board.png`, `review.md`
+colours` lists the original's colours. Also `references.md`, `world.md`, `concepts/` with `board.png`, `review.md`
 once judged, and on the user's own app `specimen/` with its shots and `redesign.md` (review.md, "The
 redesign report"). `python3 ../forge/level.py check look --report forge-work/design/brief.md` must
 exit 0; for the whole look, and design alone at level 2 to 5 on the user's own app, also

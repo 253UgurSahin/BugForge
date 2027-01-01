@@ -55,10 +55,9 @@ example "forge-build build, Step 7") are the ones in that file.
 
 ## The level
 
-The build works at the look level the user chose (`python3 ../forge/level.py get look`); the
-design part of `/forge-design` normally asked for it and recorded it. No level on record: ask the
-one question of `../forge/levels.md`, also in auto mode, and record the answer with
-`python3 ../forge/level.py set look <n> --said '<their words>'`.
+The build works at the look level on record (`python3 ../forge/level.py get look`); the design part
+of `/forge-design` normally recorded it. None on record: choose it (`../forge/levels.md`, "Choosing
+the level") with `set look <n> --why '<one line>'` and say so; `--said` when the user named one.
 
 - The build lays the base of the level: the design system and what the component specs give at it.
   The motion and 3D of the level, and the dashboards at the dashboard level, are parts of

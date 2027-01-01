@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
-"""The level of a forge skill: how far it goes, from 1 to 5, as the user chose it.
+"""The level of a forge skill: how far it goes, from 1 to 5, as the user chose it or Claude did from the app.
 
 levels.json, next to this script, holds the domains (look, header, dashboard, test, secure) and for each level
 its names in English and Dutch, aliases, a one-line summary, what it includes and the evidence the gate
 asks for; a level includes every level below it. This script shows that table, records the user's choice
-in forge-work/levels.json with their own words and the time (only this script writes it: a temporary
-file, then a rename) and checks the work against it. Run it from the project root. Inside a forge
+in forge-work/levels.json with their own words, or Claude's reason, and the time (only this script writes it: a
+temporary file, then a rename) and checks the work against it. Run it from the project root. Inside a forge
 project (forge-work/state.json is there) a domain never runs below its floor: set raises a lower level
 to it and says so, get and check refuse a lower one on record.
 
 Usage:
     python3 level.py show [DOMAIN] [--nl]            the table, to paste into a question (--nl: in Dutch)
     python3 level.py set DOMAIN LEVEL --said 'niveau 4 graag'       DOMAIN: one domain, or all
+    python3 level.py set DOMAIN LEVEL --why 'a tool used daily'     Claude's own pick, when the user named none
     python3 level.py get DOMAIN                      the chosen number and name      (each takes --json)
     python3 level.py check DOMAIN [--report FILE] [--since TIME]   is the work at the chosen level?
 
 LEVEL: 1 to 5, or a name or alias from the table, English or Dutch, in any letter case; a name that only
-another domain has counts as its number. --said: the user's own words, as typed. check passes when a
+another domain has counts as its number. --said: the user's own words, as typed. --why: one line on why this
+fits the app; never over a level the user gave, and for look, header and dashboard never above 2, 2 and 3:
+motion, depth and 3D beyond that are only ever the user's ask. check passes when a
 level is chosen, FILE has exactly one line `Level: N` for it (`Level: 2 (Name)` too) and each evidence
 pattern up to that level fits a file that holds something: no link, none in node_modules, and with
 --since (the last go) none in forge-work/ older than TIME; or FILE says why, where levels.json allows it.
@@ -24,7 +27,7 @@ pattern up to that level fits a file that holds something: no link, none in node
 Exit codes:
     0  shown, recorded, a level is chosen (get), every check passes (check)
     1  no level chosen yet or one below the floor (get, check: the output says what to ask or do),
-       --said without the user's words (set), the report or the evidence is not at the level (check)
+       --said without the user's words or --why not allowed (set), the work is not at the level (check)
     2  bad usage, a LEVEL the table does not know, a damaged or linked forge-work/levels.json (a link is
        never read), a linked forge-work (nothing written), a FILE that is a link or cannot be read, or a
        broken levels.json next to this script
@@ -32,7 +35,6 @@ Exit codes:
 
 import argparse
 import datetime
-import fnmatch
 import json
 import os
 import re
@@ -40,6 +42,7 @@ import sys
 import unicodedata
 
 import _files  # next to this script: a file in forge-work written whole
+from _find import find  # next to this script: the evidence of a level
 
 TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "levels.json")  # every name and requirement
 RECORD = os.path.join("forge-work", "levels.json")  # the user's choice, in the project
@@ -52,6 +55,7 @@ PLACEHOLDER = re.compile(r"^(<.*>|\{\{.*\}\}|TEXT)$", re.S)  # copied from the d
 TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d\Z")  # as this script writes it
 UNSEEN = re.compile(r"<!--.*?(?:-->|\Z)|^ {0,3}(`{3,}|~{3,}).*?(?:^ {0,3}\1|\Z)", re.S | re.M)  # comments, code
 ABOUT = re.compile(r"(?im)^[ \t>#*_]*level[ \t*_]*:.*$")  # a report's line about the level, decorated or not
+OWN = {"look": 2, "header": 2, "dashboard": 3}  # the highest level Claude picks itself: above it the user asks
 TEXTS, LISTS = ("name", "nl", "summary", "summary_nl"), ("aliases", "includes", "evidence")
 
 
@@ -113,7 +117,7 @@ def load_record(root, table):
             record = json.load(handle)
         for name, entry in record.items():
             if (name not in table or type(entry["level"]) is not int or not 1 <= entry["level"] <= 5
-                    or not spoken(entry["said"]) or not TIME.match(entry["at"])
+                    or not spoken(entry["said"]) or entry.get("by", "claude") != "claude" or not TIME.match(entry["at"])
                     or not datetime.datetime.fromisoformat(entry["at"])):
                 raise ValueError("%r is not a domain with a level from 1 to 5, the user's words and a time" % name)
     except (OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError) as error:
@@ -135,23 +139,6 @@ def save(root, record):
     ignore = [] if os.path.lexists(os.path.join(folder, ".gitignore")) else [(".gitignore", IGNORE)]
     for name, body in ignore + [("levels.json", text)]:
         _files.write_whole(folder, name, body, newline="\n")
-
-
-def find(folder, parts, since=None, shown=""):
-    """The first file below FOLDER that the pattern PARTS fits (** is any folders, also none, never a .hidden one),
-    holding something and, in forge-work/, not older than SINCE: its path, or None. No link, node_modules, 30+ deep."""
-    found = find(folder, parts[1:], since, shown) if parts[0] == "**" and len(parts) > 1 else None  # ** as none
-    for name in [] if found or not os.path.isdir(folder) else sorted(os.listdir(folder)):
-        path = os.path.join(folder, name)
-        if os.path.islink(path) or name == "node_modules" or not fnmatch.fnmatch(name, parts[0].replace("**", "[!.]*")):
-            continue
-        if os.path.isdir(path) and (parts[0] == "**" or len(parts) > 1) and shown.count("/") < 30:
-            found = find(path, parts if parts[0] == "**" else parts[1:], since, shown + name + "/")
-        elif len(parts) == 1 and os.path.isfile(path) and os.path.getsize(path):  # a run's record: of this run
-            found = shown + name if shown[:11] != "forge-work/" or os.path.getmtime(path) >= (since or 0) else None
-        if found:
-            break
-    return found
 
 
 def report_says(root, name, row):
@@ -177,8 +164,9 @@ def chosen(table, root, name):
     entry = load_record(root, table).get(name)
     low = table[name].get("floor", 1) if os.path.lexists(os.path.join(root, STATE)) else 1
     if not entry:
-        return None, None, ("No level chosen for {0} yet: ask the user. python3 level.py show {0} shows the choices. "
-                            "Then record the answer: level.py set {0} LEVEL --said '<their words>'".format(name))
+        return None, None, ("No level on record for {0}: choose it from the app (forge/levels.md, Choosing the level) "
+                            "and run level.py set {0} LEVEL --why '<one line>', or --said '<their words>' when the "
+                            "user named one".format(name))
     return entry, table[name]["levels"][entry["level"] - 1], None if entry["level"] >= low else (
         "{0} is on record at level {1}, and inside a forge project it never runs below {2}. Record it again, and "
         "tell the user: level.py set {0} {2} --said '<their words for it>'".format(name, entry["level"], low))
@@ -199,24 +187,33 @@ def cmd_show(table, root, args):
 
 def cmd_set(table, root, args):
     """set: record the level of one domain, or of all, with the user's words and the time."""
-    words, names = args.said.strip(), list(table) if args.domain == "all" else [args.domain]
+    own, names = args.why is not None, list(table) if args.domain == "all" else [args.domain]
+    words = (args.why if own else args.said).strip()
     if not spoken(words):
-        print("REFUSED: --said needs the user's own words for this level, as they typed them in this chat. "
-              "No level given yet: ask them, with the table of level.py show.")
+        print("REFUSED: --said needs the user's own words for this level, as they typed them in this chat; "
+              "--why needs your reason in one line.")
         return 1
     level, record, notes = resolve(table, names, args.level), load_record(root, table), []
     at, inside = datetime.datetime.now().astimezone().isoformat(timespec="seconds"), os.path.lexists(
         os.path.join(root, STATE))
+    mine = [name for name in names if name in record and "by" not in record[name]]  # the user's own stays
+    refused = own and [name for name in names if level > OWN.get(name, 5) or name in mine]
+    if refused:
+        print("REFUSED: --why cannot set %s: the user's own level stands, and above look 2, header 2 or dashboard 3 "
+              "only the user asks (--said their words)." % ", ".join(refused))
+        return 1
     for name in names:
-        record[name] = {"level": max(level, table[name].get("floor", 1) if inside else 1), "said": words, "at": at}
+        record[name] = {"level": max(level, table[name].get("floor", 1) if inside else 1), "said": words, "at": at,
+                        **({"by": "claude"} if own else {})}
         if record[name]["level"] != level:
             notes.append("Note: %s was asked at level %d and is on record at %d: inside a forge project it never "
                          "runs below that. Tell the user." % (name, level, record[name]["level"]))
     save(root, {name: record[name] for name in table if name in record})
     done = {name: dict(record[name], name=table[name]["levels"][record[name]["level"] - 1]["name"]) for name in names}
     print(json.dumps({"recorded": done, "notes": notes}, indent=2) if args.json else "\n".join([
-        "Recorded in %s: %s. The user said: %s" % (RECORD, ", ".join(
-            "%s %d %s" % (name, entry["level"], entry["name"]) for name, entry in done.items()), json.dumps(words))]
+        "Recorded in %s: %s. %s: %s" % (RECORD, ", ".join(
+            "%s %d %s" % (name, entry["level"], entry["name"]) for name, entry in done.items()),
+            "Your pick (tell the user; their words change it)" if own else "The user said", json.dumps(words))]
         + notes))
     return 0
 
@@ -229,8 +226,8 @@ def cmd_check(table, root, args):
         print(json.dumps(dict(entry or {"level": None}, domain=name, name=top and top["name"], problem=problem),
                          indent=2) if args.json else problem or "%d %s" % (entry["level"], top["name"]))
         return 1 if problem else 0
-    checks = [(False, problem, [])] if problem else [(True, "%s is at level %d %s: the user said %s" % (
-        name, entry["level"], top["name"], json.dumps(entry["said"])), [])]
+    checks = [(False, problem, [])] if problem else [(True, "%s is at level %d %s: %s %s" % (name, entry["level"],
+        top["name"], "picked by Claude because" if "by" in entry else "the user said", json.dumps(entry["said"])), [])]
     if args.report and not problem:
         text, check = report_says(root, args.report, top)
         checks.append(check)
@@ -278,7 +275,9 @@ def main(argv=None):
             command.add_argument("--json", action="store_true", help="print machine-readable JSON")
         commands.choices["show"].add_argument("--nl", action="store_true", help="in Dutch")
         commands.choices["set"].add_argument("level", metavar="LEVEL", help="1 to 5, or a name in English or Dutch")
-        commands.choices["set"].add_argument("--said", required=True, metavar="TEXT", help="the user's own words")
+        words = commands.choices["set"].add_mutually_exclusive_group(required=True)
+        words.add_argument("--said", metavar="TEXT", help="the user's own words")
+        words.add_argument("--why", metavar="TEXT", help="Claude's reason, when the user named no level")
         commands.choices["check"].add_argument("--report", metavar="FILE", help="the report, with one line `Level: N`")
         commands.choices["check"].add_argument("--since", metavar="TIME", type=datetime.datetime.fromisoformat)
         args = parser.parse_args(argv)

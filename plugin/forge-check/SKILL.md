@@ -36,8 +36,8 @@ Read `../forge/rules.md` once per session. In short:
 
 Also for this skill:
 
-- **The level is the user's.** test and secure go exactly as deep as the level on record: never
-  less, never more (`../forge/rules.md` section 10). No level: ask the one question below.
+- **The level decides the depth.** test and secure go exactly as deep as the level on record: never
+  less, never more (`../forge/rules.md` section 10). No level: choose it from the app, never ask.
 - **A fix the user cannot see has not happened.** When a fix changes what the user sees, show it on
   their own local address, with proof (`../forge/rules.md` section 9, and "Show the result" below).
 
@@ -74,11 +74,9 @@ every step. The full tables are in `../forge/levels.md`, the data in `../forge/l
 1. `python3 ../forge/level.py get test` (or `get secure`) prints the number and the name.
 2. A level in the user's request ("a quick test", "grondig", "level 4") is recorded at once:
    `python3 ../forge/level.py set test 4 --said '<their words>'`.
-3. Exit 1 and no level in the request: ask ONE question, "How far should I go with testing?" or
-   "How far should I go with the security check?" (Dutch: "Hoe ver moet ik gaan met testen?",
-   "... met de beveiligingscontrole?"), with the lines `python3 ../forge/level.py show test` (or
-   `show secure`, `--nl` in Dutch) prints. test and secure have no examples, so no line about the
-   gallery. Record the answer with `set`, in the user's words. Asked in auto mode too.
+3. Exit 1 and no level in the request: choose it from what the app holds (`../forge/levels.md`,
+   "Choosing the level": money and personal data go deeper), `set test 3 --why '<one line>'`, say it
+   in one line and go on. No question.
 4. Do exactly what that level asks. The report says it in one line of its own, `Level: 3` or
    `Level: 3 (Standard)`, and `python3 ../forge/level.py check test --report forge-work/test-plan.md`
    (secure: `check secure --report forge-work/security.md`) must exit 0.

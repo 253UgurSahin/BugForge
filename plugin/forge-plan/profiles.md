@@ -1,18 +1,18 @@
 # Stack profiles
 
-The one reference for the four stack profiles and the PWA toggle, used by `/forge-plan`, `/forge-build`
-(build and pack), `/forge-check` and `/forge-design`. Everything runs in the user's own compose stack.
+The stack profiles and the PWA toggle, for `/forge-plan`, `/forge-build`, `/forge-check` and `/forge-design`.
 
-**Versions checked 27 October 2026** (stable or LTS, and the image tags of `/forge-build pack`), three
-0.187 on 10 November 2026. Recheck after three months: `npm view next version`, `npm view three
-version`, `pip index versions django`, `composer show -a laravel/framework`.
+**Versions checked 27 October 2026** (stable or LTS, and the image tags of `/forge-build pack`), three 0.187 on
+10 November 2026. Recheck after three months: `npm view next version`, `npm view three version`, `pip index
+versions django`, `composer show -a laravel/framework`.
 
 ## How to pick a profile
 
 Ask only what the user has not already told you, one question at a time:
 
 1. Is there an existing codebase? Use the profile `python3 ../forge-check/detect.py .` names: forge
-   does not move an app to another stack. It names `none` (Rails, Flask, ...): stop and tell the user.
+   does not move an app to another stack. It names `none` (Rails, Flask, ...), or none of the four fits the needs:
+   `Profile: other`: the stack's own installer, your own Dockerfile and compose file; composecheck.py and packcheck.py pass.
 2. Does whoever maintains it know PHP, Python or TypeScript already? Prefer that one.
 3. Does it need accounts, a database, payments or emails? If not: static.
 4. Should people install it on their phone or use it offline? Then `PWA: yes`. Offline, the server

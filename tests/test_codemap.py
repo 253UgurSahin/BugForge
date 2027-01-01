@@ -1,0 +1,174 @@
+"""Tests for forge-map's codemap.py: what goes on the map, what is kept on a rebuild and when it is stale."""
+
+import contextlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _load import load, symlink  # noqa: E402
+
+codemap = load("forge-map", "codemap")
+reads = sys.modules["_mapread"]
+
+
+class Project(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.write("src/booking.py", '"""Books a slot and refuses a double booking."""\n\ndef book(slot):\n    pass\n')
+        self.write("src/plain.js", "export function total() {}\n")
+
+    def write(self, path, text):
+        full = os.path.join(self.root, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def read(self, path):
+        with open(os.path.join(self.root, path), encoding="utf-8") as handle:
+            return handle.read()
+
+    def edit(self, path, old, new):
+        text = self.read(path)
+        self.assertIn(old, text)
+        self.write(path, text.replace(old, new, 1))
+
+    def run_map(self, command, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = codemap.main([command, self.root, *args])
+        return code, out.getvalue() + err.getvalue()
+
+    def fill(self):
+        """Every ? of the map answered, as Claude does in Step 3."""
+        folder = os.path.join(self.root, "docs", "map")
+        for name in os.listdir(folder):
+            if name.endswith(".md"):
+                path = "docs/map/" + name
+                self.write(path, self.read(path).replace("| ? |", "| filled in |").replace("| ? | ? |", "| a | b |")
+                           .replace("| filled in | ? |", "| filled in | b |").replace("\n?\n", "\nA booking app.\n")
+                           .replace("- ?", "- money is cents").replace("| ? |", "| filled in |"))
+
+
+class BuildTests(Project):
+    def test_a_build_writes_the_index_the_areas_and_the_state(self):
+        code, out = self.run_map("build")
+        self.assertEqual(code, 0, out)
+        area = self.read("docs/map/src.md")
+        self.assertIn("| `src/booking.py` | Books a slot and refuses a double booking. | book |", area)
+        self.assertIn("| `src/plain.js` | ? | total |", area)
+        self.assertIn("[src](src.md)", self.read("docs/map/MAP.md"))
+        self.assertIn("src/plain.js", json.loads(self.read("docs/map/map.json"))["files"])
+
+    def test_check_needs_a_map_and_every_line_filled_in(self):
+        self.assertEqual(self.run_map("check")[0], 1)
+        self.assertFalse(os.path.exists(os.path.join(self.root, "docs")), "check writes nothing")
+        self.run_map("build")
+        code, out = self.run_map("check")
+        self.assertEqual(code, 1)
+        self.assertIn("still say ?", out)
+        self.fill()
+        code, out = self.run_map("check")
+        self.assertEqual(code, 0, out)
+
+    def test_written_sentences_are_kept_and_marked_when_the_file_changes(self):
+        self.run_map("build")
+        self.edit("docs/map/src.md", "| `src/plain.js` | ? |", "| `src/plain.js` | Adds up the order. |")
+        self.edit("docs/map/MAP.md", "## What this is\n\n?", "## What this is\n\nMy own words.")
+        self.run_map("build")
+        self.assertIn("| Adds up the order. |", self.read("docs/map/src.md"))
+        self.assertIn("My own words.", self.read("docs/map/MAP.md"))
+        self.write("src/plain.js", "export function total(vat) {}\n")
+        code, out = self.run_map("check")
+        self.assertEqual(code, 1)
+        self.assertIn("changed (1): src/plain.js", out)
+        self.run_map("build")
+        self.assertIn("| (check) Adds up the order. |", self.read("docs/map/src.md"))
+        self.assertIn("marked (check)", self.run_map("check")[1])
+
+    def test_a_sentence_from_the_file_follows_the_file(self):
+        self.run_map("build")
+        self.write("src/booking.py", '"""Books and cancels."""\n')
+        self.run_map("build")
+        self.assertIn("| Books and cancels. |", self.read("docs/map/src.md"))
+
+    def test_added_and_removed_files_and_an_area_that_is_gone(self):
+        self.write("web/page.ts", "// The start page.\n")
+        self.run_map("build")
+        shutil.rmtree(os.path.join(self.root, "web"))
+        self.write("src/new.py", "def f():\n    pass\n")
+        out = self.run_map("check")[1]
+        self.assertIn("new (1): src/new.py", out)
+        self.assertIn("gone (1): web/page.ts", out)
+        self.run_map("build")
+        self.assertFalse(os.path.exists(os.path.join(self.root, "docs", "map", "web.md")))
+
+    def test_infrastructure_and_commands_without_values_of_secrets(self):
+        self.write("docker-compose.yml", "services:\n  app:\n    build: .\n    ports:\n      - \"8080:80\"\n"
+                                         "  db:\n    image: postgres:17\n")
+        self.write("Dockerfile", "FROM node:24-alpine\nEXPOSE 3000\n")
+        self.write(".env.example", "DATABASE_URL=\nSTRIPE_KEY=change-me\n")
+        self.write(".env", "STRIPE_KEY=not-a-real-value-98765\n")
+        self.write("package.json", '{"scripts": {"dev": "vite", "test": "vitest"}}')
+        self.run_map("build")
+        infra = self.read("docs/map/infra.md")
+        self.assertIn("| app | built here | 8080:80 |", infra)
+        self.assertIn("| db | postgres:17 |  |", infra)
+        self.assertIn("From: node:24-alpine. Exposes: 3000.", infra)
+        self.assertIn("DATABASE_URL, STRIPE_KEY", infra)
+        self.assertIn("- `npm run dev`", self.read("docs/map/MAP.md"))
+        everything = "".join(self.read("docs/map/" + name) for name in os.listdir(os.path.join(self.root, "docs/map")))
+        self.assertNotIn("98765", everything)
+        self.assertNotIn("`.env`", everything)
+
+    def test_a_big_area_is_split_and_routes_are_named(self):
+        for number in range(70):
+            self.write("app/Models/M%d.php" % number, "<?php\nclass M%d {}\n" % number)
+        self.write("app/Http/routes.php", "<?php\nRoute::get('/bookings', 'x');\n")
+        self.run_map("build")
+        self.assertIn("[app/Models](app--Models.md)", self.read("docs/map/MAP.md"))
+        self.assertIn("GET /bookings", self.read("docs/map/app--Http.md"))
+
+    def test_json_and_bad_input(self):
+        code, out = self.run_map("check", "--json")
+        self.assertEqual((code, json.loads(out)["ok"]), (1, False))
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(codemap.main(["build", os.path.join(self.root, "nowhere")]), 2)
+        self.write("docs/map/map.json", "{")
+        self.assertEqual(self.run_map("build")[0], 2)
+
+    def test_a_linked_map_folder_is_never_written(self):
+        other = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, other, True)
+        os.makedirs(os.path.join(self.root, "docs"))
+        symlink(self, other, os.path.join(self.root, "docs", "map"))
+        self.assertEqual(self.run_map("build")[0], 2)
+        self.assertEqual(os.listdir(other), [])
+
+
+class ReadTests(unittest.TestCase):
+    def test_what_a_file_says_about_itself(self):
+        for path, text, said in [
+            ("a.ts", "// eslint-disable\n// Sends the reminders.\n", "Sends the reminders."),
+            ("a.php", "<?php\n\nnamespace App;\n\n/**\n * One booking | slot.\n */\n", "One booking / slot."),
+            ("SKILL.md", "---\nname: x\ndescription: >-\n  Maps the\n  code. Use when.\n---\n# x\n", "Maps the code."),
+            ("a.md", "# Title here\n", "Title here"),
+            ("a.css", "body { color: red; }\n", ""),
+        ]:
+            with self.subTest(path=path):
+                self.assertEqual(reads.says(path, text), said)
+
+    def test_next_routes_and_secret_files(self):
+        self.assertEqual(reads.defines("src/app/(shop)/cart/page.tsx", ""), "page /cart")
+        for path in (".env", "a/.env.production", "key.pem", "auth.json"):
+            self.assertTrue(reads.SECRET.search(path), path)
+        self.assertFalse(reads.SECRET.search(".env.example"))
+
+
+if __name__ == "__main__":
+    unittest.main()

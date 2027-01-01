@@ -2,10 +2,14 @@
 
 How far a forge skill goes. One scale, 1 to 5, in five domains: look, header, dashboard, test and secure.
 A level includes everything below it and adds to it: it never drops a section, a chapter or an
-effect of the level below, and never puts a plainer one in its place. The user picks the level, by
-number or by name, in English or Dutch. No skill picks one for them, and none works at a level that
-was not given. A level is a promise in both directions: never less than it asks, and never more
-(`../forge/rules.md` section 10).
+effect of the level below, and never puts a plainer one in its place. The user may name a level, by
+number or by name, in English or Dutch; when they name none, Claude chooses it from the app ("Choosing
+the level", below) and says which in one line. A level is a promise in both directions: never less than
+it asks, and never more (`../forge/rules.md` section 10).
+
+**A level is not quality.** Design, research and code are done as well as they can be at every level.
+The look level only says how much moves and how deep it goes; level 1 is a finished, professional
+product, and level 5 on a bad layout is still a bad layout.
 
 - The data: `../forge/levels.json`, the one place for every name, alias, summary and requirement.
 - The script: `../forge/level.py` shows the tables, records the choice and checks the work against it.
@@ -159,8 +163,8 @@ python3 ../forge/level.py set all 3 --said 'alles op 3'
 - The level is 1 to 5, or a name or alias from the tables above, in any letter case. It is one
   scale, so a name of another domain counts as its number: `set all showpiece` records 4 for every
   domain, which is Thorough for test and secure.
-- `--said` holds the user's own words, as they typed them. Without them, or with a placeholder,
-  level.py refuses. Never record a level the user did not give, and never raise or lower one yourself.
+- `--said` holds the user's own words, as they typed them; `--why` your one-line reason when they named
+  no level. Never put your own reason under `--said`, and never raise or lower a level the user gave.
 - Setting one domain keeps the others. Setting a domain again replaces it: the user may change
   their mind at any time.
 - Inside a forge project `set` raises a secure level below 3 to 3, and a test level 1 to 2, and
@@ -169,10 +173,11 @@ python3 ../forge/level.py set all 3 --said 'alles op 3'
 ## Reading and checking a level
 
 - `python3 ../forge/level.py get look` prints the number and the name, such as `4 Showpiece`.
-  Exit 1: no level chosen yet, so ask the question below; or secure or test is on record below its
+  Exit 1: none on record yet, so choose it as above; or secure or test is on record below its
   floor in a forge project, and the message gives the command that records it again.
 - Scripts that need the level take `--level N` or `--level auto`. Auto reads the record; with no
-  record they stop with exit 2 and "ask the user". There is never a silent default.
+  record they stop with exit 2 and say how to record one. A level is never a silent default: it is
+  written down and said.
 - The report of the work says which level it was done at, in exactly one line: `Level: 4` or
   `Level: 4 (Showpiece)`. The name, in English or Dutch, must be the one of that level.
 - `python3 ../forge/level.py check secure --report forge-work/security.md` passes (exit 0) when a
@@ -191,16 +196,35 @@ python3 ../forge/level.py set all 3 --said 'alles op 3'
   launch and improve; and from look level 4, or dashboard level 5, a scene's s1 to s6 at 1440.
 - Exit 2 from any command: it could not run. Show the user the message as it is.
 
-## The one question
+## Choosing the level
 
-No level in the request: ask, once, before the work starts. Also in auto mode, because taste and
-depth are the user's. One question, with the table of `level.py show` and where the examples are.
+The user is not asked to choose. In this order:
 
-For one domain. The first line is "How far should I go with the look?", "... with the dashboard?",
-"... with testing?" or "... with the security check?". The table is what
-`python3 ../forge/level.py show look` prints. The last line is for look only: the dashboard has no
-examples yet, and test and secure have none. For the look, one more line offers the header on its own
-(the header section above); record its answer with `set look` and `set header`.
+1. **They named one** ("niveau 4", "showpiece", "a quick test"): record it with their words, `--said`.
+2. **They did not**: choose from what the analysis found, and record it with your reason:
+   `python3 ../forge/level.py set look 2 --why 'a booking tool used daily: calm and fast'`.
+3. Say it in one line where it matters ("I take look 2: a tool people use daily. Say 3 for more depth
+   and scroll effects, or 4 or 5 for a 3D scene."), and go on. Do not wait for an answer.
+
+| part | choose | when |
+| --- | --- | --- |
+| look | 1 | internal tools, admin screens, forms used all day, anything where speed and reading come first |
+| look | 2 | the default: products people use, sites that have to win someone over |
+| header | 2 at most | only when one header should stand out from calm screens |
+| dashboard | 1 / 2 / 3 | 1: a few numbers to glance at; 2: someone decides something weekly from them; 3: they dig into the rows behind them |
+| test | 2 / 3 / 4 | 2: a site or a personal tool; 3: accounts or other people's data; 4: money, health or children's data |
+| secure | 3 / 4 | 3: always the floor in a project; 4: accounts with personal data, or payments (needs a running app) |
+
+**Look 3, 4 and 5 are never your pick.** Scroll storytelling, tilting cards, a 3D scene and a 3D
+journey are only built when the user asks for them in words: a level, "3D", "showpiece", "cinematic",
+"animated". "Make it beautiful", "professional", "high quality" and "modern" ask for better design, not
+for a higher level. level.py refuses `--why` above look 2, header 2 and dashboard 3, and over a level
+the user gave.
+
+## When the user asks what the levels are
+
+Nobody is asked to pick. When the user wants to see the choices, show the table of `python3
+../forge/level.py show <part>` (in Dutch `--nl`), in one of these frames:
 
 ```text
 How far should I go with the look? Pick a level from 1 to 5, by its number or its name.
@@ -216,9 +240,6 @@ Examples of every look level are in the BugForge repo: the gallery in its README
 Only a striking header and calm, clear screens? Say for example "look 2, header 4".
 ```
 
-In Dutch. The first line is "Hoe ver moet ik gaan met het uiterlijk?", "... met het dashboard?",
-"... met testen?" or "... met de beveiligingscontrole?". The table is `show look --nl`.
-
 ```text
 Hoe ver moet ik gaan met het uiterlijk? Kies een niveau van 1 tot 5, met het cijfer of de naam.
 
@@ -233,18 +254,12 @@ Voorbeelden van elk niveau van het uiterlijk staan in de BugForge-repo: de galer
 Alleen een opvallende kop en rustige, duidelijke schermen? Zeg bijvoorbeeld "look 2, kop 4".
 ```
 
-`/forge` asks once at the start, for the parts the request left open: the table of `show <domain>`
-for each of them (`show` with no domain when the request gave no level; in Dutch add `--nl`), under
-one of these lines, which names only those domains:
+For the whole project, `show` with no part, under:
 
 ```text
 How far should I go, from 1 to 5? One level for everything, or one for each part: look, dashboard, test, secure.
 Hoe ver moet ik gaan, van 1 tot 5? Een niveau voor alles, of een per onderdeel: look, dashboard, test, secure.
 ```
-
-Record the request's own level first (`set <domain>`; `set all` for one with no domain), then the
-answer, with the user's words: `set all` only when the request gave no level, else `set <domain>` for
-each one asked, so a look level from the request stays as the user gave it.
 
 ## The record
 

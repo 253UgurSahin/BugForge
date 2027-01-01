@@ -1,15 +1,17 @@
 ---
 name: forge-research
 description: >-
-  Gets to know an app and its market before anything is built. Two parts.
+  Finds out what has to be known before anything is designed or built. Three
+  parts. study answers who uses it, what good looks like, the rules that
+  apply and what technology it needs, with dated sources.
   recon maps an existing app from its public pages and the user's own account:
   screens, flows, components, data model and a feature list, with reference
   screenshots. compare puts 2 to 5 competitors side by side: features, prices,
   positioning, and what their users complain about and miss, ranked from
   collected reviews, ending in a fix plan and angles. Reads at human speed and
   only what any visitor may read; never another app's code. Writes
-  forge-work/recon.md, features.csv and compare.md. Use at the start of a clone
-  or idea project, or when the user says "map this app", "how does X work",
+  forge-work/recon.md, features.csv and compare.md. Use at the start of a project, or when
+  the user says "research this", "do the research", "onderzoek dit", "map this app", "how does X work",
   "what features does it have", "compare competitors", "what do users hate
   about X", "market research", "find the gap", "breng deze app in kaart" or
   "vergelijk met de concurrentie".
@@ -17,8 +19,8 @@ description: >-
 
 # forge-research
 
-Gets to know an app and its market before anything is built. Two parts, each with its own steps
-file. Both read other people's apps, so everything here is passive: what any visitor may see.
+Finds out what has to be known before anything is designed or built. Three parts, each with its own steps
+file. Reading other people's apps and pages is passive: what any visitor may see.
 
 ## Ground rules
 
@@ -47,6 +49,7 @@ Also for this skill:
 
 | part | what it does | steps | writes |
 | --- | --- | --- | --- |
+| study | the users, the job, what good looks like, the rules of the field, what technology it needs; dated sources and confidence | `../forge-research/steps/study.md` | `forge-work/study.md` |
 | recon | maps one app: screens, flows, components, data model, features, and its look as a mood | `../forge-research/steps/recon.md` | `forge-work/recon.md`, `features.csv`, `screens/`, `original-text/` |
 | compare | 2 to 5 competitors side by side, what their users hate and miss, and what each one looks like | `../forge-research/steps/compare.md` | `forge-work/compare.md`, `reviews.csv`, `feedback.md` |
 
@@ -56,6 +59,7 @@ steps file.
 
 ## Which part
 
+- A new idea, "research", "what do we need to know", "onderzoek": **study**. `/forge` runs it before the plan.
 - A URL of an app to rebuild, "map this app", "how does it work", "breng in kaart": **recon**.
 - "Compare", "competitors", "what do users complain about", "find the gap", "concurrentie": **compare**.
 - `/forge` in clone mode runs recon, then compare (the user may skip compare). Idea mode: compare

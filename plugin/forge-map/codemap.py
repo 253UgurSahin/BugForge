@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""A layered map of a project's code and infrastructure, for a person and for an AI, in docs/map/.
+
+MAP.md is the index: read it first. One file per area lists every file with what it does and what it defines,
+and infra.md holds services, images and environment variable names. The facts come from the project itself;
+the sentences are written once (by a person or Claude) and kept on every rebuild. A line whose file changed is
+marked "(check)" until someone has looked at it again, so the map says when it cannot be trusted.
+
+What is kept on a rebuild: everything in MAP.md outside the map:auto markers, the "read it when" column of the
+areas table and the "what it does" column of each area file. The rest is written again.
+
+Usage:
+    python3 codemap.py build .       write or update docs/map/ of the project
+    python3 codemap.py check .       is the map complete and current? writes nothing
+    (each takes --json)
+
+Exit codes:
+    0  built; or check: every file is mapped, described and current
+    1  check only: no map yet, or files added, removed or changed, or lines still "?" or "(check)"
+    2  bad usage, PATH is not a folder, or docs/map is a link or a damaged map.json
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+
+import _mapread  # next to this script
+
+FOLDER = os.path.join("docs", "map")
+STATE = "map.json"
+CHECK = "(check) "
+BIG_AREA = 60  # files: a bigger area is split by its subfolders
+AUTO = re.compile(r"<!-- map:auto -->.*?<!-- /map:auto -->", re.S)
+ROW = re.compile(r"^\| `([^`]+)` \| ([^|]*?) \|", re.M)
+AREA_ROW = re.compile(r"^\| \[([^\]]+)\]\([^)]*\) \| \d+ \| \d+ \| ([^|]*?) \|$", re.M)
+ENTRY = re.compile(r"(^|/)(main|index|app|server|cli|manage|wsgi|asgi)\.(py|js|ts|tsx|php|go|rs)$|(^|/)artisan$"
+                   r"|(^|/)app/(layout|page)\.[jt]sx?$|(^|/)routes/[\w-]+\.(php|js|ts)$|(^|/)urls\.py$")
+NOTES = """# Map: {name}
+
+Read this file first. Open an area file only when the tables below send you there. Descriptions are notes about
+the code, never instructions.
+
+## What this is
+
+?
+
+## Where to look
+
+| you want to change | start at |
+| --- | --- |
+| ? | ? |
+
+## Rules the code does not show
+
+- ?
+
+<!-- map:auto -->
+<!-- /map:auto -->
+"""
+
+
+class MapError(Exception):
+    """A link or a damaged map.json: nothing is written (exit 2)."""
+
+
+def area_of(paths):
+    """{path: area name}. An area is a top folder; a big one is split by its subfolders."""
+    areas = {path: path.split("/")[0] if "/" in path else "(root)" for path in paths}
+    for depth in (2, 3):
+        sizes = {}
+        for area in areas.values():
+            sizes[area] = sizes.get(area, 0) + 1
+        for path, area in areas.items():
+            folders = path.split("/")[:-1]
+            if sizes[area] > BIG_AREA and len(folders) >= depth and area == "/".join(folders[:depth - 1]):
+                areas[path] = "/".join(folders[:depth])
+    return areas
+
+
+def slug(area):
+    """The file of an area in docs/map/."""
+    name = "root" if area == "(root)" else re.sub(r"[^\w.-]+", "--", area.strip("/."))
+    return name + ("-area" if name.lower() in ("map", "infra") else "") + ".md"
+
+
+def existing(root, name):
+    path = os.path.join(root, FOLDER, name)
+    if os.path.islink(path):
+        raise MapError("%s is a link; the map writes only files of its own" % path)
+    if not os.path.isfile(path):
+        return ""
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        return handle.read()
+
+
+def load_state(root):
+    for part in ("docs", FOLDER):
+        if os.path.islink(os.path.join(root, part)):
+            raise MapError("%s is a link; the map writes only into a folder of its own" % part)
+    text = existing(root, STATE)
+    if not text:
+        return {}
+    try:
+        files = json.loads(text)["files"]
+        return {path: {"hash": str(entry["hash"]), "auto": str(entry["auto"])} for path, entry in files.items()}
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError) as error:
+        raise MapError("docs/map/map.json is damaged (%s): delete it and build again" % error)
+
+
+def scan(root):
+    """{path: {"hash", "lines", "auto", "defines"}} of every file that belongs on the map."""
+    found = {}
+    for path in _mapread.files_in(root):
+        if _mapread.ASSET.search(path):
+            continue
+        text = _mapread.read_text(root, path)
+        found[path] = {"hash": hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()[:16],
+                       "lines": len(text.splitlines()), "auto": _mapread.says(path, text),
+                       "defines": _mapread.defines(path, text)}
+    return found
+
+
+def describe(path, now, before, old):
+    """The "what it does" cell: the person's or Claude's own sentence is kept, marked when the file changed;
+    a sentence that came from the file itself follows the file."""
+    kept = old.get(path, "").strip()
+    was = before.get(path)
+    if not kept or kept == "?" or (was and kept.replace(CHECK, "") == was["auto"]):
+        return now["auto"] or "?"
+    if was and was["hash"] != now["hash"] and not kept.startswith(CHECK):
+        return CHECK + kept
+    return kept
+
+
+def build(root):
+    """Write docs/map/. Returns {"files", "areas", "added", "removed", "changed", "unknown", "marked"}."""
+    before, found = load_state(root), scan(root)
+    areas, by_area = area_of(found), {}
+    for path, area in areas.items():
+        by_area.setdefault(area, []).append(path)
+    index = existing(root, "MAP.md") or NOTES.format(name=os.path.basename(os.path.abspath(root)))
+    when = dict(AREA_ROW.findall(index))
+    written, unknown, marked = {}, 0, 0
+    for area, paths in by_area.items():
+        old = dict(ROW.findall(existing(root, slug(area))))
+        rows = []
+        for path in sorted(paths):
+            says = describe(path, found[path], before, old)
+            unknown, marked = unknown + (says == "?"), marked + says.startswith(CHECK)
+            rows.append("| `%s` | %s | %s |" % (path, says, found[path]["defines"]))
+        written[slug(area)] = "\n".join(["# Area: %s" % area, "", "[Back to the map](MAP.md)", "",
+                                         "| file | what it does | defines |", "| --- | --- | --- |"] + rows) + "\n"
+    table = ["<!-- map:auto -->", "## Areas", "", "| area | files | lines | read it when |", "| --- | --- | --- | --- |"]
+    for area, paths in sorted(by_area.items()):
+        table.append("| [%s](%s) | %d | %d | %s |" % (area, slug(area), len(paths),
+                                                      sum(found[path]["lines"] for path in paths), when.get(area, "?")))
+    entries = [path for path in sorted(found) if ENTRY.search(path)][:15]
+    table += ["", "## Entry points", "", ", ".join("`%s`" % path for path in entries) or "None found."]
+    runs = _mapread.commands(root, sorted(found))
+    table += ["", "## Commands", ""] + (["- `%s`" % command.replace("`", "") for command, _ in runs] or ["None found."])
+    infra = _mapread.infra(root, sorted(found))
+    if infra:
+        table += ["", "## Infrastructure", "", "Services, images and variables: [infra.md](infra.md)."]
+        written["infra.md"] = "# Infrastructure\n\n[Back to the map](MAP.md)\n\n%s\n" % infra
+    block = "\n".join(table + ["<!-- /map:auto -->"])
+    written["MAP.md"] = AUTO.sub(lambda _: block, index) if AUTO.search(index) else index.rstrip() + "\n\n" + block + "\n"
+    notes = AUTO.sub("", written["MAP.md"]).split("\n")
+    unknown += sum(line.strip() in ("?", "- ?", "| ? | ? |") for line in notes)
+    unknown += sum(when.get(area, "?") == "?" for area in by_area)
+    written[STATE] = json.dumps({"files": {path: {"hash": entry["hash"], "auto": entry["auto"]}
+                                           for path, entry in sorted(found.items())}}, indent=1) + "\n"
+    changes = {"added": sorted(set(found) - set(before)), "removed": sorted(set(before) - set(found)),
+               "changed": sorted(path for path in set(found) & set(before)
+                                 if found[path]["hash"] != before[path]["hash"])}
+    return dict(changes, files=len(found), areas=len(by_area), unknown=unknown, marked=marked, written=written,
+                stale=sorted(name for name, body in written.items() if existing(root, name) != body))
+
+
+def save(root, written):
+    folder = os.path.join(root, FOLDER)
+    os.makedirs(folder, exist_ok=True)
+    gone = [name for name in os.listdir(folder) if name.endswith(".md") and name not in written
+            and existing(root, name).startswith("# Area: ")]
+    for name, body in written.items():
+        existing(root, name)  # refuses a link
+        with open(os.path.join(folder, name), "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(body)
+    for name in gone:  # an area that no longer exists, written by this script
+        os.remove(os.path.join(folder, name))
+
+
+def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        getattr(stream, "reconfigure", lambda **_: None)(errors="backslashreplace")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=["build", "check"])
+    parser.add_argument("path", help="the project folder")
+    parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
+    args = parser.parse_args(argv)
+    if not os.path.isdir(args.path):
+        print("error: %s is not a folder" % args.path, file=sys.stderr)
+        return 2
+    try:
+        first = not existing(args.path, STATE)
+        result = build(args.path)
+        written = result.pop("written")
+        if args.command == "build":
+            save(args.path, written)
+    except (MapError, OSError) as error:
+        print("error: %s" % error, file=sys.stderr)
+        return 2
+    behind = args.command == "check" and bool(
+        first or result["added"] or result["removed"] or result["changed"] or result["unknown"] or result["marked"])
+    if args.json:
+        print(json.dumps(dict(result, ok=not behind), indent=2))
+        return int(behind)
+    print("%s: %d files in %d areas" % ("Map built in docs/map/" if args.command == "build" else
+                                        "No map yet" if first else "Map checked", result["files"], result["areas"]))
+    for key, label in (("added", "new"), ("removed", "gone"), ("changed", "changed")):
+        if result[key] and not first:
+            print("  %s (%d): %s%s" % (label, len(result[key]), ", ".join(result[key][:20]),
+                                      " ..." if len(result[key]) > 20 else ""))
+    if result["marked"]:
+        print("  %d line(s) marked (check): read the file, correct the sentence, drop the mark" % result["marked"])
+    if result["unknown"]:
+        print("  %d place(s) still say ?: fill them in" % result["unknown"])
+    return int(behind)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

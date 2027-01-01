@@ -7,7 +7,7 @@ Read: every skill's `SKILL.md`, `plugin/forge/gate.py`, `phasecheck.py`, `level.
 
 ## Context
 
-BugForge is a Claude plugin: nine skills that Claude follows to research, plan, design, build, check,
+BugForge is a Claude plugin: ten skills that Claude follows to research, plan, design, build, check,
 improve, launch and document a web app on the user's own machine. The user talks to Claude; Claude
 reads a skill's steps and runs its scripts in the user's project. Nothing runs on a BugForge server:
 there is none. The skills reach outside services only where `plugin/README.md` lists them.

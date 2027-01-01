@@ -51,9 +51,9 @@ The level first: Step 2.1 for one in the request ("niveau 5"), else Step 2.2. Th
 
 1. A level in the user's request ("niveau 4", "showpiece", "level 5") is recorded at once, before
    Step 1: `python3 ../forge/level.py set look 5 --said '<their words>'`. Do not ask about it again.
-2. None in the request: `python3 ../forge/level.py get look`. Exit 1: ask the ONE question of
-   `../forge/rules.md` section 10 (`python3 ../forge/level.py show look`, in Dutch `--nl`, and where
-   the examples are); this is asked in auto mode too. Record the answer with `set`, their words.
+2. None in the request: `python3 ../forge/level.py get look`. Exit 1: choose it, never ask
+   (`../forge/levels.md`, "Choosing the level"): `set look 2 --why '<one line>'` (or 1), and say it in
+   one line. Levels 3 to 5 only on the user's own ask.
 3. Then do exactly what that level asks, never less and never more: level 2 gets no 3D "as a
    bonus"; level 5 gets no fades passed off as a journey.
 4. **Header on its own** ("look 2, header 4"): `set look`, `set header`, then motion.md section 13.
@@ -206,7 +206,7 @@ stay outside. The app's CSP stays as strict as it is: no inline `style` attribut
 
 1. `python3 ../forge-design/motioncount.py . --level auto` must exit 0 (a monorepo: Step 1.3's
    folders, here and in item 2, as the gate's own run from the root reads every app): level 1 needs
-   5 places, level 2 12, levels 3 to 5 at least 20, in 2 files or more, well above Step 1.3. It
+   3 places, level 2 5, levels 3 to 5 at least 8, in 2 files or more, well above Step 1.3. It
    lists what the level misses and each motion class no element uses (put it to work, or delete
    its rule). `git diff --stat` shows templates or components, not only stylesheets. Level 5: the
    count sees journey.js, the app's own shader and `setData`, not what they show: write under

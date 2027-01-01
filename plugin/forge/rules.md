@@ -86,8 +86,7 @@ are reference only and never ship.
     before they run;
   - a choice only the user can make and that is costly to undo: the app's
     name, the stack profile when the plan leaves two open, prices;
-  - taste and depth: the level when none was given (rule 10) and the pick
-    from the three design concepts;
+  - taste: the pick from the three design concepts;
   - a fix that turns out bigger than it looked, or a failure that three
     tries did not fix;
   - anything these rules forbid.
@@ -115,6 +114,8 @@ are reference only and never ship.
 
 ## 8. Write for people
 
+- Talk to the user in their language, in plain words. Lead with what you did or what you need; a
+  checkpoint is at most 5 lines. Nobody should need to read a report to know where they stand.
 - Reports use plain words. Each finding says: what is wrong, where, why it
   matters, how bad, and what to do.
 - Severity is one of four words:
@@ -211,47 +212,33 @@ So, every time:
   with no `public/hot`, then `npm run build`: git leaves `public/build` as
   it is). Merging and deploying stay their step.
 
-## 10. Levels
+## 10. Depth: you choose it, the user can overrule
 
-How far a skill goes is the user's call, on one scale from 1 to 5. The
-tables are in `../forge/levels.md`; four things have a level: the look
-(design, motion, 3D), dashboards, testing and security.
+Four things have a level from 1 to 5: the look (motion and 3D), dashboards, testing and security. The
+tables are in `../forge/levels.md`. The user is never asked to fill them in.
 
-- A level the user gives in their request ("niveau 4", "showpiece",
-  "level 5", "a quick test") is recorded at once, right after you say the
-  plan and before you read the app or take a shot:
-  `python3 ../forge/level.py set look 4 --said '<their words>'`.
-- No level given: ask one question, with the one line per level that
-  `python3 ../forge/level.py show look` prints and where the examples are
-  (in the BugForge repo, github.com/253UgurSahin/BugForge: the gallery in
-  its README and the examples/ folder). Then record the answer. This
-  question is asked in auto mode too.
-- `/forge` asks once at the start, for the parts the request left open:
-  one level for those, or one per part. A level the request gave one part
-  stays that part's. Inside a forge project the security check never runs
-  below level 3, and testing never below level 2.
-- A level is a promise in both directions: never build less than it asks,
-  and never more. Level 2 gets no 3D "as a bonus"; level 5 gets no fades
-  passed off as a journey. A look level shows on the first screen at
-  rest, in the default theme, at 1440 and at 390 wide; it keeps all of the
-  level below; its effects are big enough to see (`../forge/levels.md`,
-  "What each look level shows"). The gate checks the level each report
-  says (`python3 ../forge/level.py check <part>`) and, for the look, the
-  motion in the app's own code (`../forge-design/motioncount.py`).
-- In `/forge` the build lays only the base of the look level; from level
-  2 the motion phase builds the rest (`../forge-build/steps/build.md`,
-  "The level"). So while look level 2 or higher is on record, motion is
-  not skipped, in auto mode too. When the user wants it left out, say
-  that the app then stays near level 1 and ask whether to record that. A
-  yes: `python3 ../forge/level.py set look 1 --said '<their words>'`,
-  then the skip. No yes: motion runs. The launch gate counts it again.
-- Libraries and fonts reach the app through its own package manager,
-  never from a CDN or another host. At level 4 and 5 that includes
-  Three.js, installed without asking again: the level was the user's yes.
-  A font loader that downloads from a font host when the app builds
-  (`next/font/google`, a Google Fonts module) is another host too: use the
-  font's `@fontsource` package (in Next.js through `next/font/local`).
-- The user may change a level at any time; record the new one the same way.
+- A level the user gives ("niveau 4", "showpiece", "a quick test") is recorded at once with their
+  words: `python3 ../forge/level.py set look 4 --said '<their words>'`.
+- None given: choose it from the app, as "Choosing the level" in levels.md says, record your reason
+  (`set look 2 --why '<one line>'`), say it in one line and go on. No question, no waiting.
+- **Quality has no level.** Research, design, code and docs are always done at your best. A look level
+  only sets how much moves and how deep; never read "beautiful" or "professional" as a higher one.
+- 3D, scroll journeys and tilting cards (look 3 to 5) are only built on the user's own ask.
+- A level is a promise in both directions: never build less than it asks, and never more. A look level
+  shows on the first screen at rest, in the default theme, at 1440 and at 390 wide; it keeps all of the
+  level below (`../forge/levels.md`, "What each look level shows"). The gate checks the level each
+  report says (`python3 ../forge/level.py check <part>`) and, for the look, the motion in the app's own
+  code (`../forge-design/motioncount.py`).
+- Inside a forge project the security check never runs below level 3, and testing never below level 2.
+- In `/forge` the build lays only the base of the look level; from level 2 the motion phase builds the
+  rest (`../forge-build/steps/build.md`, "The level"). So while look level 2 or higher is on record,
+  motion is not skipped. When the user wants it left out, say that the app then stays near level 1,
+  record that (`set look 1 --said '<their words>'`) and skip.
+- Libraries and fonts reach the app through its own package manager, never from a CDN or another host.
+  At level 4 and 5 that includes Three.js: the user asked for that level. A font loader that downloads
+  from a font host when the app builds (`next/font/google`) is another host too: use the font's
+  `@fontsource` package (in Next.js through `next/font/local`).
+- The user may change a level at any time; their word always wins over your pick.
 
 ## Where things live
 

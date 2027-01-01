@@ -36,7 +36,7 @@ in `.env`), and a RUN.md for that profile.
    run /forge-check secure first and go on only after its PASS. Note what serves the user's local
    address now (a dev server, an older stack on port 8080) and from which branch
    (`git branch --show-current`): the checkpoint says what serves it after.
-2. **Copy the templates** from this skill's `templates/<profile>/` (a full path from this skill's
+2. **Copy the templates** (`Profile: other` has none: write the files yourself as profiles.md says) from this skill's `templates/<profile>/` (a full path from this skill's
    base directory) into the project root. Dotfiles are stored without the dot so they stay visible:
 
    | template | becomes |

@@ -33,9 +33,9 @@ mid-run for more: what only the user can do goes into the checkpoint.
 ## The level
 
 1. "Levels" in SKILL.md: `python3 ../forge/level.py get test`; a level in the request is recorded
-   at once with `set test N --said '<their words>'`; none: the ONE question, "How far should I go
-   with testing?" (Dutch: "Hoe ver moet ik gaan met testen?"), with the lines of `show test` (Dutch:
-   `show test --nl`) and no gallery line. Asked in auto mode too.
+   at once with `set test N --said '<their words>'`; none: choose it from what the app holds
+   (`../forge/levels.md`, "Choosing the level") with `set test N --why '<one line>'`, and say it. No
+   question.
 2. **The floor.** Inside a `/forge` project (`forge-work/state.json` is there) testing never runs
    below level 2: level 1 is for a test on its own. `set` raises level 1 to 2 and prints a note:
    tell the user. `get` refuses level 1 on record there and prints the command that records it again.
