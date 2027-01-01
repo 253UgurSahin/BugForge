@@ -14,7 +14,8 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
   what a failure costs them in time or money.
 - **In their own words**: what these users complain about and wish for: reviews of the existing products, trade
   forums, questions they ask. Search in their own language and country first: a foreign product's reviews say
-  little about them. Five quotes or more, each with its link; none found is a finding too.
+  little about them. They are from people in the user's role: what their customers or users of another trade say is
+  weak evidence and is marked so. Five quotes or more, each with its link; none found is a finding too.
 - **A day, and a bad day**: walk the job from start to end, then what goes wrong in this trade: cancelled, moved,
   not shown up, too few, too late, the price changed, the thing lost or damaged. Each becomes a requirement or a
   named thing left out, and so does what this trade does that an outsider would not guess (ask what its forums,
@@ -23,9 +24,10 @@ Write down the 5 to 10 questions whose answers would change what is built, for t
   direct rivals: a booking app can learn from an airline's seat picker).
 - **Buy or build**: what already does the whole job (a product, a template, a spreadsheet), what it costs and
   what it misses. Never skipped, also for an internal tool. Find what the trade in their country actually runs:
-  the first three hits of one search are not the market.
+  the first three hits of one search are not the market. Search the job with "price" in their language for the
+  small cheap ones, and each close one's news for the feature it lacks today but has announced.
 - **The field's rules**: terms of art, legal duties (AVG/GDPR, accessibility, sector rules), standards, payment
-  and data habits in the user's country.
+  and data habits in the user's country. Privacy and tax points come from the regulator's own page, with its link.
 - **Technology**: what this app needs (offline, real time, search, files, volume, integrations) and which
   current tools do that well.
 
@@ -71,6 +73,7 @@ It is read by the person who pays for the app. Plain words, their language, the 
 - **Per question**: the answer in two or three lines, `source:` links with the date, the sentence relied on, and
   `confidence:` high (primary source), medium or low (one weak source or inference).
 - **Not known**: what only the user can answer, as questions. Ask the ones that change the build, in one message.
+  The user who does the job is the best source there is: ask how they do it now and what went wrong last time.
 
 ## Checkpoint
 

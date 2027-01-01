@@ -39,7 +39,7 @@ Buy or build: {{what already does this job, its price from its own page, and why
 - Data, files and backups: {{where they live, how often, the named place off the premises, how a restore is tried; codes and secrets encrypted}}
 - Jobs, email and other services: {{each with the need that asks for it, or none}}
 - Knowing it works: {{health URL, logs, who notices when it stops}}
-- Kept running by: {{who updates it, and the hours a month; nobody: that argues for buying}}
+- Kept running by: {{who updates it, the hours a month, or a paid option and its price; never left open; nobody: that argues for buying}}
 
 ## Stack and versions
 

@@ -138,8 +138,8 @@ Fill in every line of that section in the template, or "n/a" with the reason. Ea
 - With `PWA: yes`: the caching rules and the payment return page from profiles.md's PWA section.
 
 **Walk it** first: each promise and step works in this stack (a static app sends no mail), with field (an
-index's too), route and role (an owner's cancel refunds and mails); study.md's changes are in; years of records
-not only in a browser; deleting a person passes every foreign key; time limits have margin; nothing "to be chosen".
+index's too), role and route (also one that creates each thing listed; an owner's cancel refunds and mails);
+study.md is in it; years of records not only in a browser; deletes pass foreign keys; time limits have margin; nothing "to be chosen".
 
 ## Step 8: build order
 
