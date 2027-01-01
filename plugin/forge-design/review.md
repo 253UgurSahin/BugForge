@@ -321,7 +321,8 @@ asks for it by name, as its `## Keep` does for the app's own taste.
 - A row of stat tiles nobody decides anything from, and numbers that count up where people compare them.
 - Everything in a card in a grid, with the same weight, whatever the data is.
 - A white page, a narrow column and hairlines that could be any office's form.
-- Rendered objects standing in for photos; props behind or around the content.
+- A diagram, a table or a list as the first thing a visitor sees, where the thing itself could be.
+- Props behind or around the content that show nothing of what is on offer.
 - Text meant for the builder on screen ("still to fill in", TO-FILL, "not a real photo").
 
 What to do instead comes from the brief: the concept decides the type, the neutrals, the density

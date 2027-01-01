@@ -7,6 +7,17 @@ The app's own taste and the brief decide the style; a brief may break one line o
 ## 0. It is this app's, and that tells something
 
 Level is how much moves. It is never how much design there is: a level 1 screen is as much designed as any.
+First say which screen it is. A **working screen** is one someone does a job on, often daily. A **visitor
+screen** is where someone decides whether they want this: a home page, a product, a class, a menu. Designing the
+second like the first gives a catalogue nobody wants. On a visitor screen:
+
+- The subject of the first view is the thing itself, what they will make, eat, wear or get: large, with light and
+  material, warm. The owner's photo, or until there is one a well made picture or rendering of it. A diagram, a
+  cross-section, a table or a list explains; it is never the hero.
+- The headline says what they get to do or have, in their words. Date, price and places sit quietly by the button.
+- One composition with air, not a page ruled into boxes. A name and a mark, also when both are working ones.
+- The first phone screen holds the thing, that sentence and the button. The list comes after.
+
 Two ways to fail: **bare** (white, thin lines, a narrow column, a form any office could have) and **dressed up**
 (wallpaper, tilted cards, props that push the work down). What lies between is identity that carries information:
 
@@ -22,9 +33,9 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
 - The app has a ground or a colour of its own on more than a button: a band, a column, a surface that means
   something. Neutrals alone are for the dense rows, not for the whole app.
 - Things are shown as themselves where it helps choose: the owner's own photos, with a slot for each, or a flat
-  drawing from the data until then. No rendered objects that pass for product photos. A public page of a business
-  with a room, people or made things has a place for photos of them in its first two screens. A drawing reads
-  at the smallest size it is used, or it goes: broken or dashed outlines look like a fault.
+  picture until then. A visitor screen of a business with a room, people or made things has a place for photos
+  of them in its first two screens. A drawing reads at the smallest size it is used, or it goes: broken or
+  dashed outlines look like a fault.
 
 ## 1. Think before pixels
 
@@ -37,7 +48,7 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
   equal cards is what happens when nothing was decided.
 - **Show the next step, not every option.** One primary action per screen, filled and the strongest thing there;
   the rest is quieter or one click away. Defaults filled in, choices remembered.
-- **The first phone screen** (390 by 844) holds the answer, the primary action and, on a list, three rows of it.
+- **The first phone screen** of a working screen (390 by 844) holds the answer, the primary action and, on a list, three rows of it.
   Search and filters come first only when looking something up is the job.
 
 ## 2. Hierarchy and space

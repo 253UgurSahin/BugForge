@@ -33,7 +33,8 @@ Then write eight ideas, a line each, drawn from different places (a tool, the pa
 the customer's side, the numbers themselves, a print tradition of the country, a ritual of the day); drop the
 three anyone would think of and build three of the rest. A working name says what the app is; naming is brand's.
 
-Each concept is one idea from that world, carried through everything. Write for each:
+Each concept is one idea from that world, carried through everything. Where the main screen is a visitor screen
+(quality.md section 0), all three put the thing on offer large and differ in how. Write for each:
 
 | field | what it holds |
 | --- | --- |
