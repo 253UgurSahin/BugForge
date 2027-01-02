@@ -147,6 +147,7 @@ app that keeps its own theme, `FORGE_SCHEMES=light` for an app with one, nothing
   writes `forge-work/test/walk.json` and the baseline shots in `forge-work/test/shots/r1/`. `python3
   ../forge-check/walkcheck.py forge-work/test/walk.json` judges it: errors, links, WCAG, layout,
   speed and size. Exit 2: the walk is incomplete, fix that.
+  A walk command that failed may leave the walk.json of the round before: fix it and walk again.
 - **Level 4 and up, the edge cases**: `e2e/edge.spec.ts` from `../forge-check/edge.example.spec.ts`
   (or beside the app's own specs), one group per form ("The edge list" in walk.md); a failing case
   leaves `forge-work/test/evidence/<case>.png`. PWA, offline, keyboard and the budget: walk.md.
