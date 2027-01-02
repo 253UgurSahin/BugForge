@@ -34,6 +34,14 @@ which stacks you skipped and why, and leave out what is above the level on recor
 - `DEBUG = False` in production (high). `SECRET_KEY` read from the environment (high).
 - `ALLOWED_HOSTS` lists the real hosts (medium).
 
+**Flask**
+- No `debug=True` and no `FLASK_DEBUG` in what production runs: its debugger runs code (high).
+- `SECRET_KEY` from the environment, never written in the code (high).
+- Every form that changes something carries a CSRF token the app checks (Flask-WTF, or its own)
+  (high). semgrep's Django rules also fire on Flask templates: `{% csrf_token %}` missing there is no
+  finding when the app checks a token of its own.
+- The session cookie has `SameSite` and, in production, `SESSION_COOKIE_SECURE` (medium).
+
 **Next.js**
 - No secret in any `NEXT_PUBLIC_` variable: those are sent to every browser (high).
 - Auth is checked on the server inside each route handler and server action,
@@ -95,7 +103,7 @@ if (!process.env[name]) { console.error(name + ' is not set in .env'); process.e
 const browser = await chromium.launch();
 const page = await browser.newPage({ baseURL: base });
 await page.goto(path);
-await page.getByLabel(/e-?mail/i).fill(email);
+await page.getByLabel(/e-?mail|user ?name|gebruikersnaam/i).fill(email);
 await page.getByLabel(/password|wachtwoord/i).fill(process.env[name]);
 await page.getByRole('button', { name: /sign in|log in|inloggen|aanmelden/i }).click();
 await page.waitForURL((u) => u.pathname !== path, { timeout: 15000 });
@@ -124,7 +132,8 @@ for a later run). Sign-in fails, or needs a code by email: the `no sessions` lin
 script printed for A's list pages (A's bookings, invoices, profile, an API route with A's id), a
 query with a token or signature in it left out.
 Only pages with A's own data; no public page and no page every signed-in user sees the same, or
-authz.py reports it as read by B.
+authz.py reports it as read by B. One address that shows each user their own (a dashboard, "my
+orders"): write `own` after it (`/orders own`), and other content for B is expected there.
 
 ## Level 5
 

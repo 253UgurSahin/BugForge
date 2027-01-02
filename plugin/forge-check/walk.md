@@ -12,6 +12,7 @@ Go down this list for every flow in Step 1 and keep the cases that apply, up to 
 | from level | cases |
 | --- | --- |
 | 3 | empty input; very long input (a 60 character name, a 300 character text); emoji and accents; wrong input for the field (letters in a number, "abc" as an email) |
+| 3 | what the business does not allow, sent past the form: a time outside opening hours, a date in the past, a taken slot, a negative amount, a made-up id |
 | 3 | text that looks like HTML or SQL: it comes back as plain text and never runs |
 | 3 | double click on submit (one record); back button and refresh mid-flow; an expired session |
 | 3 | a second user's data (must be invisible: 403 or 404; no accounts: a second browser sees none); mobile width (390px) |
@@ -68,8 +69,9 @@ cannot be reached is a high bug (WCAG 2.1.1), a focus ring you cannot see a medi
 The usual case for a test on its own: "test mijn app" in the user's folder, with their dev server
 (`npm run dev` on `http://localhost:3000`) or their own containers running.
 
-- Use it at its address, as it is: that is the `Served:` address and the base URL of every run.
-  Never start a second server next to it, never restart it, never stop it.
+- That address is the `Served:` address, where fixes are shown. Never restart or stop that server.
+  What writes records runs against a copy of your own with its own database (test.md Step 3); it
+  is the base URL of the runs then.
 - In its folder, install only what is missing. Never `npm ci`, `rm -rf node_modules` or `next
   build`: the first two pull the packages from under the running server, the last overwrites the
   `.next` folder it serves from. `e2e/` has its own package.json, so its install touches nothing.
@@ -80,7 +82,7 @@ The usual case for a test on its own: "test mijn app" in the user's folder, with
   Passwords the app documents: write those two lines in `forge-work/test/e2e.env` (out of git);
   never edit the user's `.env`. Not documented: ask the user to add them to their `.env` (first
   `git check-ignore -q .env`: git must ignore it), never in the chat (rules.md section 5).
-- Their database is the one they work with. Specs add records with new names (`Date.now()`) and
+- Their database is the one they work with. Where the tests must use it after all, specs add records with new names (`Date.now()`) and
   never delete one they did not make. A record the level needs that the demo accounts lack: make
   it through the app's own screens in the spec. A seed command that empties a database runs only
   after the user's go, and the app's own tests only as Step 2.6 of the steps file says (first
@@ -104,22 +106,31 @@ Or, with their go, commit one as `test: add a seed command`. No accounts, data i
 seeder or `E2E_PASSWORD`, each test seeds its own data (see the last group of
 `../forge-check/e2e.example.spec.ts`).
 
-A forge-built app on its compose stack: the images have no dev packages, so seed and unit tests run
-on the host (`composer install`, a venv with the dev requirements, `npm ci` in a folder no dev
-server runs from) and reach the database on the override's port ("Where things run" in
-`../forge-build/steps/build.md`): `127.0.0.1:3307` (MariaDB) or `127.0.0.1:5433` (PostgreSQL).
-next: the unit tests use `TEST_DATABASE_URL=postgres://app:<DB_PASSWORD>@127.0.0.1:5433/app_test`,
-made once by `docker compose exec db createdb -U app app_test`; the tests migrate it and refuse a
-name without `_test`. Another app: its own test set-up, as its README or package.json says.
+A forge-built app runs on this machine: seed and unit tests run here too, against the test database
+("Where things run" in `../forge-build/steps/build.md`). next: the unit tests use
+`TEST_DATABASE_URL=postgres://app:<DB_PASSWORD>@127.0.0.1:5432/app_test`, made once by `createdb app_test`;
+the tests migrate it and refuse a name without `_test`. Another app: its own test set-up, as its README or package.json says.
 
 Improve mode, after the fix loop: update improve.md: "Tests after", and per fixed bug a line under
 "Found on the way": `B001 fixed in d8a76ff, see bugs.md`.
+
+## Where the tests live
+
+`e2e/` in these files is the test folder. A JavaScript app (a `package.json` at its root and no
+`composer.json`, `manage.py`, `requirements*.txt`, `pyproject.toml`, `Gemfile` or `go.mod`) has it
+at `e2e/`. Any other app gets no Node project in its code: its test folder is `forge-work/e2e/`, so
+read every `e2e/` as that. git ignores it there (`forge-work/.gitignore`), so nothing of it is
+committed and no `.gitignore` or `.dockerignore` line is needed. What the project keeps is the tests
+in its own runner (pytest, PHPUnit): write each fix's test there where it can hold it. An `e2e/` or
+a Playwright setup the app already has stays the place.
 
 ## The e2e config
 
 Two changes to the config at the top of `../forge-check/e2e.example.spec.ts`. The walk is a
 project of its own that exists only when `FORGE_ROUND` is set, so a run of the suite never opens
-the walk and never writes over walk.json or a round of shots:
+the walk and never writes over walk.json or a round of shots. Keep the example's `testDir: '.'`
+(in the app's own config too): `walk.spec.ts` is git-ignored, and without `testDir` Playwright skips
+it without a word:
 
 ```ts
 projects: [
@@ -173,9 +184,9 @@ tested". Never use it to hide a page whose other theme is broken.
 ## Rate limits
 
 The app's rate limits count every spec and every page of the walk, all from one address. Never
-loosen them for tests. Clear the counters between runs, on a stack you started: laravel `docker
-compose exec app php artisan cache:clear`, django its limiter's store (django-axes: `manage.py
-axes_reset`), next on the forge compose stack `docker compose restart app` (Better Auth counts in
+loosen them for tests. Clear the counters between runs, on a stack you started: laravel
+`php artisan cache:clear`, django its limiter's store (django-axes: `manage.py
+axes_reset`), next: restart the dev server (Better Auth counts in
 memory by default). A server you did not start (the user's own `npm run dev`) is never restarted:
 an in-memory counter clears after its window, so wait it out, or ask the user to restart it. The
 walk signs nobody in: it reuses the cookies the setup project saved.

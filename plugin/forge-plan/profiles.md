@@ -1,40 +1,43 @@
 # Stack profiles
 
-The one reference for the four stack profiles and the PWA toggle, used by `/forge-plan`, `/forge-build`
-(build and pack), `/forge-check` and `/forge-design`. Everything runs in the user's own compose stack.
+The stack profiles and the PWA toggle, for `/forge-plan`, `/forge-build`, `/forge-check` and `/forge-design`.
 
-**Versions checked 27 October 2026** (stable or LTS, and the image tags of `/forge-build pack`), three
-0.187 on 10 November 2026. Recheck after three months: `npm view next version`, `npm view three
-version`, `pip index versions django`, `composer show -a laravel/framework`.
+**Versions checked 27 October 2026** (stable or LTS), three 0.187 on
+10 November 2026. Recheck after three months: `npm view next version`, `npm view three version`, `pip index
+versions django`, `composer show -a laravel/framework`.
 
 ## How to pick a profile
 
-Ask only what the user has not already told you, one question at a time:
+Pick what fits this app on this machine and where it will live, not a favourite. Ask only what only the user knows:
 
-1. Is there an existing codebase? Use the profile `python3 ../forge-check/detect.py .` names: forge
-   does not move an app to another stack. It names `none` (Rails, Flask, ...): stop and tell the user.
-2. Does whoever maintains it know PHP, Python or TypeScript already? Prefer that one.
-3. Does it need accounts, a database, payments or emails? If not: static.
-4. Should people install it on their phone or use it offline? Then `PWA: yes`. Offline, the server
-   profiles show an offline page; only a static app keeps working (PWA toggle, "Working offline").
-   A native app-store app is outside forge: offer a PWA instead.
+1. An existing codebase keeps its language and stack: the profile `python3 ../forge-check/detect.py .` names, or
+   `Profile: other` when it names `none` (Rails, Go, .NET, ...): that stack's own installer and way to run.
+2. `python3 ../forge/envcheck.py` says what runs here and what is missing per profile. Where it will run live
+   counts as much (a PHP-only web host, a VPS, a Windows PC in the shop): ask when unknown.
+3. The language whoever maintains it knows.
+4. Accounts, data, payments or emails? None: static. Install on a phone or offline: `PWA: yes` (server profiles
+   show an offline page; only a static app keeps working). A native app-store app is outside forge: offer a PWA.
+
+A profile that only lacks its database server runs with one SQLite file when one writer at a time is enough. Several
+fit: the one that needs the least to be installed. `Profile: other` when another language or shape clearly fits
+better (a CLI, a worker, a desktop tool).
 
 | kind of app | default | why |
 | --- | --- | --- |
-| landing page, docs, portfolio, brochure site | static | nothing to run but nginx |
+| landing page, docs, portfolio, brochure site | static | plain files, any host serves them |
 | front end for an API that already exists | static | the API owns accounts and data |
 | accounts and forms: bookings, a shop, a SaaS with payments | laravel | auth, queues and mail built in; Stripe through Cashier |
 | no accounts, shared by link: polls, sign-up sheets, guest forms | laravel, bare skeleton | a database without logins |
 | admin-heavy or data-heavy, or needs Python libraries (data, PDF, ML) | django | the admin and the Python ecosystem |
 | very interactive UI with a lot of client state, a React team | next | React on server and client in one app |
 
-No preference and no clear row: laravel. Write the reason in plan.md either way.
+The table is what each is good at, used when steps 1 to 3 leave a choice. Write the reason in the decisions log.
 
 ## Shared by all profiles
 
 - One app, no microservices. Secrets only in `.env` (git-ignored); `.env.example` lists every name
-  with a fake value. TLS and the public domain belong to the user's own reverse proxy.
-- End-to-end tests: Playwright (`@playwright/test` 1.64) against the running compose stack.
+  with a fake value. TLS and the public domain belong to the user's own reverse proxy or host.
+- End-to-end tests: Playwright (`@playwright/test` 1.64) against the running app.
 - **3D scenes**, look level 4 and 5 only (1 to 3 add no library; level 3 depth is the kit's `depth.js`): `three`
   0.187 from npm, never a CDN, and the kit's files copied into the app (`../forge-design/scenes/lazy.js`,
   `stage.js`, `glsl.js`, the scene). Three loads on the client only, on the screens with a scene, when near
@@ -42,16 +45,16 @@ No preference and no clear row: laravel. Write the reason in plan.md either way.
 
 ## Shared by the server profiles (laravel, django, next)
 
-- One database. Uploaded files live in a named volume. Times stored in UTC. Money as integer cents
+- One database. Uploaded files live in one folder outside the web root. Times stored in UTC. Money as integer cents
   plus a currency code (`EUR`). Payments: Stripe Checkout in test mode, iDEAL included.
-- Dev and prod compose have the same shape. Dev adds `mailpit` (`axllent/mailpit:v1.32`, SMTP on
-  port 1025, web inbox on 8025); prod sends mail through the user's own SMTP provider from `.env`.
-- Database service: named volume, healthcheck, no published port (or `127.0.0.1` only); the app
-  waits for it with `depends_on` and `condition: service_healthy`. PostgreSQL 18 images keep data
-  under `/var/lib/postgresql`: mount the volume there, not at `.../data` as for 17 and older.
+- The database is a server installed on the machine (or one the user already runs), listening on
+  `127.0.0.1` only. Development mail goes to the log (laravel `MAIL_MAILER=log`, django the console
+  backend) or to the user's Mailpit (port 1025); production uses the user's own SMTP provider.
 - **Rules the database enforces.** Unique numbers: a unique index. Bookings that must not overlap:
   a unique index on the start time is not enough, bookings of different lengths still overlap.
-  Tried on `mariadb:11.8` and `postgres:18-alpine`; each profile's Database bullet says where it goes:
+  Tried on MariaDB 11.8 and PostgreSQL 18; each profile's Database bullet says where it goes. SQLite (3.55) has
+  partial unique indexes but no overlap constraint: a `before insert` and a `before update` trigger that
+  `raise(abort, ...)` when a row that counts overlaps another.
 
   ```sql
   -- MariaDB (no exclusion constraints, no partial indexes): an application-time period. `active` is
@@ -70,14 +73,13 @@ No preference and no clear row: laravel. Write the reason in plan.md either way.
 ## laravel: PHP + MariaDB (Laravel)
 
 - **Versions** (the latest major, two years of security fixes): Laravel 13.38 (until March 2028),
-  PHP 8.5 `php:8.5-fpm-alpine`, MariaDB 11.8 LTS `mariadb:11.8` (until June 2028), nginx 1.30
-  `nginxinc/nginx-unprivileged:1.30-alpine`, Node 24 LTS `node:24-alpine` in the build stage only.
+  PHP 8.5, MariaDB 11.8 LTS (until June 2028), Node 24 LTS to build the CSS and JS.
 - **Start**: `laravel new app` (the installer offers the starter kits), or for a bare app (no
   accounts) `composer create-project laravel/laravel app`. Set `DB_CONNECTION=mariadb`: the
   skeleton defaults to SQLite. Both come with Tailwind CSS 4. Health URL: `/up` (built in).
-- **Compose**: `app` (php-fpm), `web` (nginx: serves `public/`, passes PHP to `app`), `db` (mariadb),
-  `mailpit` (dev). Optional, same image as `app`: `worker` (`php artisan queue:work`) and `scheduler`
-  (`php artisan schedule:work`). Queue, cache and sessions use the database driver: no Redis.
+- **Runs**: `composer run dev` (server, queue, logs and Vite together). In production a web server
+  serves `public/`; `php artisan queue:work` and `php artisan schedule:work` run as their own
+  processes when plan.md needs them. No Redis: tables `sessions`, `cache`, `jobs` are taken.
 - **Auth**: an official starter kit (Livewire, React, Vue or Svelte) with Laravel's built-in auth,
   not WorkOS AuthKit (hosted outside the stack); own front end: Fortify 1.x; API tokens or an SPA:
   Sanctum (`php artisan install:api`); not Breeze (old). The kits and `fortify:install` turn on
@@ -90,17 +92,15 @@ No preference and no clear row: laravel. Write the reason in plan.md either way.
   `$table->unique(['user_id', 'active'])` on a nullable `active`. Data access: a policy per model a
   user owns (`app/Policies`) plus queries through the owner (`$request->user()->invoices()`).
 - **Tests**: PHPUnit 12 (the skeleton's default) or Pest 5 (PHP 8.4+), `php artisan test`, `RefreshDatabase`;
-  Playwright end to end. In `phpunit.xml`, with `force="true"`: `DB_CONNECTION` `mariadb`, `DB_HOST` `127.0.0.1` and
-  `DB_PORT` `3307` (the override's, `../forge-build/steps/build.md`), `DB_DATABASE` `testing` (SQLite lacks the
-  MariaDB rules), `LOG_CHANNEL` `null` (`.env.example` logs to stderr); then `php artisan config:clear`. A `.sql`
-  file in the db service's `/docker-entrypoint-initdb.d` makes the database when the volume is new (`app` is the
-  `DB_USERNAME`): `CREATE DATABASE testing; GRANT ALL ON testing.* TO 'app'@'%';`. CSS and JS are built in the
-  image, not on the host: `$this->withoutVite()` in `setUp()` of `tests/TestCase.php`.
+  Playwright end to end. In `phpunit.xml`, with `force="true"`: `DB_CONNECTION` `mariadb`, `DB_DATABASE` `testing` (SQLite lacks the
+  MariaDB rules), `LOG_CHANNEL` `null`; then `php artisan config:clear`. Make that database once:
+  `CREATE DATABASE testing; GRANT ALL ON testing.* TO 'app'@'localhost';` (`app` is the `DB_USERNAME`). Tests run
+  without built CSS and JS: `$this->withoutVite()` in `setUp()` of `tests/TestCase.php`.
 - **Stripe**: `stripe/stripe-php` 22, or Laravel Cashier 16 for subscriptions (then no stripe-php of
   your own, Cashier brings 21 or older, and `CASHIER_CURRENCY=eur`, its default is usd). `.env`
   names, Cashier's either way: `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`.
 - **Email**: `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`,
-  `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` (dev: `mailpit`, 1025). Queue it (`ShouldQueue`).
+  `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` (dev: `MAIL_MAILER=log`). Queue it (`ShouldQueue`).
   Write Markdown mailables (`Content(markdown: ...)`), whose text part is decoded: a plain
   `Content(text: ...)` view with `{{ }}` sends names as `O&#039;Brien &amp; Zoe`.
 - **Keep on**: CSRF (`PreventRequestForgery` in the `web` group; exclude only the Stripe webhook),
@@ -122,9 +122,8 @@ No preference and no clear row: laravel. Write the reason in plan.md either way.
 ## django: Python + Postgres or MariaDB (Django)
 
 - **Versions** (the latest feature release, or the LTS when a package lags behind): Django 6.1.2
-  (until December 2027) or 5.2.18 LTS (until April 2028), Python 3.14 `python:3.14-slim`, PostgreSQL
-  18 `postgres:18-alpine` (MariaDB alternative: 11.8 LTS `mariadb:11.8`), gunicorn 26, WhiteNoise
-  6.12, psycopg 3.3. On PyPI, pytest-django 4.14, WhiteNoise 6.12 and django-tasks-db 0.13 (beta)
+  (until December 2027) or 5.2.18 LTS (until April 2028), Python 3.14, PostgreSQL 18 (MariaDB
+  alternative: 11.8 LTS), gunicorn 26, WhiteNoise 6.12, psycopg 3.3. On PyPI, pytest-django 4.14, WhiteNoise 6.12 and django-tasks-db 0.13 (beta)
   list Django only up to 6.0: run the suite on 6.1 once before you rely on them, or pick 5.2 LTS.
 - **Start**: `django-admin startproject config .`, then one app per area:
   `python manage.py startapp billing`. Create a custom user model before the first `migrate`.
@@ -132,12 +131,12 @@ No preference and no clear row: laravel. Write the reason in plan.md either way.
 - **Folder layout**: `manage.py`, pinned `requirements.txt`, `config/settings.py` (secrets and hosts
   from the environment), per app `models.py`, `views.py`, `urls.py`, `forms.py`, `admin.py`,
   `tests/`; `templates/`, `static/`, `public/` (served at the root through `WHITENOISE_ROOT`), `e2e/`.
-- **Compose**: `app` (gunicorn; WhiteNoise serves static files, so no nginx), `db` (postgres),
-  `mailpit` (dev). Optional, same image: `worker` (`python manage.py db_worker`, see jobs).
+- **Runs**: `python manage.py runserver` in development; in production gunicorn (Windows: waitress), with WhiteNoise
+  for the static files, and `python manage.py db_worker` as its own process when there are jobs.
 - **Auth**: `django.contrib.auth` (login, logout, password reset built in); social login, email
   verification or MFA: django-allauth 65.
 - **Database**: Django migrations; PostgreSQL through `psycopg[binary]` 3, MariaDB through `mysqlclient` 2.3
-  (needs the client headers in the image). A decided `on_delete` on every `ForeignKey`, `Meta.indexes`
+  (needs the client headers installed). A decided `on_delete` on every `ForeignKey`, `Meta.indexes`
   for what you filter and sort on, `USE_TZ = True` (the default). The rules above, PostgreSQL:
   `ExclusionConstraint` (`BtreeGistExtension()` in the migration) and `UniqueConstraint(condition=...)`;
   MariaDB ignores `condition`: the shared SQL in `RunSQL`, a `UniqueConstraint` on `user` and a nullable `active`.
@@ -174,21 +173,20 @@ No preference and no clear row: laravel. Write the reason in plan.md either way.
 
 ## next: Node/TypeScript + Postgres (Next.js, self-hosted)
 
-- **Versions**: Next.js 16.4.3 with React 19 and the App Router, Node 24 LTS `node:24-alpine`
-  (maintenance LTS until 30 April 2028, the tag the pack templates use), PostgreSQL 18
-  `postgres:18-alpine`, Drizzle ORM 0.45 (drizzle-kit 0.31, `pg` 8), Better Auth 1.7, zod 4.
+- **Versions**: Next.js 16.4.3 with React 19 and the App Router, Node 24 LTS (maintenance LTS
+  until 30 April 2028), PostgreSQL 18, Drizzle ORM 0.45 (drizzle-kit 0.31, `pg` 8), Better Auth 1.7, zod 4.
 - **Start**: `npx create-next-app@latest app` (TypeScript, App Router, Tailwind CSS 4), then
   `npm i -D @types/node@24 vitest@5` (the image's Node; the scaffold's `@types/node` 20 blocks
   Vitest 5). `next.config.ts`: `output: "standalone"`, `poweredByHeader: false`, and with logins delete
   `cacheComponents` and `partialPrefetching` (the scaffold turns them on; every page then streams a
-  200 shell first, so another user's record answers 200, not 404). The Dockerfile copies `public/`
-  and `.next/static/` into the standalone build. Health URL: `/api/health` (`app/api/health/route.ts`).
+  200 shell first, so another user's record answers 200, not 404). Health URL: `/api/health` (`app/api/health/route.ts`).
 - **Folder layout**: `app/` (routes, `actions.ts` for Server Actions), `lib/db/schema.ts` (Drizzle
   tables), `lib/db/index.ts` (connection), `lib/dal.ts` (data access layer: every query checks the
   session and the owner), `lib/auth.ts` (Better Auth), `lib/auth-client.ts`, `drizzle/` (generated
   SQL, committed), `proxy.ts` (optional, redirects only; was `middleware.ts`), `tests/`, `e2e/`.
-- **Compose**: `app` (`node server.js` from the standalone build), `db` (postgres), `mailpit` (dev).
-  Optional, same image: `worker` running a job script with pg-boss 12 (jobs stored in Postgres).
+- **Runs**: `npm run dev` in development; in production `npm run build`, then `node server.js` from the
+  standalone build (copy `public/` and `.next/static/` next to it). A worker with pg-boss 12 (jobs in
+  Postgres) is its own process when there are jobs.
 - **Auth**: Better Auth with `drizzleAdapter` from `better-auth/adapters/drizzle` (no extra package),
   sessions in the database. Sign up, log in, log out, password reset and account deletion go from
   the browser to `/api/auth/*` through `createAuthClient` (`better-auth/react`); on the server use
@@ -196,7 +194,9 @@ No preference and no clear row: laravel. Write the reason in plan.md either way.
   `user: { deleteUser: { enabled: true } }`; app tables reference `user.id` with `onDelete: "cascade"`.
   Behind a reverse proxy, set Better Auth's `advanced.ipAddress`, or all visitors share one rate limit.
 - **Database**: Drizzle schema in TypeScript; `npx drizzle-kit generate` writes SQL to `drizzle/`,
-  which `migrate()` in `instrumentation.ts` runs when the server starts (`/forge-build pack` adds it). The
+  which `migrate()` in `instrumentation.ts` runs when the server starts:
+  `if (process.env.NEXT_RUNTIME === "nodejs") { const { migrate } = await import("drizzle-orm/node-postgres/migrator");
+  const { db } = await import("./lib/db"); await migrate(db, { migrationsFolder: "drizzle" }); }`. The
   PostgreSQL rules above go in a custom migration (`npx drizzle-kit generate --custom`). Times:
   `timestamp({ withTimezone: true })`; money: `integer` cents. Better Auth's tables: comment out
   `import "server-only"` in the modules lib/auth.ts imports (its CLI refuses it), run its CLI at the
@@ -231,25 +231,24 @@ No preference and no clear row: laravel. Write the reason in plan.md either way.
 6. Sign-in, sign-up, password reset or account deletion through `auth.api.*` in a Server Action: it
    skips the rate limit and origin check, which run only on `/api/auth/*` (passwords can be guessed).
 
-## static: static site or SPA (Vite + nginx)
+## static: static site or SPA (Vite)
 
-- **Versions**: Vite 8.3.5, Node 24 LTS `node:24-alpine` to build, nginx 1.30 (non-root)
-  `nginxinc/nginx-unprivileged:1.30-alpine`, Vitest 5, Tailwind CSS 4.3 (`@tailwindcss/vite`).
+- **Versions**: Vite 8.3.5, Node 24 LTS to build, Vitest 5, Tailwind CSS 4.3 (`@tailwindcss/vite`).
 - **Start**: `npm create vite@latest app` with a template (`vanilla-ts`, `react-ts`, `vue-ts` or
   `svelte-ts`, named in plan.md). Plain pages: `vanilla-ts`, one `.html` per page. Health URL: `/`.
 - **Folder layout**: `index.html`, `src/`, `public/` (copied as-is to `dist/`: icons, `robots.txt`,
-  manifest, `sw.js`), `vite.config.ts`, `tests/` (Vitest), `e2e/`, `nginx.conf`.
-- **Compose**: one service, `web`: nginx serving `dist/`, built with Node in the first stage. SPA:
-  unknown paths fall back to `index.html` (`try_files $uri $uri/ /index.html;`). Hashed files in
-  `/assets/` get a long cache; `index.html` gets `Cache-Control: no-cache`.
+  manifest, `sw.js`), `vite.config.ts`, `tests/` (Vitest), `e2e/`.
+- **Runs**: `npm run dev` in development; `npm run build` gives `dist/`, which any web host serves. The
+  host's config (named in the README) sends unknown paths of an SPA to `index.html`, gives hashed files
+  in `/assets/` a long cache and `index.html` `Cache-Control: no-cache`.
 - **Auth**: none. Accounts are the API's job (an HttpOnly session cookie set by the API). No API yet
   and it needs accounts: this is not a static app; pick laravel, django or next.
 - **Database**: none. **Email**: none (a contact form needs a server: pick another profile).
-- **Tests**: Vitest 5 for logic and components; Playwright against the nginx container.
+- **Tests**: Vitest 5 for logic and components; Playwright against `npm run preview`.
 - **Stripe**: a secret key never lives in a browser bundle, so Stripe Payment Links (made in the
   Dashboard, test mode), fulfilled by hand. Reacting to a payment needs a webhook: a server profile.
 - **Keep on**: the CSP, `X-Content-Type-Options`, `Referrer-Policy` and `frame-ancestors` headers in
-  the pack templates' nginx.conf; the framework's escaping; no source maps in production unless asked for.
+  the host's config; the framework's escaping; no source maps in production unless asked for.
 - **3D scene**: `npm install three` in the app; the kit's files go in `src/scenes/`. Through Vite:
   `src/main.ts` calls `lazyScene(el, () => import("./scenes/form.js"))` on a page with the container,
   and Vite splits three off into `/assets/`. A plain page outside Vite: an import map, as for django.

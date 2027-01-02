@@ -26,9 +26,10 @@ test.use({ baseURL: BASE_URL });
 const PASSWORD = process.env.E2E_PASSWORD || '';
 const AUTH = { alice: '.auth/alice.json' }; // saved by the setup project, relative to e2e/
 
-// forge-work/ is in the project root: one folder up when this runs from e2e/.
+// forge-work/ is in the project root: one folder up from e2e/, or the parent of forge-work/e2e/.
 const WORK = process.env.FORGE_WORK
-  || [path.resolve('forge-work'), path.resolve('..', 'forge-work')].find((dir) => fs.existsSync(dir))
+  || [path.resolve('..'), path.resolve('forge-work'), path.resolve('..', 'forge-work')]
+    .find((dir) => path.basename(dir) === 'forge-work' && fs.existsSync(dir))
   || path.resolve('..', 'forge-work');
 const EVIDENCE = path.join(WORK, 'test', 'evidence');
 

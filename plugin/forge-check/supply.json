@@ -1,8 +1,8 @@
 {
- "about": "Data for supply.py. rules: the words of each finding ({0} is the file). popular: well-known package names per registry, for the look-alike check: a name one letter away from one of these is reported, a name on the list never is. Add a name here when a real package you use is reported as a look-alike. locks: the lockfiles read as text, each with its registry and a pattern whose three groups are a package's name, its version and the address it came from (empty: the registry); they hold no licences or install scripts.",
+ "about": "Data for supply.py. rules: the words of each finding ({0} is the file). popular: well-known package names per registry, for the look-alike check: a name one letter away from one of these is reported, a name on the list never is, nor is a composer package of the same vendor (Packagist reserves a vendor name for whoever published it first). Add a name here when a real package you use is reported as a look-alike. locks: the lockfiles read as text, each with its registry and a pattern whose three groups are a package's name, its version and the address it came from (empty: the registry); they hold no licences or install scripts.",
  "rules": {
   "supply-no-lockfile": {
-   "severity": "high",
+   "severity": "medium",
    "title": "{0} has no lockfile",
    "why": "every install then takes the newest versions that fit: builds are not repeatable, and a bad release gets in unseen",
    "fix": "create the lockfile (npm install, composer update, uv lock, poetry lock, or == pins in requirements.txt) and commit it"
@@ -176,6 +176,8 @@
    "laravel/framework",
    "laravel/horizon",
    "laravel/jetstream",
+   "laravel/pail",
+   "laravel/pao",
    "laravel/passport",
    "laravel/pint",
    "laravel/sail",

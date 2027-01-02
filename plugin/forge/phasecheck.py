@@ -214,7 +214,7 @@ def mode_of(root):
 
 
 def profile_of(root):
-    """The profile on plan.md's one Profile: line, or None: no plan.md (forge-build pack on its own), no line."""
+    """The profile on plan.md's one Profile: line, or None: no plan.md, no line."""
     try:
         found = re.findall(r"(?im)^[ \t>#*_]*profile[ \t*_]*:(.*)$",
                            UNSEEN.sub("", read_text(root, "forge-work", "plan.md")))

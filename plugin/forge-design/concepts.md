@@ -20,27 +20,44 @@ from the app itself and the user's words (and for a clone: your recon, never the
   theirs; a redesign that throws away a brand the user likes has failed.
 - **What every rival looks like**, so that none of the three concepts looks like that.
 
-Write this down in `forge-work/design/world.md`, half a page. Every concept must point back to it.
+Write this down in `forge-work/design/world.md`, half a page. Every concept must point back to it, and hold the
+craft floor (`../forge-design/quality.md`) and the principles of `forge-work/design/references.md`.
 
 ## 2. Three concepts that really differ
 
-Each concept is one idea from that world, carried through everything. Write for each:
+**Start from what the owner would draw** on paper to explain their day: the round on a map with its route, the
+bikes on their hooks, the week's shifts. One concept is exactly that, done beautifully: obvious is not a fault
+when it is their own world. Then, under `## Not these` in world.md, the looks you reach for without thinking
+(a tag or ticket motif, numbered plates or tiles, a condensed signage face or Bricolage Grotesque, a pale sage or paper ground, a made-up
+trade name): the other two concepts use none of them. A working name says what the app is; naming is brand's.
+
+Each concept is one idea from that world, carried through everything. Where the main screen is a visitor screen
+(quality.md section 0), all three put the thing on offer large and differ in how. Where it is a working screen,
+all three are calm business software (quality.md, "Work screens") and differ in how the work is laid out and done.
+Write for each:
 
 | field | what it holds |
 | --- | --- |
 | name | two or three words from the app's world ("Chart table", "First light") |
 | idea | one sentence a non-designer understands and could repeat |
 | type | the heading face and the text face (open fonts), and why they fit the idea |
-| colour | the neutrals, the one accent and where it is allowed; light, dark or both |
+| colour | its colour world: the ground and the two or three colours that carry the screen, which one marks the step at hand; light, dark or both |
 | shape and space | sharp or round, dense or airy, lines or surfaces |
-| signature | the one moment a person will remember, at the chosen level |
+| signature | the one thing to remember that only this app would have, at the chosen level; at 1 and 2 a way of showing state, time or stock |
 | the level in it | what levels 1 to N look like in this idea: at 4 or 5, which scene and what it becomes |
 | notice first | what the user sees in the first second |
 
-The three must differ on at least three of: personality of the type, temperature and contrast of
-the colour, density, shape, the character of the motion, the hero. Two concepts that are the same
-layout in other colours are one concept. Make one of them the safest, one the boldest, and one the
+The three differ first in what is biggest on the screen and how the work is laid out (for a walking round: the
+round on a map, one dog at a time, the day as a time line), and also on at least three of: personality of the
+type, temperature and contrast of the colour, density, shape, the character of the motion. Two concepts that are
+the same layout in other colours are one concept. So each opens on its own question (where do I go, who is next,
+what is still open): headline and main button differ too, the data is the same. Make one of them the safest, one the boldest, and one the
 most literal to the app's world; do not say which is which to the user.
+
+**On a visitor screen each has character.** Its subject is drawn as a thing from its world (for an allotment club: the plots as a coloured
+plan, as seed packets, as the pages of the cash book), on a ground with colour and in type with a voice. A white
+or dark page with one bright button is a form, not a concept. A real photo is the strongest character of
+all, where the app's world can be photographed (`../forge-design/quality.md`, "The picture").
 
 At level 4 and 5 the hero is not "a 3D thing": it is the idea made to move. Water for an app
 about water, contour lines for an app about places, a ledger that folds for an app about money, a
@@ -49,12 +66,18 @@ field of points that settles into the app's own data. Start from the scene kit
 
 None of the three may be the generic look (`../forge-design/review.md`, "The generic look").
 
+**An app whose house style stays** (a design system of its own, or a brand the user keeps): all three wear it, its
+colours, type, shape and components, and differ only in layout and way of working: what is biggest, what opens
+first, how the main task is done. The list of three differences above does not apply, and `## Not these` names
+layouts only.
+
 ## 3. Build three small previews, fast
 
 Each concept becomes one page: `forge-work/design/concepts/a/index.html`, `b/index.html`,
-`c/index.html`. A preview is real enough to judge and small enough to build in minutes:
+`c/index.html`. A preview is real enough to judge and small enough to build in minutes. At levels 1 and 2 it
+has no `type="module"`, no `import` and no kit file, so it opens by double click, also on another computer:
 
-- **The app's own main screen**, with its real words and real numbers: the first view of the
+- **The app's own main screen**, with its real words, real numbers and the real picture, not a placeholder: the first view of the
   landing page for a site, or the screen its users open most for an app. Never lorem ipsum. For
   the whole look on an app with data screens, also one small data panel (a number with its trend,
   a small chart) in the concept's style: the dashboards follow the concept the user picks.
@@ -106,7 +129,7 @@ cat forge-work/design/concepts-server.log    # Serving HTTP on 127.0.0.1 port 41
 After the pick: `kill "$(cat forge-work/design/concepts-server.pid)"`. At levels 1 to 3 without a
 kit file the board also opens by double click; start the server all the same, for the check below.
 
-**Check before you show it**, through `http://127.0.0.1:<port>`: `node forge-work/design/shots.mjs
+**Check before you show it** (the five questions of quality.md, "Pass or redo", and this), through `http://127.0.0.1:<port>`: `node forge-work/design/shots.mjs
 http://127.0.0.1:<port> forge-work/design/concepts/shots --overflow --scene-frames /a/ /b/ /c/`
 (copied as `../forge-design/review.md` section 1 says; levels 2 and 3: `--frames` in place of
 `--scene-frames`; level 1, which asks for no motion: neither; level 5: both). It waits until each
@@ -121,9 +144,18 @@ detail the small board loses. Then the board itself: the same command with `--wi
 --viewport-only --scene-frames /`, and its still `home-1440-light.png` (taken once all three are
 live) copied to `forge-work/design/concepts/board.png`.
 
+Each preview is the real first screen at the quality you would ship, not a sketch: it decides what gets built.
+Calm is about how much there is to read, not about how little colour: each thing said once, few things on a
+screen, one colour for the step at hand, while ground and picture keep the app's colours. Look at the stills
+before anyone sees them. Take out what a reader would call busy; give character to a visitor screen that looks
+like an office form. Lay the three 390 stills side by side: two with the same headline, or the same stack of headline, button and
+list, are one concept, so redo one. At 390 the picture is whole, not cut off, and every mark on it has its word.
+
 ## 4. Show them and ask once
 
-Tell the user, in their language, in this order:
+The pictures go with the question every time: the user may read on a phone or another computer, where
+`127.0.0.1` and a file path open nothing. Show the three in the chat as pictures when you can: one image with the three first screens side by side on the
+desktop, one on the phone. Then tell the user, in their language, in this order:
 
 1. How to open the board: with the server (from level 4, or a preview with a kit file), its
    address `http://127.0.0.1:<port>/`, never the file path, which shows no 3D; without one, the
@@ -134,13 +166,17 @@ Tell the user, in their language, in this order:
    opens it large, where its scene follows their pointer.
 2. The three, each in two lines: the letter and name, the idea, what they will notice first.
 3. One question: "Which one: A, B or C, or a mix?" Nothing else. Do not recommend one unless they
-   ask; if they ask, say which and why in one line.
+   ask, or the tool you ask with requires a recommendation (a choice card): then the one in which the owner
+   sees their day at a glance. Either way, say which and why in one line.
 
 Then stop and wait. A mix is a real answer ("B, with the colours of A"): restate it in one line in
 your reply and go on; do not ask again.
 
 ## 5. After the choice
 
+- The user left the pick to you in words about the design ("choose yourself which one"; "doe alles zelf" or "run
+  it all" alone is not that): take the one in which the owner sees their own day at a
+  glance, among those that pass the craft floor on a phone, and say why in one line.
 - Write the choice at the top of `forge-work/design/brief.md`: `Concept: B (Bridge at night), with
   the colours of A. The user said: "<their words>"`, then fill in the brief from that concept.
 - Keep the concepts folder: it is the record of what was offered. It never ships (forge-work).

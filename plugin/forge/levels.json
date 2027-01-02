@@ -367,7 +367,8 @@
           "evidence": ["forge-work/security/probe.json", "forge-work/security/authz.json"],
           "evidence_how": "Run probe.py and authz.py with --json on the user's own running app and save what each prints in its file (> file, never 2>&1): a run cut short prints nothing there.",
           "evidence_or": {"no running app": ["forge-work/security/probe.json", "forge-work/security/authz.json"],
-                          "no accounts at all": ["forge-work/security/authz.json"]}
+                          "no accounts at all": ["forge-work/security/authz.json"],
+                          "every account sees everything": ["forge-work/security/authz.json"]}
         },
         {
           "level": 5,

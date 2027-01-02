@@ -21,8 +21,8 @@ And for every sentence: **would a professional firm put it in a letter to her?**
 | 3 | Never an icon on its own: icon and word together | 🗑 "Verwijderen" | a lone bin, a lone ⋯ or ☰ | plaincheck `icon_only` |
 | 4 | Every field has a label above it that stays visible while typing | "Telefoonnummer" above the box | only a grey placeholder inside it | plaincheck `placeholder_label` |
 | 5 | Plain words at language level B1, the user's own words for things | "Je wachtwoord klopt niet" | "Authenticatie mislukt", "Error 401", "undefined" | plaincheck `jargon`, `leak` |
-| 6 | Text large enough to read without effort | body text 18px (never under 16px), line height 1.5, lines under 75 characters | 13px grey on grey | review, plain walk |
-| 7 | Targets large enough for a finger | buttons and links at least 44 by 44px, 8px apart | a 20px icon next to another | walk (`small_targets`), plain walk |
+| 6 | Text large enough to read without effort | visitor screens: body text 18px (never under 16px); working screens: 13px or larger; line height 1.4 to 1.5, lines under 75 characters | 11px pale grey on grey | review, plain walk |
+| 7 | Targets large enough for a finger | on a phone buttons and links at least 44 by 44px, 8px apart; with a mouse at least 24 | a 20px icon next to another | walk (`small_targets`), plain walk |
 | 8 | A long form goes in steps, and says where you are | "Stap 2 van 3" and a bar; at most 5 or 6 fields per step | 15 fields on one page | plaincheck `long_form` |
 | 9 | An error says what to do, next to the field, in words | "Vul een telefoonnummer in, bijv. 06 12345678" under the field | a red banner at the top: "Invalid input" | plain walk |
 | 10 | An empty screen says what to do next, with the button for it | "Nog geen afspraken. Maak je eerste afspraak" + button | a blank table, or "No data" | plain walk |

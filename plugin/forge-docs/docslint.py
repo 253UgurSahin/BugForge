@@ -193,7 +193,7 @@ def main(argv=None):
     getattr(sys.stdout, "reconfigure", lambda **_: None)(errors="backslashreplace")  # cp1252 pipes: no crash
     parser = argparse.ArgumentParser(description="Check the documentation forge-docs wrote.")
     parser.add_argument("path", help="the project root")
-    parser.add_argument("--parts", help="comma-separated parts to require (default: all but comments)")
+    parser.add_argument("--parts", help="comma-separated parts to require (default: readme,architecture)")
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
     parser.add_argument("--fail-on", choices=SEVERITIES, default="medium", help="exit 1 at this or a worse one")
     args = parser.parse_args(argv)

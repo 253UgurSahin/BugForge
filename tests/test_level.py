@@ -155,7 +155,8 @@ class TableTests(Project):
                    for row in domain["levels"] if "evidence_or" in row}
         self.assertEqual(instead, {("secure", 4): {  # each words stand in for their own files only
             "no running app": ["forge-work/security/probe.json", "forge-work/security/authz.json"],
-            "no accounts at all": ["forge-work/security/authz.json"]}})
+            "no accounts at all": ["forge-work/security/authz.json"],
+            "every account sees everything": ["forge-work/security/authz.json"]}})
         for domain in TABLE.values():
             for row in domain["levels"]:
                 self.assertEqual(bool(row["evidence"]), "evidence_how" in row, "how the evidence comes about")
@@ -481,6 +482,42 @@ class FloorTests(Project):
         self.assertEqual(self.gate("status")[0], 0)
 
 
+class OwnPickTests(Project):
+    """--why: Claude's own level when the user named none. It is marked, capped and never over the user's."""
+
+    def test_the_pick_is_recorded_as_claudes_with_its_reason(self):
+        code, out, err = self.level("set", "look", "2", "--why", "a booking tool used daily")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual((self.record()["look"]["by"], self.record()["look"]["said"]),
+                         ("claude", "a booking tool used daily"))
+        self.assertIn("Your pick", out)
+        self.assertIn("picked by Claude because", self.level("check", "look")[1])
+        self.write("forge-work/design.md", "Level: 5\n")
+        out = self.level("check", "look", "--report", "forge-work/design.md")[1]
+        self.assertIn("Claude picked level 2: do its work", out)
+        self.assertNotIn("user chose", out)
+        self.assertEqual(self.level("set", "look", "1", "--why", "calmer")[0], 0, "its own pick may change")
+
+    def test_motion_and_depth_above_the_cap_are_only_the_users_ask(self):
+        for domain, level in (("look", "3"), ("header", "4"), ("dashboard", "4"), ("all", "3")):
+            with self.subTest(domain=domain):
+                code, out, _ = self.level("set", domain, level, "--why", "it would look great")
+                self.assertEqual(code, 1)
+                self.assertIn("REFUSED: --why", out)
+        self.assertFalse(os.path.exists(self.work))
+        self.assertEqual(self.level("set", "test", "5", "--why", "it handles money")[0], 0)
+
+    def test_the_users_own_level_stands(self):
+        self.choose("look", 4)
+        code, out, _ = self.level("set", "look", "2", "--why", "calmer fits better")
+        self.assertEqual(code, 1)
+        self.assertIn("the user's own level stands", out)
+        self.assertEqual(self.record()["look"]["level"], 4)
+        self.assertEqual(self.level("set", "look", "1", "--why", "")[0], 1, "a pick needs its reason")
+        self.assertEqual(self.level("set", "look", "2", "--said", "doe maar 2")[0], 0)
+        self.assertNotIn("by", self.record()["look"])
+
+
 class GetTests(Project):
     def test_get_prints_the_number_and_the_name(self):
         self.level("set", "look", "showpiece", "--said", "een showpiece")
@@ -497,15 +534,15 @@ class GetTests(Project):
             with self.subTest(domain=domain):
                 code, out, err = self.level("get", domain)
                 self.assertEqual((code, err), (1, ""))
-                self.assertEqual(out, "No level chosen for {0} yet: ask the user. python3 level.py show {0} shows the "
-                                      "choices. Then record the answer: level.py set {0} LEVEL --said '<their words>'\n"
-                                 .format(domain))
+                self.assertEqual(out, "No level on record for {0}: choose it from the app (forge/levels.md, Choosing "
+                                      "the level) and run level.py set {0} LEVEL --why '<one line>', or --said "
+                                      "'<their words>' when the user named one\n".format(domain))
         self.assertFalse(os.path.exists(self.work), "get writes nothing")
         self.choose("look", 2)
         code, out, _ = self.level("get", "test", "--json")  # the level of one domain says nothing of another
         data = json.loads(out)
         self.assertEqual((code, data["domain"], data["level"], data["name"]), (1, "test", None, None))
-        self.assertIn("ask the user", data["problem"])
+        self.assertIn("choose it from the app", data["problem"])
 
 
 class CheckTests(Project):
@@ -514,7 +551,7 @@ class CheckTests(Project):
     def test_no_level_chosen_fails(self):
         code, out, err = self.level("check", "look")
         self.assertEqual((code, err), (1, ""))
-        self.assertEqual(out.splitlines()[0][:54], "  FAIL  No level chosen for look yet: ask the user. py")
+        self.assertEqual(out.splitlines()[0][:54], "  FAIL  No level on record for look: choose it from th")
         self.assertEqual(out.splitlines()[1][:27], "FAIL: look does not pass. D")
         code, data = self.check("look", "--report", "forge-work/motion.md")
         self.assertEqual((code, data["ok"], data["level"], len(data["checks"])), (1, False, None, 1))
@@ -704,11 +741,14 @@ class CheckTests(Project):
                        "Or a line in the report with the words 'no running app' and then why, for "
                        "forge-work/security/probe.json and forge-work/security/authz.json.",
                        "Or a line in the report with the words 'no accounts at all' and then why, for "
+                       "forge-work/security/authz.json.",
+                       "Or a line in the report with the words 'every account sees everything' and then why, for "
                        "forge-work/security/authz.json."]})
         reason = "- probe.py and authz.py: no running app, the user runs no containers here"
         for line, counts in ((reason, True), ("- probe and authz: No Running App (Docker is not installed)", True),
                              ("- probe.py and authz.py: no running app", False), ("- no running app.", False),
                              ("- no running app, see above", False), ("- the app was not running, so no probe", False),
+                             ("- It is not true that there is no running app on this machine.", False),
                              ("<!-- %s -->" % reason, False), ("```\n%s\n```" % reason, False)):
             with self.subTest(line=line):
                 self.write("forge-work/security.md", self.REPORT % line)
@@ -1080,7 +1120,7 @@ class ConsoleTests(Project):
         done = subprocess.run([sys.executable, SCRIPT, "get", "look"], cwd=os.path.join(self.root, "src"), timeout=120,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
         self.assertEqual(done.returncode, 1)
-        self.assertIn("No level chosen for look yet", done.stdout)
+        self.assertIn("No level on record for look", done.stdout)
 
     def test_a_console_that_cannot_show_the_words_never_crashes(self):
         """Windows before Python 3.15 with a pipe: cp1252, which has no arrow and no emoji."""

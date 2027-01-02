@@ -440,8 +440,7 @@ class FolderTests(unittest.TestCase):
         files.update({"src/app.js": risky, "notes.txt": risky, "src/framework/ok.ts": risky, "views/a.vue": risky})
         make_tree(self.root, files)
         self.assertEqual(self.wheres(self.root), ["src/app.js:1", "src/framework/ok.ts:1", "views/a.vue:1"])
-        self.assertTrue(codecheck.SKIP_DIRS < flowcheck.SKIP_DIRS)  # codecheck's list, and forge-work
-        self.assertEqual(flowcheck.SKIP_DIRS - codecheck.SKIP_DIRS, {"forge-work"})
+        self.assertEqual(codecheck.SKIP_DIRS, flowcheck.SKIP_DIRS)  # both leave forge-work out
 
     def test_binary_and_big_files_are_listed_as_skipped(self):
         make_tree(self.root, {"image.js": b"\x89PNG\0\0jwt.decode(t)\n", "big.py": "x = 1\n" * 200000, "ok.js": "jwt.decode(t);\n"})
@@ -606,6 +605,80 @@ class MainTests(unittest.TestCase):
         self.assertIn("where: café \\u2192.js:1", out)
 
 
+class RouteGuardTests(unittest.TestCase):
+    """A Laravel controller whose routes ask for a permission (routes/*.php) is not a HIGH."""
+    CONTROLLER = (PHP + "namespace App\\Http\\Controllers;\n\nclass OrderController\n{\n"
+                  "    public function show($id)\n    {\n        return Order::findOrFail($id);\n    }\n}\n")
+    HEAD = PHP + "use App\\Http\\Controllers\\OrderController;\n"
+    SHOW = "Route::get('/orders/{id}', [OrderController::class, 'show'])"
+
+    def severity(self, routes, controller=None, extra=None):
+        with tempfile.TemporaryDirectory() as root:
+            files = {"app/Http/Controllers/OrderController.php": controller or self.CONTROLLER,
+                     "routes/web.php": self.HEAD + routes}
+            for name, text in dict(files, **extra or {}).items():
+                os.makedirs(os.path.join(root, os.path.dirname(name)), exist_ok=True)
+                with open(os.path.join(root, name), "w", encoding="utf-8") as handle:
+                    handle.write(text)
+            found = [f for f in flowcheck.scan_path(root)[0] if f["rule"] == ACCESS]
+        self.assertEqual(len(found), 1, routes)
+        return found[0]["severity"]
+
+    def test_a_permission_on_the_route_makes_it_low(self):
+        for routes in (self.SHOW + "->middleware('permission:orders.manage');",
+                       self.SHOW + "->can('view', 'order');",
+                       "Route::middleware(['auth', 'can:manage'])->group(function () {\n" + self.SHOW + ";\n});",
+                       "Route::group(['prefix' => 'x', 'middleware' => ['role:admin']], function () {\n"
+                       + self.SHOW + ";\n});",
+                       "Route::middleware('admin')->controller(OrderController::class)->group(function () {\n"
+                       "Route::get('/orders/{id}', 'show');\n});",
+                       "Route::middleware(EnsureUserIsAdmin::class)->group(function () {\n"
+                       "Route::resource('orders', OrderController::class);\n});"):
+            self.assertEqual(self.severity(routes), "low", routes)
+
+    def test_without_a_permission_it_stays_high(self):
+        guarded = self.SHOW + "->middleware('permission:x');\n"
+        for routes in (self.SHOW + ";",
+                       "Route::middleware(['auth', 'verified'])->group(function () {\n" + self.SHOW + ";\n});",
+                       "Route::prefix('admin')->name('admin')->group(function () {\n" + self.SHOW + ";\n});",
+                       guarded + "Route::get('/public/{id}', [OrderController::class, 'show']);",  # a second way in
+                       "// " + guarded + self.SHOW + ";",
+                       "Route::middleware('can:x')->group(function () {\n});\n" + self.SHOW + ";",
+                       "Route::middleware('can:x')->group(function () {\n" + self.SHOW
+                       + "->withoutMiddleware('can:x');\n});",
+                       "Route::middleware('can:x')->group(function () {\n"
+                       "Route::resource('orders', OrderController::class)->except(['show']);\n});",
+                       ""):  # no route found at all
+            self.assertEqual(self.severity(routes), "high", routes)
+
+    def test_a_helper_is_low_only_when_every_caller_is_behind_a_permission(self):
+        get = "return Order::findOrFail($id);"
+        helper = (PHP + "namespace App\\Http\\Controllers;\n\nclass OrderController\n{\n"
+                  "    public function show($id)\n    {\n        return $this->load($id);\n    }\n"
+                  "    private function load($id)\n    {\n        " + get + "\n    }\n}\n")
+        guarded = self.SHOW + "->middleware('can:x');"
+        self.assertEqual(self.severity(guarded, helper), "low")
+        self.assertEqual(self.severity(self.SHOW + ";", helper), "high")
+        self.assertEqual(self.severity("", helper), "high")
+        unused = helper.replace("return $this->load($id);", "return 1;")
+        self.assertEqual(self.severity(guarded, unused), "high")  # nothing shows who calls it
+
+    def test_a_service_is_low_only_when_every_caller_is_behind_a_permission(self):
+        service = (PHP + "namespace App\\Services;\n\nclass Orders\n{\n    // see OrderController\n"
+                   "    public function fetch($id)\n    {\n        return Order::findOrFail($id);\n    }\n}\n")
+        calls = (PHP + "namespace App\\Http\\Controllers;\n\nclass OrderController\n{\n"
+                 "    public function show($id)\n    {\n        return app(Orders::class)->fetch($id);\n    }\n}\n")
+        guarded = self.SHOW + "->middleware('can:x');"
+        files = {"app/Services/Orders.php": service}
+        self.assertEqual(self.severity(guarded, calls, files), "low")
+        self.assertEqual(self.severity(self.SHOW + ";", calls, files), "high")
+        job = PHP + "class Sync\n{\n    public function handle()\n    {\n        $orders->fetch(1);\n    }\n}\n"
+        self.assertEqual(self.severity(guarded, calls, dict(files, **{"app/Jobs/Sync.php": job})), "high")
+        closure = "\nRoute::get('/o/{id}', fn ($id) => app(Orders::class)->fetch($id));"
+        self.assertEqual(self.severity(guarded + closure, calls, files), "high")
+        self.assertEqual(self.severity(guarded, calls, dict(files, **{"database/seeders/S.php": job})), "low")
+
+
 class ConventionTests(unittest.TestCase):
     def setUp(self):
         with open(SCRIPT, encoding="utf-8") as handle:
@@ -617,7 +690,8 @@ class ConventionTests(unittest.TestCase):
             self.assertIn(words, flowcheck.__doc__)
         self.assertLessEqual(len(self.source.splitlines()), 300)
         imports = sorted(line for line in self.source.splitlines() if line.startswith(("import ", "from ")))
-        self.assertEqual(imports, ["from _walk import SEVERITIES", "import _walk",  # _walk.py: next to it
+        self.assertEqual(imports, ["from _report import counted, grouped, places",
+                                   "from _walk import SEVERITIES", "import _routes", "import _walk",  # next to it
                                    "import argparse", "import json", "import os", "import re", "import sys"])
 
     def test_python_3_9_and_docstrings(self):

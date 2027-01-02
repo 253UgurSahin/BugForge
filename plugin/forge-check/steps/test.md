@@ -5,7 +5,8 @@ and `../forge/rules.md` (sections 9 and 10). Read rules.md once per session; `..
 only when what level.py prints is unclear. Detail is in `../forge-check/walk.md`.
 
 Reads the flows in `forge-work/recon.md` (idea mode: plan.md; improve mode: the app and improve.md).
-Writes `forge-work/test-plan.md` and `bugs.md`, specs in `e2e/`, unit tests next to the code, the
+Writes `forge-work/test-plan.md` and `bugs.md`, specs in `e2e/` (not a JavaScript app: `forge-work/e2e/`,
+walk.md "Where the tests live"; every `e2e/` below means that folder), unit tests next to the code, the
 walk's record and screenshots in `forge-work/test/`. Run on its own in the user's app (no
 `forge-work/state.json`, as with "test mijn app" in their folder): treat it as improve mode without
 improve.md. List the flows yourself (Step 1), use the app as it already runs ("An app that already
@@ -24,7 +25,7 @@ runs" in walk.md), and skip the improve.md steps.
 
 Without asking, up to the checkpoint in Next: write the plan and routes.json, set up `e2e/`, start
 what does not run yet, run every test the level asks for, file each bug you reproduced, fix it (at
-most 3 tries per bug), test again and show the fixes. Stop and ask only for: the level; a
+most 3 tries per bug), test again and show the fixes. Stop and ask only for: a
 `[wontfix]`, a looser budget or a route left out of the walk; a fix bigger than it looked or a bug
 open after 3 tries; a missing seed or demo password; a seed command that empties a database, or
 the app's own tests when `testdb.py` exits 1 (Step 2.6); what scope.py does not allow. Never wait
@@ -33,9 +34,9 @@ mid-run for more: what only the user can do goes into the checkpoint.
 ## The level
 
 1. "Levels" in SKILL.md: `python3 ../forge/level.py get test`; a level in the request is recorded
-   at once with `set test N --said '<their words>'`; none: the ONE question, "How far should I go
-   with testing?" (Dutch: "Hoe ver moet ik gaan met testen?"), with the lines of `show test` (Dutch:
-   `show test --nl`) and no gallery line. Asked in auto mode too.
+   at once with `set test N --said '<their words>'`; none: choose it from what the app holds
+   (`../forge/levels.md`, "Choosing the level") with `set test N --why '<one line>'`, and say it. No
+   question.
 2. **The floor.** Inside a `/forge` project (`forge-work/state.json` is there) testing never runs
    below level 2: level 1 is for a test on its own. `set` raises level 1 to 2 and prints a note:
    tell the user. `get` refuses level 1 on record there and prints the command that records it again.
@@ -45,7 +46,7 @@ mid-run for more: what only the user can do goes into the checkpoint.
 
 | level | steps (each level includes the ones below it) | the gate asks for |
 | --- | --- | --- |
-| 1 Quick | 0, 1, 2 (no unit tests), 3 (the smoke spec), plaincheck.py (Step 4), 5, 6, 7 | nothing more |
+| 1 Quick | 0, 1, 2 (no unit tests), 3 (the smoke script), plaincheck.py (Step 4), 5, 6, 7 | nothing more |
 | 2 Basic | + unit tests, a spec per flow, 4 with the plain walk | nothing more |
 | 3 Standard | + edge and negative cases, the second user, the walk | `forge-work/test/walk.json` |
 | 4 Thorough | + edge.spec.ts, PWA, keyboard, round r2, shotcheck.py | `**/edge.spec.*`, `forge-work/test/shots/r1/*.png` and `r2/*.png` |
@@ -92,19 +93,20 @@ or `manual`. What goes in, per level:
 2. **What serves the app** (rules.md section 9): compose, a dev server or a built app; from which
    folder and branch (`git worktree list`); a service worker? Cannot tell: ask "How do you open the
    app, and at which address?" Write it on the `Served:` line of test-plan.md, the commit at the top.
-3. **Start nothing that runs already.** When the app answers on the user's address (for example
-   `http://localhost:3000` from their `npm run dev`), use it as it is: never a second server next
-   to it, never a restart of theirs. Only when nothing answers: `docker compose up -d --build --wait`
-   with a compose file (normally `http://localhost:8080`), else the README's start command. Then
+3. **Leave theirs running.** When the app answers on the user's address (for example
+   `http://localhost:3000` from their `npm run dev`), that is where fixes are shown: never restart or
+   stop it. Tests that write get a copy of their own (Step 3). Only when nothing answers: the README's start command (the project's own compose file when
+   that is how it runs). Then
    open the health URL of the profile, or the home page when the app has none (write which).
 4. **Dependencies.** Install only what is missing. Never `npm ci` (or anything that empties
-   node_modules) in a folder whose dev server runs. A compose stack: "Seed data" in walk.md.
+   node_modules) in a folder whose dev server runs. Seed data: walk.md.
 5. **Test users.** The app has demo accounts: use two of them with the same role (their emails in
    `e2e/helpers.ts`, their passwords as `E2E_PASSWORD` and `E2E_PASSWORD_2` in the git-ignored
    `.env` or, when the app documents them, `forge-work/test/e2e.env`: the e2e config reads both;
    another role: one account each, walk.md "routes.json"), and seed nothing unless the level needs a
    record they lack. Else the seeder or a new one ("Seed data" in walk.md). Ask before any seed
-   command that empties a database.
+   command that empties a database. One shared password and no accounts: one sign-in, and the
+   second user of the cases is a visitor who is not signed in.
 6. **Unit tests**, level 2 and up: run the app's own (laravel `php artisan test`, django `pytest`,
    next and static `npx vitest run`, or package.json's `test` script); add one per `unit` case.
    Tests can empty the database they reach: first `python3 ../forge-check/testdb.py .`. Exit 0: a
@@ -114,6 +116,10 @@ or `manual`. What goes in, per level:
    often `tests/Unit`), each by its path; the rest go under "Not tested", with why.
 
 ## Step 3: end to end with Playwright
+
+Browser tests, the walk and the probes write records. So they run against your own copy of the app on a free
+port, with a database of its own (named by an environment variable), seeded there, and you stop it afterwards.
+Only when the app cannot be pointed at another database, or a second copy cannot run: theirs, and say so.
 
 Improve mode, and the app already has Playwright (a `playwright.config.*`): add the specs to its
 setup and use its command. Otherwise the specs go in `e2e/`, set up as the top of
@@ -130,9 +136,11 @@ app that keeps its own theme, `FORGE_SCHEMES=light` for an app with one, nothing
 - the suite: `cd e2e && FORGE_BASE_URL=<Served address> npx playwright test --project=chromium`
 - the walk: `cd e2e && FORGE_BASE_URL=<Served address> [FORGE_INIT_SCRIPT=<file> | FORGE_SCHEMES=light] FORGE_ROUND=r1 npx playwright test --project=walk`
 
-- **Level 1, the smoke spec**: one file, `e2e/smoke.spec.ts`: the example's first test without its
-  `expectAccessible` line (the home page loads with no console error) and the main flow once. Run
-  it; it should take minutes, not an hour.
+- **Level 1, the smoke script**: one plain Playwright script, `forge-work/test/smoke.mjs`: the home page
+  loads with no console error, and the main flow once. Nothing is added to the project: no `e2e/`, no
+  dependency, no commit (Playwright as `../forge-design/review.md` section 1 installs it, next to the
+  script). It should take minutes, not an hour. A fix it leads to is committed as in Step 6, with the
+  script as its proof.
 - **Level 2 and up**: one spec per flow (`e2e/f01-sign-in.spec.ts`, ...), its happy path; level 3
   adds the plan's edge, negative and second-user cases.
 - **Level 3 and up, the walk**: copy `../forge-check/walk.example.spec.ts` to `e2e/walk.spec.ts`
@@ -140,6 +148,7 @@ app that keeps its own theme, `FORGE_SCHEMES=light` for an app with one, nothing
   writes `forge-work/test/walk.json` and the baseline shots in `forge-work/test/shots/r1/`. `python3
   ../forge-check/walkcheck.py forge-work/test/walk.json` judges it: errors, links, WCAG, layout,
   speed and size. Exit 2: the walk is incomplete, fix that.
+  A walk command that failed may leave the walk.json of the round before: fix it and walk again.
 - **Level 4 and up, the edge cases**: `e2e/edge.spec.ts` from `../forge-check/edge.example.spec.ts`
   (or beside the app's own specs), one group per form ("The edge list" in walk.md); a failing case
   leaves `forge-work/test/evidence/<case>.png`. PWA, offline, keyboard and the budget: walk.md.
@@ -149,7 +158,9 @@ The app's rate limits count every spec, all from one address; never loosen them 
 emails and names in every run (`Date.now()`); clear the counters between runs ("Rate limits" in
 walk.md). Commit the new tests before any fix: `python3 ../forge/gitguard.py` and `python3
 ../forge-check/secretscan.py .` must exit 0, then `git add` by name the specs, their config and
-lockfile, the ignore lines and the unit tests, and one commit `test: add end-to-end and unit tests`.
+lockfile, the ignore lines and the unit tests (`walk.spec.ts` is forge's own tool, not the user's test:
+name it in `e2e/.gitignore`), and one commit `test: add end-to-end and unit tests`. In `forge-work/e2e/`
+only the unit tests are committed.
 
 ## Step 4: the manual pass
 
@@ -230,7 +241,7 @@ no bug: `/forge-build`, then back here (say so at the checkpoint).
    forge-work/test/shots/r2`. A CHANGED shot is the fix or a new bug. Done: walkcheck.py exits 0
    (a walk of a dev server: its speed and size findings aside, "The budget" in walk.md; level 4:
    no speed or size finding left either, not even a low `requests` one).
-7. Improve mode: a bug that is an audit or inspect finding the user did not pick stays open with
+7. With an improve.md: a bug that is an audit or inspect finding the user did not pick stays open with
    `not picked: A016` under it; ask before fixing it. After the loop, update improve.md (walk.md).
 
 Never lower a severity to get through. A bug is `[wontfix]` only when the user says so for that
@@ -250,7 +261,7 @@ caught in the server) has its test as proof.
    ...` (the bug's own folder; signed in: `--state e2e/.auth/alice.json` before those paths), the
    whole page; `--viewport-only` only for a fix in the first screen.
 2. **Make it show** (section 9). A dev server in your folder shows it already (never restart one
-   you did not start); the compose stack: `docker compose up -d --build --wait`; a built app:
+   you did not start); the user's own compose stack: `docker compose up -d --build --wait`; a built app:
    rebuild and restart it (one the user started: ask first); a service worker that holds old
    files: bump its cache. Then load it.
 3. **After, and proof.** Walk shots: `python3 ../forge-design/changed.py

@@ -43,8 +43,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))  # phases.json, phasecheck.py 
 try:  # phases.json: each mode's phases, which may be skipped, each one's skill, what the gate says (see its _about)
     with open(os.path.join(HERE, "phases.json"), encoding="utf-8") as table:
         table = json.load(table)
-    MODES, OPTIONAL, ONLY, ADDED, ASKS, PARTS, STEPS = (table[key] for key in (
-        "modes", "optional", "skip_only", "added", "asks", "parts", "steps"))
+    MODES, OPTIONAL, ONLY, KEPT, ADDED, RETIRED, ASKS, PARTS, STEPS = (table[key] for key in (
+        "modes", "optional", "skip_only", "kept", "added", "retired", "asks", "parts", "steps"))
 except (OSError, ValueError, LookupError, TypeError) as table_error:
     sys.exit("error: forge/phases.json is missing or broken (%s)" % table_error)
 PHASES = list(dict.fromkeys(phase for phases in MODES.values() for phase in phases))
@@ -93,6 +93,8 @@ def state_problem(state):
         return "it is not a forge state: version %d, a mode (clone, idea or improve), phases, a start time" % VERSION
     for phase, entry in state["phases"].items():
         entry = entry if isinstance(entry, dict) else {}
+        if phase in RETIRED:
+            continue
         words = entry.get({"done": "approved", "skipped": "reason"}.get(str(entry.get("status"))))
         if (phase not in MODES[state["mode"]] or not isinstance(words, str) or not shows(words)
                 or PLACEHOLDER.match(words.strip()) or not is_time(entry.get("at"))
@@ -170,9 +172,14 @@ def next_step(state):
     waiting, gate = still_open(state), PYTHON + " " + shlex.quote(os.path.abspath(__file__))
     if not waiting:
         return STEPS["done"]
-    text = STEPS["auto" if state.get("auto") and waiting[0] not in ASKS else "plain"]  # ASKS: never --auto
-    return (text + STEPS["skip"] * (waiting[0] in OPTIONAL)).format(waiting[0], gate, SKILL[waiting[0]],
+    mode = "plain" if waiting[0] in ASKS else {True: "auto", False: "plain", None: "default"}[state.get("auto")]
+    text = STEPS[mode]  # ASKS: never --auto; None: nothing recorded yet, so neither choice was made
+    return (text + STEPS["skip"] * skippable(state, waiting[0])).format(waiting[0], gate, SKILL[waiting[0]],
                                                                      ONLY.get(waiting[0], ""))
+
+
+def skippable(state, phase):
+    return phase in OPTIONAL and phase not in KEPT.get(state["mode"], [])
 
 
 def refuse(text):
@@ -203,7 +210,7 @@ def cmd_status(root, args):
     for phase in MODES[state["mode"]]:
         entry = state["phases"].get(phase, {})
         status = entry.get("status") or ("next" if phase == still_open(state)[0] else "waiting")
-        rows.append(dict(entry, phase=phase, status=status, skill=SKILL[phase], optional=phase in OPTIONAL))
+        rows.append(dict(entry, phase=phase, status=status, skill=SKILL[phase], optional=skippable(state, phase)))
     if args.json:
         print(json.dumps({"mode": state["mode"], "about": state.get("about"), "started": state["started"],
                           "phases": rows, "next_step": next_step(state)}, indent=2))
@@ -233,8 +240,9 @@ def cmd_mark(root, args):
     if auto and phase in ASKS:
         return refuse("%s always needs the user's own go for it: --approved '<their exact words>'." % phase)
     words = (args.reason if skipping else args.auto if auto else args.approved).strip()
-    if skipping and phase not in OPTIONAL:
-        return refuse("secure can never be skipped: nothing ships without Verdict: PASS." if phase == "secure"
+    if skipping and not skippable(state, phase):
+        return refuse("secure can never be skipped: nothing ships without Verdict: PASS." if phase == "secure" else
+                      "%s cannot be skipped in %s mode." % (phase, state["mode"]) if phase in KEPT.get(state["mode"], [])
                       else "%s cannot be skipped. Only %s may be." % (phase, ", ".join(OPTIONAL)))
     got = subprocess.run([sys.executable, os.path.join(HERE, "level.py"), "get", "look"], cwd=root, timeout=120,
                          input=b"", capture_output=True) if skipping and phase in ONLY else None
@@ -245,8 +253,7 @@ def cmd_mark(root, args):
         return refuse("--reason needs the user's reason for skipping it." if skipping else "--approved and --auto "
                       "need the user's own words, as they typed them in this chat. No go yet: wait for it.")
     if still_open(state, phase):
-        return refuse("%s comes after %s: not done or skipped yet. See gate.py status."
-                      % (phase, ", ".join(still_open(state, phase))))
+        return refuse("%s comes after %s: not done or skipped yet. See gate.py status." % (phase, ", ".join(still_open(state, phase))))
     if not skipping and exit_checks(root, phase, state):
         return refuse("%s stays open until every check passes." % phase)
     entry = {"status": "skipped", "reason": words} if skipping else {"status": "done", "approved": auto * AUTO + words}

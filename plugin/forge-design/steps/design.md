@@ -42,15 +42,39 @@ under `## Original brand colours` in components.md, for brand's sweep only.
   URL, into `forge-work/design/shots/before`, as `../forge-design/review.md` section 1 says: never
   `--no-dark`, signed-in screens after their `--state`, `--init-script forge-work/design/theme.js`
   for the theme, and with a service worker its kept profile (section 5, item 2) now. The whole
-  look: motion's count before too (`../forge-design/steps/motion.md` Step 1.3).
+  look: motion's count before too (`../forge-design/steps/motion.md` Step 1.3). **Send them at once**, with a
+  line per screen on what is in the way: the user sees something in minutes, not first at the concepts.
+- **Data to judge by.** A screen for many (requests, people, orders) is judged full: hundreds of rows, long
+  names, every status, and once empty. Too few rows: make them with the app's own factories or seeder, made-up
+  people only, in a database of their own that the app uses for the shots, never mixed into data the user
+  keeps (`testdb.py`, above, tells them apart; no way to: ask). The previews show the same numbers.
 - **Then write `forge-work/design/world.md`**, as `../forge-design/concepts.md` section 1 says
   (rivals: two or three public home pages, to see what they all do; take nothing; offline, say so).
 
+## References and the bar
+
+Design made from imagination looks like every other app. Before the concepts, look at real ones:
+
+- Find 3 to 5 products whose screens do this job very well (study.md has them when it ran; also from fields with
+  the same shape of job), and look at their public pages or screenshots. Open them; do not work from memory.
+- Write `forge-work/design/references.md`: per product its link, the screen you looked at, and the one principle
+  to learn (how it makes the first thing obvious, handles density, teaches in the empty state). Save your own
+  stills of public pages in `forge-work/design/references/` for the judge.
+  A reference is a screen doing the job (help centres and docs show product screens), not a home page selling it.
+  Look at every still you saved: a cookie wall, an error page or a marketing headline is deleted, not counted. Never take pixels, colours, fonts,
+  words or art (rules.md section 4).
+- The web tool at its limit is not a blocked page: still take stills with a screenshot script (Playwright, with the
+  browser already installed: do not download another).
+- Pages that cannot be opened (a blocked network): say so in the checkpoint and in references.md, and never write
+  as if you saw them. What you recall of a product is marked `from memory`; the judge then has no reference stills.
+- For each screen you will design, one line: the question it answers, the primary action, the data in order of
+  importance. The craft floor, `../forge-design/quality.md`, holds for every screen at every level.
+
 ## The level
 
-Record a level the request gives (`python3 ../forge/level.py set look N --said '<their words>'`), or
-ask the one question, as `../forge-design/SKILL.md` ("The level") says (the whole look: the
-dashboard's too), also in auto mode, before the concepts. Then do exactly what the look table of
+Record a level the request gives (`python3 ../forge/level.py set look N --said '<their words>'`), else
+choose it yourself with `--why`, as `../forge-design/SKILL.md` ("The level") says (the whole look: the
+dashboard's too). No question. Then do exactly what the look table of
 `../forge/levels.md` asks, never less and never more; it shapes the concepts and the specs (the kit,
 from `depth.js` at level 3 up: `../forge-design/scenes.md`). Write `Level: N (Name)` in the brief
 and redesign.md. Motion and 3D are built with `../forge-design/steps/motion.md`: in `/forge`'s
@@ -78,6 +102,14 @@ the hand-over says it again) and `## Keep` (the app's own taste that stays, even
 look" in review.md lists it) included. Every later choice is tested against it; one with no reason
 in it is a default: change it. No more taste questions.
 
+## An app with a design system of its own
+
+Tokens, a theme or a component library that the user keeps: that is the system, and Steps 2 to 6 do not build a
+second one beside it. Step 1 still measures. Then: tokens.json holds copies of its values, for contrast.py only;
+no theme.py, retheme.py or new fonts; in components.md, `File:` names its theme and `Command:` is `none, the app's
+own theme`, and only the components you add or change get a block; a specimen only for new ones. Build with its
+components and classes, and change a value in its own file.
+
 ## Step 1: measure, do not guess
 
 Colours read by eye are guesses: `python3 ../forge-design/eyedropper.py
@@ -89,6 +121,7 @@ mode: the concept and plan.md. Estimated values go under `_notes` in tokens.json
 
 - **Colour roles**, not colours: bg, surface, border, border-input, text, text-muted, accent,
   on-accent, danger, success, warning. Usually 5 to 7 greys.
+- The floors of `../forge-design/quality.md` apply to every value below.
 - A **type scale** (sizes, line heights, weights: 12, 14, 16, 20, 28, 40), **spacing** (a 4 or 8
   base), **radius, shadow, motion** (two or three of each), **layout**, **sizes** (borders, focus
   ring, icons, controls); a **dark theme** when the concept, the app or the user has one.
@@ -115,7 +148,8 @@ detect.py said; the user's own app: its own style entry, the Tailwind major of i
 `--tailwind no` when no markup uses a utility class). A theme that computes with its values
 (Bootstrap's Sass, MUI, Chakra, Mantine) also gets literal ones (`--format scss` or `js`). With a
 dark group the command also carries the switch: the app's own (a concept that opens dark changes its
-default) or a new Light, Dark, System (Licht, Donker, Systeem); components.md's `## Theme` says how.
+default), or, only when the user asks for one, a new Light, Dark, System (Licht, Donker, Systeem);
+components.md's `## Theme` says how.
 
 Run it without `--write` to check what it prints. The app's own file gets it only in the theme
 commit (Build item 1, right after retheme.py: `../forge-design/restyle.md` section 2), then after
@@ -155,7 +189,7 @@ Every state the screens show, plus focus, disabled, loading, error and empty, wi
 screen reader behaviour, and every rule of `../forge-design/plain.md` (clear for everyone): a button
 names its action and its thing, an icon always comes with a word, every field has a label above it,
 one main button per screen, an empty state that says what to do, errors in words next to the field.
-Body text 18px, never under 16px. Targets at least 44 by 44px, never under 24px (WCAG 2.2 AA). A size relative to its container gets a floor, checked where it is smallest (`max(16%,
+Body text 18px, never under 16px; on working screens 13 to 14px (quality.md section 3). Targets at least 44 by 44px on a phone, never under 24px (WCAG 2.2 AA). A size relative to its container gets a floor, checked where it is smallest (`max(16%,
 96px)`, never a sixth alone). Build on the stack's accessible component base, else native elements.
 
 ## Step 6: look at the system before the build
@@ -212,7 +246,7 @@ shoot it through that address in each theme at 1440 and 390 (`../forge-design/re
 ## Judge with fresh eyes
 
 Take shots of the app as it is now. With an Agent or Task tool a separate subagent judges them,
-with only what `../forge-design/review.md` section 2 lists (this round's stills, the brief, the
+with only what `../forge-design/review.md` section 2 lists (this round's stills, the reference stills, quality.md, the brief, the
 level's line and its row, the theme it opens in, the generic look, the before stills); without one,
 score them yourself with its rubric. Fix in the tokens or the component, never per screen, and go
 again: up to three rounds, in `forge-work/design/review.md`. The whole look (and design alone at
@@ -246,7 +280,7 @@ Rules.md section 9 for the user's own app (a new app: `/forge-build` does it); e
 `forge-work/design/brief.md` from its template with every `{{...}}` filled in; `tokens.json`, on
 which contrast.py exits 0; and `components.md` from the template with every `<...>` filled in, but
 those in the `## Theme` code block (it is the mapping), and in clone mode its `## Original brand
-colours` lists the original's colours. Also `world.md`, `concepts/` with `board.png`, `review.md`
+colours` lists the original's colours. Also `references.md`, `world.md`, `concepts/` with `board.png`, `review.md`
 once judged, and on the user's own app `specimen/` with its shots and `redesign.md` (review.md, "The
 redesign report"). `python3 ../forge/level.py check look --report forge-work/design/brief.md` must
 exit 0; for the whole look, and design alone at level 2 to 5 on the user's own app, also

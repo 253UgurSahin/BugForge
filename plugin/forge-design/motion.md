@@ -159,7 +159,7 @@ Use the first layer that can do the job.
 6. **WebGL** (level 4 and up): a scene of the kit, mounted lazily (section 9).
 7. **A library** other than three: section 5.
 
-The app's CSP (forge-build pack's nginx.conf, Django's CSP middleware, next.config) blocks inline styles
+The app's CSP (a middleware, Django's CSP middleware, next.config) blocks inline styles
 in markup. Scripts may still set them: `element.style.setProperty("--m-tab-x", "40px")` and
 `element.animate()` are allowed, a `style="..."` attribute in a template is not.
 
@@ -576,7 +576,7 @@ Lazy loading per profile:
 | laravel | `resources/js/hero.js`, imported with `import()` from `resources/js/app.js` | Vite splits it into its own file under `/build/assets/` |
 | static | `src/hero.ts`, `import()` from `src/main.ts` | Vite, the same |
 | next | a client component `Hero.tsx`; the page uses `dynamic(() => import("./Hero"), { ssr: false })` from a client component, or `import()` inside `useEffect` | Next splits it; nothing runs on the server |
-| django | no bundler by default: add one build step, `npx esbuild static_src/hero.js --bundle --format=esm --minify --outfile=static/js/hero.js` (esbuild as a dev dependency, the command as an npm script, run before `collectstatic` in the Dockerfile's build stage) | the template gives the hashed URL, `<div data-hero data-src="{% static 'js/hero.js' %}">`, and the page script does `import(hero.dataset.src)` |
+| django | no bundler by default: add one build step, `npx esbuild static_src/hero.js --bundle --format=esm --minify --outfile=static/js/hero.js` (esbuild as a dev dependency, the command as an npm script, run before `collectstatic`) | the template gives the hashed URL, `<div data-hero data-src="{% static 'js/hero.js' %}">`, and the page script does `import(hero.dataset.src)` |
 
 ## 6. The hero visual
 

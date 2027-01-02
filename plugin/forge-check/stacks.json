@@ -46,7 +46,7 @@
     {"ecosystem": "node", "name": "Vue", "role": "static", "packages": ["vue"], "telltale": []},
     {"ecosystem": "php", "name": "PHPUnit", "role": "test", "packages": ["phpunit/phpunit"], "telltale": ["phpunit.xml*"]},
     {"ecosystem": "php", "name": "Pest", "role": "test", "packages": ["pestphp/pest"], "telltale": ["Pest.php"]},
-    {"ecosystem": "python", "name": "pytest", "role": "test", "packages": ["pytest", "pytest-django", "pytest-cov", "pytest-asyncio", "pytest-mock"], "telltale": ["pytest.ini", "conftest.py", "pyproject.toml"]},
+    {"ecosystem": "python", "name": "pytest", "role": "test", "packages": ["pytest", "pytest-django", "pytest-cov", "pytest-asyncio", "pytest-mock"], "telltale": ["pytest.ini", "conftest.py", "pyproject.toml", "tests/test_*.py"]},
     {"ecosystem": "python", "name": "Django test runner", "role": "test", "packages": [], "telltale": ["tests.py", "test_*.py"], "unless": "pytest"},
     {"ecosystem": "node", "name": "Vitest", "role": "test", "packages": ["vitest"], "telltale": ["vitest.config.*"]},
     {"ecosystem": "node", "name": "Jest", "role": "test", "packages": ["jest"], "telltale": ["jest.config.*"]},
@@ -66,6 +66,7 @@
     "manage.py": "django",
     "pyproject.toml": "[tool.pytest",
     "tests.py": "^\\s*(?:from|import) django\\b",
+    "tests/test_*.py": "^(?:import pytest\\b|def test_)",
     "test_*.py": "^\\s*(?:from|import) django\\b"
   },
   "ecosystems": {
@@ -90,7 +91,7 @@
     "Jenkins": "Jenkinsfile",
     "Azure Pipelines": "azure-pipelines.y*ml"
   },
-  "container_files": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "Containerfile", "docker-compose.y*ml", "docker-compose.*.y*ml", "compose.y*ml", "compose.*.y*ml"],
+  "container_files": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "Containerfile", "docker-compose.y*ml", "docker-compose.*.y*ml", "compose.y*ml", "compose.*.y*ml", "podman-compose.y*ml"],
   "python_manifests": ["requirements*.txt", "requirements/*.txt", "pyproject.toml", "Pipfile"],
   "database_files": [".env.example", ".env.sample", "env.example", "settings.py", "*settings/*.py", "schema.prisma"],
   "package_managers": {"package-lock.json": "npm", "npm-shrinkwrap.json": "npm", "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn",

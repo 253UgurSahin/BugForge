@@ -401,9 +401,9 @@ class StepsLevelTests(unittest.TestCase):
             self.assertIn(part, top)
         self.assertLessEqual(len(self.steps.splitlines()), 260)  # about 250: detail goes to motion.md
 
-    def test_reads_records_and_asks_for_the_level(self):
-        for part in ["python3 ../forge/level.py get look", "python3 ../forge/level.py show look",
-                     "python3 ../forge/level.py set look", "--said '", "ONE question", "auto mode too",
+    def test_reads_records_and_chooses_the_level(self):
+        for part in ["python3 ../forge/level.py get look", "Choosing the level",
+                     "python3 ../forge/level.py set look", "--said '", "--why",
                      "python3 ../forge/level.py check look --report forge-work/motion.md", "`Level: N"]:
             self.assertIn(part, self.steps)
 

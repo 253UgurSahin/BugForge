@@ -43,7 +43,7 @@ Compare every reference screenshot in `forge-work/screens/` with a clone shot of
 - The original's were taken by `/forge-research recon`. Take a new one only from a public page or
   the user's own account, at human speed; never save its code, bundles or network calls.
 - The clone's: take them all again now, because the fix loop of `/forge-check test` changed the app
-  after `/forge-build` took them. Rebuild the stack (`docker compose up -d --build --wait`), then,
+  after `/forge-build` took them. Make the app show its latest code (`## How it runs`), then,
   with a short Playwright script (or the browser tool), shoot each as its row under
   `## Reference screenshots` in recon.md says (how to reach it: which data, which item, which
   action, which scroll), logged in the same way.

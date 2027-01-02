@@ -18,7 +18,7 @@ from _load import load, run_cp1252, symlink  # noqa: E402
 codecheck = load("forge-check", "codecheck")
 SCRIPT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugin", "forge-check", "codecheck.py")
 SPEC_SKIP_DIRS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build", ".next",
-                  ".nuxt", "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode"}
+                  ".nuxt", "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode", "forge-work"}
 
 # One or more risky lines per rule: (language, rule id, severity the spec asks for, line).
 RISKY = [
@@ -169,6 +169,18 @@ SAFE = [
     ("js", "if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') warn();"),
     ("js", "if (options.rejectUnauthorized === false) warn();"),
 ]
+RISKY += [
+    ("python", "py-flask-debug", "medium", "from flask import Flask\napp.run(port=int(env.get('P')), debug=True)"),
+    ("python", "py-flask-debug", "medium", "from flask import Flask\napp.debug = True"),
+    ("template", "template-raw", "medium", "<td>{{ r.note|safe }}</td>"),
+    ("template", "template-raw", "medium", "{% autoescape off %}{{ body }}{% endautoescape %}"),
+    ("template", "template-raw", "medium", "<p>{{ post.body | raw }}</p>"),
+]
+SAFE += [
+    ("python", "from flask import Flask\napp.run(debug=os.environ.get('DEBUG') == '1')"),
+    ("python", "worker.run(debug=True)"),
+    ("template", "<td>{{ r.note }}</td> <p>stay safe | raw food</p>"),
+]
 
 
 def rule_ids(language, text):
@@ -198,6 +210,79 @@ def run_main(*args):
 def run_script(*args, **kwargs):
     """Run codecheck.py as a separate process and return the CompletedProcess."""
     return subprocess.run([sys.executable, SCRIPT] + list(args), capture_output=True, timeout=120, **kwargs)
+
+
+def php_method(body, signature="search(Request $request, $q)"):
+    """The severities codecheck gives BODY inside a PHP method."""
+    code = "<?php\nclass A {\n    public function %s\n    {\n%s\n    }\n}\n" % (signature, body)
+    return [finding["severity"] for finding in codecheck.scan_text(code, "php", "x.php")]
+
+
+# Raw queries that hold only text written in the code: lowered to low.
+FIXED_QUERIES = [
+    "$in = implode(',', array_fill(0, count($ids), '?'));\n$q->whereRaw(\"id IN ($in)\", $ids);",
+    "$in = rtrim(str_repeat('?,', count($ids)), ',');\n$q->whereRaw(\"id IN ({$in})\", $ids);",
+    "$in = collect($ids)->map(fn () => '?')->implode(',');\n$q->orderByRaw(\"FIELD(id, $in)\", $ids);",
+    "$column = 'price';\n$q->whereRaw(\"$column = ?\", [$request->input('p')]);",
+    "foreach (['name', 'email'] as $column) {\n    $q->orWhereRaw(\"LOWER($column) LIKE ?\", [$term]);\n}",
+    "$columns = ['name', 'email'];\nforeach ($columns as $column) {\n    $q->orWhereRaw(\"$column = ?\", [$term]);\n}",
+    "$column = 'price';\nDB::raw(\"SUM($column) as total\");",
+    "$dir = $request->boolean('desc') ? 'desc' : 'asc';\n$q->orderByRaw(\"name $dir\");",
+    "$column = match ($request->sort) {\n    'price' => 'cents',\n    default => 'id',\n};\n$q->orderByRaw($column);",
+    "$column = in_array($request->sort, ['id', 'name'], true) ? $request->sort : 'id';\n$q->orderByRaw($column);",
+    "$map = ['new' => 'created_at'];\n$column = $map[$request->sort] ?? 'id';\n$q->orderByRaw(\"$column desc\");",
+    "$table = (new Order)->getTable();\n$q->selectRaw(\"$table.id, COUNT(*)\");",
+    "$column = self::SORT_COLUMN;\n$q->orderByRaw($column);",
+    "$sql = 'a = ?';\n$sql .= ' AND b = ?';\n$q->whereRaw($sql, [1, 2]);",
+    "$column = 'name';\n$q->where(function ($w) use ($column) {\n    $w->whereRaw(\"LOWER($column) = ?\", ['a']);\n});",
+]
+# Anything that can carry a value from outside, or that cannot be traced, keeps its severity.
+OPEN_QUERIES = [
+    "$column = $request->input('sort');\n$q->orderByRaw(\"$column desc\");",
+    "$column = $request->sort;\n$q->whereRaw(\"$column = ?\", [1]);",
+    "$q->whereRaw(\"name = '{$request->name}'\");",
+    "$q->whereRaw(\"id = \" . $_GET['id']);",
+    "$id = $_GET['id'];\nDB::raw(\"id = $id\");",
+    "$q->orderByRaw(\"$this->sort desc\");",
+    "$q->whereRaw(\"x = $data[id]\");",
+    "$column = 'id';\nif ($request->sort) {\n    $column = $request->sort;\n}\n$q->orderByRaw($column);",
+    "$sql = 'a = 1';\n$sql .= \" AND b = '$term'\";\n$q->whereRaw($sql);",
+    "$dir = $request->dir ?: 'asc';\n$q->orderByRaw(\"name $dir\");",
+    "$dir = $request->dir ?? 'asc';\n$q->orderByRaw(\"name $dir\");",
+    "$column = in_array($request->a, ['id']) ? $request->b : 'id';\n$q->orderByRaw($column);",
+    "$column = in_array($request->a, $request->all()) ? $request->a : 'id';\n$q->orderByRaw($column);",
+    "foreach ($request->columns as $column) {\n    $q->orderByRaw($column);\n}",
+    "foreach ($request->all() as $key => $value) {\n    $q->whereRaw(\"$key = ?\", [$value]);\n}",
+    "$column = 'id';\ncollect($cols)->each(function ($column) use ($q) {\n    $q->orderByRaw($column);\n});",
+    "$column = 'id';\nextract($request->all());\n$q->orderByRaw($column);",
+    "$column = 'id';\n[$column, $dir] = explode(',', $request->sort);\n$q->orderByRaw($column);",
+    "$map = ['a' => 'id'];\n$map[$request->k] = $request->v;\n$q->orderByRaw($map[$request->k]);",
+    "// $column = 'id';\n$column = $request->c;\n$q->orderByRaw($column);",
+    "$x = \"$column = 'id'\";\n$q->orderByRaw($column);",
+    "$a = 'id';\n$q->orderByRaw($a)->whereRaw(\"x = $term\");",
+    "$in = implode(',', $request->ids);\n$q->whereRaw(\"id IN ($in)\");",
+    "$in = implode(',', array_fill(0, 3, $request->x));\n$q->whereRaw(\"id IN ($in)\");",
+    "$column = sprintf('%s', $request->x);\n$q->orderByRaw($column);",
+    "$column = 'id';\nforeach ($rows as $row) {\n    $q->orderByRaw($column);\n    $column = $row->name;\n}",
+    "$column = 'id';\npreg_match('/(.*)/', $request->sort, $column);\n$q->orderByRaw($column[0]);",
+    "$column = match ($request->sort) {\n    'a' => 'a',\n    default => $request->sort,\n};\n$q->orderByRaw($column);",
+]
+
+
+class FixedQueryTests(unittest.TestCase):
+    def test_only_fixed_text_is_lowered(self):
+        for body in FIXED_QUERIES:
+            with self.subTest(body=body):
+                self.assertEqual(php_method(body), ["low"])
+
+    def test_anything_from_outside_stays_high(self):
+        for body in OPEN_QUERIES:
+            with self.subTest(body=body):
+                found = php_method(body)
+                self.assertTrue(found and set(found) <= {"high", "critical"}, found)
+
+    def test_a_parameter_can_come_from_anywhere(self):
+        self.assertEqual(php_method("$q->orderByRaw(\"$sort desc\");", "sorted($q, $sort)"), ["high"])
 
 
 class RuleTests(unittest.TestCase):
@@ -596,7 +681,10 @@ class ConventionTests(unittest.TestCase):
         self.assertLessEqual(len(self.source.splitlines()), 300)  # the spec's hard limit
         self.assertTrue(self.source.startswith("#!/usr/bin/env python3\n"))
         imports = sorted(line for line in self.source.splitlines() if line.startswith(("import ", "from ")))
-        self.assertEqual(imports, ["from _walk import SEVERITIES", "import _walk",  # _walk.py: next to it
+        self.assertEqual(imports, ["from _phpfixed import fixed_only",  # _phpfixed.py, _report.py, _walk.py: next to it
+                                   "from _pyfixed import fixed_query",
+                                   "from _report import counted, grouped, places",
+                                   "from _walk import SEVERITIES", "import _walk",
                                    "import argparse", "import re", "import sys"])
 
     def test_runs_on_python_3_9(self):

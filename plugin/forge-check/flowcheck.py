@@ -9,7 +9,8 @@
 It is a heuristic, not a data-flow engine: it follows one variable name (and one copy of it) inside one
 function, or 40 lines, of one file. A cast, a file-name or allow-list check on the way, or a validator
 call in the function, clears the value. It misses input that travels through other functions, files or
-templates, and it can flag safe code: read each finding as "check that ...". The rules are in flows.json,
+templates, and it can flag safe code: read each finding as "check that ...". A Laravel method that is only
+reached through routes (routes/*.php) that ask for a permission is reported as low. The rules are in flows.json,
 next to this script. Lines containing forge:allow are not checked (for a handler: its first line too);
 a line is read up to 2,000 characters. Walks like codecheck.py: no symlinks, node_modules, vendor, build,
 cache or forge-work folders; big or binary files are listed as skipped; anything that cannot be read
@@ -28,7 +29,9 @@ import os
 import re
 import sys
 
+import _routes
 import _walk
+from _report import counted, grouped, places
 from _walk import SEVERITIES
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build", ".next", ".nuxt",
@@ -199,15 +202,17 @@ def scan_path(path):
     """(findings, stats) for a file or folder; stats: files_checked, files_skipped, unreadable. ValueError, also
     for a broken flows.json (read first)."""
     rules()
-    return _walk.scan_path(path, scan_text, SKIP_DIRS, open)  # open as this script sees it
+    findings, stats = _walk.scan_path(path, scan_text, SKIP_DIRS, open)  # open as this script sees it
+    return _routes.guarded(path, findings), stats
 
 def format_human(findings, summary):
-    """One block per finding, then a one-line summary and the footer."""
+    """One block per problem with every place it is in, then a one-line summary and the footer."""
     lines = []
-    for item in findings:
+    for item, items in grouped(findings, ("severity", "title", "why", "fix", "rule")):
         pad = " " * (len(item["severity"]) + 2)
-        lines += ["%s  %s [%s]" % (item["severity"].upper(), item["title"], item["rule"])]
-        lines += [pad + "%-7s%s" % (key + ":", item[key]) for key in ("where", "why", "fix")] + [""]
+        lines += ["%s  %s [%s]%s" % (item["severity"].upper(), item["title"], item["rule"], counted(items))]
+        block = dict(item, where=places(found["where"] for found in items))
+        lines += [pad + "%-7s%s" % (key + ":", block[key]) for key in ("where", "why", "fix")] + [""]
     lines += _walk.result_lines(summary)
     return "\n".join(lines + [FOOTER])
 

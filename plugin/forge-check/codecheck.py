@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quick first pass for risky code in PHP, Python and JavaScript/TypeScript files.
+"""Quick first pass for risky code in PHP, Python and JavaScript/TypeScript files and HTML templates.
 
 Flags patterns that often lead to security holes and says what, where, why and how to fix.
 This is a first pass, not a full scanner: it misses some problems and can flag safe code. For
@@ -20,10 +20,14 @@ import re
 import sys
 
 import _walk
+from _phpfixed import fixed_only
+from _pyfixed import fixed_query
+from _report import counted, grouped, places
 from _walk import SEVERITIES
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build",
-             ".next", ".nuxt", "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode"}
+             ".next", ".nuxt", "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode",
+             "forge-work"}
 FOOTER = "This is a first pass, not a full scanner. For a deeper scan, run semgrep if it is installed."
 
 # Building blocks and plain-language reasons that the rules below share.
@@ -55,7 +59,11 @@ JS_BUILT = r"(?:`[^`]*\$\{|" + STRING + r"\s*\+|[\w.$]+\s*\+)"  # `...${x}...`, 
 JS_EXEC = r"(?:(?<![\w.$])exec|\b(?:child_process|childProcess|cp|shell)\.exec|\bexecSync)\s*\(\s*"
 JS_SQL = (r"\b(?:query|execute|raw|queryRawUnsafe|executeRawUnsafe)\s*\(\s*"  # a query call whose
           r"(?=[`\"']\s*(?i:select|insert|update|delete)\b)")  # 1st argument starts with SQL
-JS_SET_HTML = r"\.(?:inner|outer)HTML\s*\+?=(?!=)(?!\s*([\"'`])\1\s*;?\s*(?://|$))"  # but not = ''
+# Text written out in the code holds no input: = "<p>Nothing yet</p>" (a `template` only without ${...}).
+JS_FIXED = r"(?:\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'|`(?:[^`\\$]|\\.|\$(?!\{))*`)"
+JS_SET_HTML = r"\.(?:inner|outer)HTML\s*\+?=(?!=)(?!\s*" + JS_FIXED + r"\s*;?\s*(?://.*)?$)"
+# JSON inside a <script> tag with < written as \u003c cannot end the tag: the safe way to add JSON-LD.
+JS_ESCAPED_HTML = r"(?i:sanitize)|JSON\.stringify\(.*\.replace\(\s*/<"
 JS_TLS_OFF = (r"\brejectUnauthorized[\"']?\s*[:=]\s*false\b"  # in options, or for the whole app:
               r"|NODE_TLS_REJECT_UNAUTHORIZED[\"'\]]*\s*=\s*[\"']?0")
 JS_CORS = (r"(?i)access-control-allow-origin[\"']?\s*[,:]\s*[\"']?\*|\borigin\s*:\s*[\"']\*[\"']"
@@ -66,6 +74,7 @@ SQLI = "anyone who controls a value can rewrite the query and read, change or de
 XSS = "input in it can add scripts to the page that steal visitors' logins (cross-site scripting)"
 MITM = "anyone on the network path (public Wi-Fi, a hacked router) can read or change the traffic"
 FORGED = "other sites can make a logged-in visitor's browser send this request"
+NAMES = "; a column or table name cannot be passed that way: take it from a fixed list in your code"
 PUBLIC = "NEXT_PUBLIC_ values are built into the JavaScript that every visitor downloads"
 
 
@@ -85,7 +94,7 @@ PHP_RULES = [
     rule("php-unserialize", "critical", r"\bunserialize\s*\(", "Visitor data read with unserialize",
          RCE, "use json_decode() for anything that comes from a visitor", also=PHP_INPUT),
     rule("php-sql", "critical", PHP_SQL, "Database query built from visitor input", SQLI,
-         "use prepared statements with ? placeholders (PDO, mysqli, Laravel)", also=PHP_GLUED),
+         "use prepared statements with ? placeholders (PDO, mysqli, Laravel)" + NAMES, also=PHP_GLUED),
     rule("php-shell", "critical", PHP_SHELL, "Shell command built from visitor input", SHELL,
          "use escapeshellarg() on each input", also=r"(?<!escapeshellarg\()" + PHP_INPUT),
     rule("php-echo-input", "high", PHP_ECHO, "Visitor input printed into the page unescaped", XSS,
@@ -94,7 +103,7 @@ PHP_RULES = [
          "use {{ }}, which escapes; keep {!! !!} only for HTML you built yourself; for a plain-text"
          " email, use a Markdown mailable"),
     rule("php-raw-sql", "high", PHP_RAW_VAR, "Raw database query with a PHP variable inside", SQLI,
-         "pass values as bindings, such as whereRaw('price > ?', [$price])"),
+         "pass values as bindings, such as whereRaw('price > ?', [$price])" + NAMES),
     rule("php-weak-hash", "medium", r"(?i)\b(?:md5|sha1)\s*\(", "Password hashed with md5 or sha1",
          "these hashes are quick to crack", "use password_hash() instead", also=PASSWORD),
 ]
@@ -110,12 +119,16 @@ PY_RULES = [
     rule("py-os-system", "medium", r"\bos\.system\s*\(", "Shell command run with os.system", SHELL,
          "use subprocess.run() with a list of arguments"),
     rule("py-sql", "critical", PY_SQL, "Database query built with string formatting", SQLI,
-         "pass values separately: cursor.execute('... WHERE id = %s', [user_id])", multiline=True),
+         "pass values separately: cursor.execute('... WHERE id = %s', [user_id])" + NAMES,
+         multiline=True),
     rule("py-verify-false", "high", r"\bverify\s*=\s*False\b", "Certificate check turned off", MITM,
          "remove that option; for your own certificate authority pass verify='/path/to/ca.pem'"),
     rule("py-debug", "medium", r"^\s*DEBUG\s*=\s*True\b", "Debug mode on",
          "error pages show your settings and code to anyone",
          "read it from the environment and keep it off in production"),
+    rule("py-flask-debug", "medium", r"(?:\.run\s*\([\s\S]{0,200}?\bdebug|\bapp\.debug)\s*=\s*True\b", "Debug mode on",
+         "the Flask debugger shows your code and lets a visitor run their own on the server",
+         "read it from the environment and keep it off by default", file_has=r"\bflask\b", multiline=True),
     rule("py-allowed-hosts", "medium", r"\bALLOWED_HOSTS\s*\+?=.{0,200}?[\"']\*[\"']",
          "Any host name accepted", "attackers can make password-reset emails link to their site",
          "list your own domain names, such as ['example.com']"),
@@ -131,11 +144,14 @@ JS_RULES = [
     rule("js-eval", "high", NOT_METHOD + r"eval\s*\(|\bnew\s+Function\s*\(",
          "Text run as JavaScript code", RCE, "use JSON.parse() for data and functions for logic"),
     rule("js-raw-html", "medium", r"dangerouslySetInnerHTML|\bv-html\s*=|\{@html|" + JS_SET_HTML,
-         "Raw HTML put into the page", XSS, "clean it with DOMPurify.sanitize()", unless="(?i)sanitize"),
+         "Raw HTML put into the page", XSS,
+         "use textContent for plain text; where it must be HTML, escape each value or use DOMPurify.sanitize()",
+         unless=JS_ESCAPED_HTML),
     rule("js-shell", "high", JS_EXEC + JS_BUILT, "Shell command built from a string", SHELL,
          "use execFile() or spawn() with a list of arguments, not exec", multiline=True),
     rule("js-sql", "critical", JS_SQL + JS_BUILT, "Database query built by pasting in values", SQLI,
-         "use placeholders, such as db.query('... WHERE id = $1', [id])", multiline=True),
+         "use placeholders, such as db.query('... WHERE id = $1', [id])" + NAMES,
+         multiline=True),
     rule("js-tls-off", "high", JS_TLS_OFF, "Certificate check turned off", MITM,
          "remove it; to trust your own certificates use the ca option or NODE_EXTRA_CA_CERTS"),
     rule("js-cors-any", "medium", JS_CORS, "Any website may call this API",
@@ -143,7 +159,15 @@ JS_RULES = [
     rule("js-next-public", "high", r"\bNEXT_PUBLIC_\w*(?:SECRET|PRIVATE|PASSWORD|TOKEN)",
          "Secret sent to every browser", PUBLIC, "drop the prefix and use it in server code only"),
 ]
-RULES = {"php": PHP_RULES, "python": PY_RULES, "js": JS_RULES}
+FIXED_SQL = {"rule": "php-raw-sql-fixed", "severity": "low", "title": "Raw database query put together from fixed parts",
+             "why": "safe as long as those parts stay fixed: a value from outside in that place can rewrite the query",
+             "fix": "check that each column or table name comes from a fixed list, and pass values with ?"}
+TEMPLATE_RULES = [  # Django, Jinja and Twig pages: Blade files are PHP
+    rule("template-raw", "medium", r"\{\{[^{}]*\|\s*(?:safe|raw)\b|\{%-?\s*autoescape\s+(?:false|off)\b",
+         "Template prints text without escaping", XSS,
+         "drop |safe, |raw or autoescape off; keep it only for HTML your own code built"),
+]
+RULES = {"php": PHP_RULES, "python": PY_RULES, "js": JS_RULES, "template": TEMPLATE_RULES}
 BLADE_COMMENT = re.compile(r"\{\{--.*?--\}\}", re.S)  # {{-- never shown --}}
 
 
@@ -175,23 +199,27 @@ def scan_text(text, language, where):
             if last is not None and reached.get(rule["info"]["rule"], -1) < index:
                 reached[rule["info"]["rule"]] = last
                 place = {"where": "%s:%d" % (where, index + 1), "file": where, "line": index + 1}
-                findings.append(dict(rule["info"], **place))
+                if rule["info"]["rule"] == "py-sql" and fixed_query(text, index + 1):
+                    continue
+                lower = rule["info"]["rule"] == "php-raw-sql" and fixed_only(lines, index)
+                findings.append(dict(FIXED_SQL if lower else rule["info"], **place))
     return findings
 
 
 def scan_path(path):
     """Return (findings, stats) for a file or folder. stats: files_checked, files_skipped
     (binary or over 1 MB) and unreadable, each a list of (path, reason). Raises ValueError."""
-    return _walk.scan_path(path, scan_text, SKIP_DIRS, open)  # open as this script sees it
+    return _walk.scan_path(path, scan_text, SKIP_DIRS, open, templates=True)  # open as this script sees it
 
 
 def format_human(findings, summary):
-    """One block per finding, then a one-line summary and the footer."""
+    """One block per problem with every place it is in, then a one-line summary and the footer."""
     lines = []
-    for finding in findings:
+    for finding, items in grouped(findings):
         label = finding["severity"].upper()
         pad = " " * (len(label) + 2)
-        lines += [label + "  " + finding["title"], pad + "where: " + finding["where"],
+        lines += [label + "  " + finding["title"] + counted(items),
+                  pad + "where: " + places(item["where"] for item in items),
                   pad + "why:   " + finding["why"], pad + "fix:   " + finding["fix"], ""]
     lines += _walk.result_lines(summary)
     return "\n".join(lines + [FOOTER])

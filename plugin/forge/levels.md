@@ -2,10 +2,14 @@
 
 How far a forge skill goes. One scale, 1 to 5, in five domains: look, header, dashboard, test and secure.
 A level includes everything below it and adds to it: it never drops a section, a chapter or an
-effect of the level below, and never puts a plainer one in its place. The user picks the level, by
-number or by name, in English or Dutch. No skill picks one for them, and none works at a level that
-was not given. A level is a promise in both directions: never less than it asks, and never more
-(`../forge/rules.md` section 10).
+effect of the level below, and never puts a plainer one in its place. The user may name a level, by
+number or by name, in English or Dutch; when they name none, Claude chooses it from the app ("Choosing
+the level", below) and says which in one line. A level is a promise in both directions: never less than
+it asks, and never more (`../forge/rules.md` section 10).
+
+**A level is not quality.** Design, research and code are done as well as they can be at every level.
+The look level only says how much moves and how deep it goes; level 1 is a finished, professional
+product, and level 5 on a bad layout is still a bad layout.
 
 - The data: `../forge/levels.json`, the one place for every name, alias, summary and requirement.
 - The script: `../forge/level.py` shows the tables, records the choice and checks the work against it.
@@ -114,7 +118,7 @@ lively, levendig (3); show piece, pronkstuk (4); cinema, film, filmisch, 4d, max
 | 1 | Quick | Snel | The app starts, the main flow works once, no error in the browser console, every screen passes the plain check (clear words, labels, no jargon). Minutes. Only on its own, never as a forge phase. | nothing more |
 | 2 | Basic | Basis | + one test per flow of the way it should go, unit tests for the logic that matters, the plain walk: a newcomer of 75 does the main tasks from screenshots | nothing more |
 | 3 | Standard | Standaard | + edge cases and cases that must fail, the walk (every page at 3 widths, in light and dark: errors, links, accessibility, layout, speed), the check that a second user cannot reach the first one's data | `forge-work/test/walk.json` |
-| 4 | Thorough | Grondig | + the edge helpers on every form, the speed budget enforced, screenshots compared between rounds, offline and PWA, a pass with the keyboard only | an edge spec, `**/edge.spec.*` (`e2e/edge.spec.ts`, or beside the specs of the app's own Playwright setup; never in node_modules or in a folder whose name starts with a dot; another file whose name starts with edge, such as `edge-config.spec.ts`, is not it), and two rounds of screenshots, `forge-work/test/shots/r1/*.png` and `forge-work/test/shots/r2/*.png` |
+| 4 | Thorough | Grondig | + the edge helpers on every form, the speed budget enforced, screenshots compared between rounds, offline and PWA, a pass with the keyboard only | an edge spec, `**/edge.spec.*` (`e2e/edge.spec.ts`, in an app that is not JavaScript `forge-work/e2e/edge.spec.ts`, or beside the specs of the app's own Playwright setup; never in node_modules or in a folder whose name starts with a dot; another file whose name starts with edge, such as `edge-config.spec.ts`, is not it), and two rounds of screenshots, `forge-work/test/shots/r1/*.png` and `forge-work/test/shots/r2/*.png` |
 | 5 | Exhaustive | Uitputtend | + every route in every state, hostile and oversized input on every field (the user's own app only), two tabs at once, time zones and summer time, a matrix of slow networks, each spec run three times to catch a test that fails only now and then | nothing more |
 
 Also understood: fast, vlug, smoke, minimal, minimaal, minimum (1); normal, normaal, gewoon (3);
@@ -130,7 +134,7 @@ test per flow. Level 1 is for a quick check on its own.
 | 1 | Quick | Snel | Secrets and risky code (secretscan, codecheck). Only on its own, never as a forge phase. | nothing more |
 | 2 | Basic | Basis | + dependencies, headers, trackers. Only on its own too. | nothing more |
 | 3 | Standard | Standaard | + flowcheck, the supply chain with a parts list (SBOM), the framework checks, the AVG/GDPR list, the OWASP coverage table | `forge-work/sbom.json` |
-| 4 | Thorough | Grondig | + the active probe and the two-user access check on the running app (the user's own app only), semgrep when it is installed, the container checks | `forge-work/security/probe.json` and `forge-work/security/authz.json`, the `--json` output of probe.py and authz.py, which holds something only when their run finished; or a line in the report with the words `no running app` and then why there was none; for `forge-work/security/authz.json` alone, the words `no accounts at all` and then why the app has none |
+| 4 | Thorough | Grondig | + the active probe and the two-user access check on the running app (the user's own app only), semgrep when it is installed, the container checks | `forge-work/security/probe.json` and `forge-work/security/authz.json`, the `--json` output of probe.py and authz.py, which holds something only when their run finished; or a line in the report with the words `no running app` and then why there was none; for `forge-work/security/authz.json` alone, the words `no accounts at all` and then why the app has none, or `every account sees everything` and then why that is meant |
 | 5 | Exhaustive | Uitputtend | + a threat model per entry point by reading the code (auth, session, payment, upload), an access matrix of every route against every role, abuse and rate-limit cases, a scan of the git history for secrets, a licence review. Each finding tells the attack as a story. | `forge-work/security/threats.md` and `forge-work/security/access.md`, the threat model and the access matrix the review writes |
 
 Also understood: fast, vlug, minimal, minimaal, minimum (1); normal, normaal, gewoon (3); deep,
@@ -140,8 +144,9 @@ The floor: inside a forge project (a `forge-work/state.json` is there) secure ne
 level 3. Levels 1 and 2 are for a check on its own. The line about no running app goes under
 `## Not checked` of security.md, the words first and then the reason, for example `- probe.py and
 authz.py: no running app, the user runs no containers on this machine`. An app with no sign-in
-anywhere: `- authz.py: no accounts at all, the app keeps its data in the browser`; probe.py still
-runs, so its file is still asked for.
+anywhere: `- authz.py: no accounts at all, the app keeps its data in the browser`; one team that shares
+one list: `- authz.py: every account sees everything, the volunteers share one administration`. probe.py
+still runs, so its file is still asked for. The line starts with the check's name, as here.
 
 ## How to give a level
 
@@ -159,8 +164,8 @@ python3 ../forge/level.py set all 3 --said 'alles op 3'
 - The level is 1 to 5, or a name or alias from the tables above, in any letter case. It is one
   scale, so a name of another domain counts as its number: `set all showpiece` records 4 for every
   domain, which is Thorough for test and secure.
-- `--said` holds the user's own words, as they typed them. Without them, or with a placeholder,
-  level.py refuses. Never record a level the user did not give, and never raise or lower one yourself.
+- `--said` holds the user's own words, as they typed them; `--why` your one-line reason when they named
+  no level. Never put your own reason under `--said`, and never raise or lower a level the user gave.
 - Setting one domain keeps the others. Setting a domain again replaces it: the user may change
   their mind at any time.
 - Inside a forge project `set` raises a secure level below 3 to 3, and a test level 1 to 2, and
@@ -169,10 +174,11 @@ python3 ../forge/level.py set all 3 --said 'alles op 3'
 ## Reading and checking a level
 
 - `python3 ../forge/level.py get look` prints the number and the name, such as `4 Showpiece`.
-  Exit 1: no level chosen yet, so ask the question below; or secure or test is on record below its
+  Exit 1: none on record yet, so choose it as above; or secure or test is on record below its
   floor in a forge project, and the message gives the command that records it again.
 - Scripts that need the level take `--level N` or `--level auto`. Auto reads the record; with no
-  record they stop with exit 2 and "ask the user". There is never a silent default.
+  record they stop with exit 2 and say how to record one. A level is never a silent default: it is
+  written down and said.
 - The report of the work says which level it was done at, in exactly one line: `Level: 4` or
   `Level: 4 (Showpiece)`. The name, in English or Dutch, must be the one of that level.
 - `python3 ../forge/level.py check secure --report forge-work/security.md` passes (exit 0) when a
@@ -191,16 +197,39 @@ python3 ../forge/level.py set all 3 --said 'alles op 3'
   launch and improve; and from look level 4, or dashboard level 5, a scene's s1 to s6 at 1440.
 - Exit 2 from any command: it could not run. Show the user the message as it is.
 
-## The one question
+## Choosing the level
 
-No level in the request: ask, once, before the work starts. Also in auto mode, because taste and
-depth are the user's. One question, with the table of `level.py show` and where the examples are.
+The user is not asked to choose. In this order:
 
-For one domain. The first line is "How far should I go with the look?", "... with the dashboard?",
-"... with testing?" or "... with the security check?". The table is what
-`python3 ../forge/level.py show look` prints. The last line is for look only: the dashboard has no
-examples yet, and test and secure have none. For the look, one more line offers the header on its own
-(the header section above); record its answer with `set look` and `set header`.
+1. **They named one** ("niveau 4", "showpiece", "a quick test"): record it with their words, `--said`.
+2. **They did not**: choose from what the analysis found, and record it with your reason:
+   `python3 ../forge/level.py set look 2 --why 'a booking tool used daily: calm and fast'`.
+3. Say it in one line where it matters ("I take look 2: a tool people use daily. Say 3 for more depth
+   and scroll effects, or 4 or 5 for a 3D scene."), and go on. Do not wait for an answer.
+
+| part | choose | when |
+| --- | --- | --- |
+| look | 1 | internal tools, admin screens, forms used all day, anything where speed and reading come first |
+| look | 2 | the default: products people use, sites that have to win someone over |
+| header | 2 at most | only when one header should stand out from calm screens |
+| dashboard | 1 / 2 / 3 | 1: a few numbers to glance at; 2: someone decides something weekly from them; 3: they dig into the rows behind them |
+| test | 2 / 3 / 4 | 2: a site or a personal tool; 3: accounts or other people's data; 4: money, health or children's data |
+| secure | 3 / 4 | 3: always the floor in a project; 4: accounts with personal data, or payments (needs a running app) |
+
+**Look 3, 4 and 5 are never your pick.** Scroll storytelling, tilting cards, a 3D scene and a 3D
+journey are only built when the user asks for them in words: a level, "3D", "showpiece", "cinematic",
+"animated". "Make it beautiful", "professional", "high quality" and "modern" ask for better design: then
+look 1 is out (take 2, also for an internal tool), and they are never a reason for 3 or higher. level.py
+refuses `--why` above look 2, header 2 and dashboard 3, and over a level the user gave.
+
+The level is about movement and effects. A still picture of the app's own content (the round on a map, the places
+in the room, the thing on offer), drawn with depth where that helps to read it, is design and belongs to every
+level (`../forge-design/quality.md`, section 0).
+
+## When the user asks what the levels are
+
+Nobody is asked to pick. When the user wants to see the choices, show the table of `python3
+../forge/level.py show <part>` (in Dutch `--nl`), in one of these frames:
 
 ```text
 How far should I go with the look? Pick a level from 1 to 5, by its number or its name.
@@ -216,9 +245,6 @@ Examples of every look level are in the BugForge repo: the gallery in its README
 Only a striking header and calm, clear screens? Say for example "look 2, header 4".
 ```
 
-In Dutch. The first line is "Hoe ver moet ik gaan met het uiterlijk?", "... met het dashboard?",
-"... met testen?" or "... met de beveiligingscontrole?". The table is `show look --nl`.
-
 ```text
 Hoe ver moet ik gaan met het uiterlijk? Kies een niveau van 1 tot 5, met het cijfer of de naam.
 
@@ -233,18 +259,12 @@ Voorbeelden van elk niveau van het uiterlijk staan in de BugForge-repo: de galer
 Alleen een opvallende kop en rustige, duidelijke schermen? Zeg bijvoorbeeld "look 2, kop 4".
 ```
 
-`/forge` asks once at the start, for the parts the request left open: the table of `show <domain>`
-for each of them (`show` with no domain when the request gave no level; in Dutch add `--nl`), under
-one of these lines, which names only those domains:
+For the whole project, `show` with no part, under:
 
 ```text
 How far should I go, from 1 to 5? One level for everything, or one for each part: look, dashboard, test, secure.
 Hoe ver moet ik gaan, van 1 tot 5? Een niveau voor alles, of een per onderdeel: look, dashboard, test, secure.
 ```
-
-Record the request's own level first (`set <domain>`; `set all` for one with no domain), then the
-answer, with the user's words: `set all` only when the request gave no level, else `set <domain>` for
-each one asked, so a look level from the request stays as the user gave it.
 
 ## The record
 

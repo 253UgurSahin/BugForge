@@ -189,6 +189,24 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(self.checks("debug_404"), ["debug_page"])
         self.assertEqual(self.checks("plain_404"), [])
 
+    def test_debug_from_the_local_env_file_is_low_unless_it_says_production(self):
+        before = os.getcwd()
+        self.addCleanup(os.chdir, before)
+        os.chdir(self.folder)
+        for env, severity in (("APP_ENV=local\nAPP_DEBUG=true\n", "low"), ("DEBUG='True'\n", "low"),
+                              ("APP_DEBUG=false\n", "high"), ("APP_ENV=production\nAPP_DEBUG=true\n", "high"),
+                              ("# APP_DEBUG=true\n", "high")):
+            self.write(".env", env)
+            found = self.probe("debug_page", "sql_error")[1]["findings"]
+            self.assertEqual({f["check"]: f["severity"] for f in found},
+                             {"debug_page": severity, "sql_error": "critical"}, env)
+
+    def test_only_this_computer_counts_as_local_debug(self):
+        with mock.patch("builtins.open", mock.mock_open(read_data="APP_DEBUG=true\n")):
+            for host, local in (("localhost", True), ("127.0.0.1", True), ("shop.localhost", True),
+                                ("192.168.1.10", False), ("shop.example.com", False)):
+                self.assertEqual(mod.local_debug(host), local, host)
+
     def test_json_shape(self):
         code, report, _ = self.probe("csrf_form")
         self.assertEqual(sorted(report), ["findings", "not_checked", "summary"])

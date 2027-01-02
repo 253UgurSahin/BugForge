@@ -13,10 +13,10 @@ Several PATHs are one app (a monorepo's app and its packages). Skips node_module
 WebGL scene (not depth.js), the pointer reaching it, a fallback (a data-scene-poster in the scene's container, up to
 six elements down or in a partial placed there; a branch for no WebGL); 5 journey.js, a shader of its own, a data
 hook. Comments, strings (but GLSL) and the kit's own files (in a *scene* folder) never count. --level sets --min (1:
-5, 2: 12, 3 to 5: 20); auto reads forge-work/levels.json in the first PATH or above it in its repo. MISSING first.
+3, 2: 5, 3 to 5: 8); auto reads forge-work/levels.json in the first PATH or above it in its repo. MISSING first.
 
 Usage: python3 motioncount.py PATH [PATH ...] [--min N] [--level N|auto] [--json]   (. or apps/web packages/ui)
-Exit codes: 0 enough places move (--min, in 2 files or more) and every feature up to --level is there; 1 too few
+Exit codes: 0 enough places move (--min, in 2 files or more; one at level 1) and every feature up to --level is there; 1 too few
 places or a feature MISSING; 2 a PATH is no folder, a file unreadable, motioncount.json broken, or no level for auto.
 """
 
@@ -277,15 +277,15 @@ def main(argv=None):
         return 2
     minimum, report = args.min or (rules["min"][level] if level else 5), count_path(args.path, rules, level)
     total, missing = len(report["places"]), [item for item in report["features"] if not item["found"]]
-    enough = total >= minimum and report["files_moving"] >= min(2, minimum)
-    report["summary"] = {"places": total, "files_moving": report["files_moving"], "min": minimum,
-                         "enough": enough, "complete": not report["unread"]}
+    files = 1 if level == 1 else min(2, minimum)  # level 1 may live in one stylesheet
+    enough = total >= minimum and report["files_moving"] >= files
+    report["summary"] = dict(places=total, files_moving=report["files_moving"], min=minimum, enough=enough, complete=not report["unread"])
     lines = ["INCOMPLETE, so not a pass. Could not read %s" % item for item in report["unread"]] + ([] if enough else [
         "FAIL: the app barely moves. Motion counts only once it is in the app's own stylesheets, templates or "
         "scripts: a plan, or a copied motion.css that no element uses, changes nothing."])
     lines += ["FAIL: not level %d yet: %d feature(s) MISSING below." % (level, len(missing))] if missing else []
-    lines += ["%d place(s) move, in %d file(s); %d file(s) read. Needed: %d, in 2 files or more." % (total, report[
-        "files_moving"], report["files_read"], minimum)] + (["", "Level %d needs:" % level] if level else [])
+    lines += ["%d place(s) move, in %d file(s); %d file(s) read. Needed: %d, in %d file(s) or more." % (total, report[
+        "files_moving"], report["files_read"], minimum, files)] + (["", "Level %d needs:" % level] if level else [])
     lines += ["MISSING  %s: %s" % (item["name"], item["needs"]) for item in missing] + [
         "found  %s  (%s)" % (item["name"], item["where"]) for item in report["features"] if item["found"]]
     if report["unused"]:

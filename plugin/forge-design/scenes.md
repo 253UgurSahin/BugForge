@@ -5,6 +5,18 @@ file does what, which scene fits which concept, and how to install, copy, mount 
 stack. The full API of each file is the comment at its top: read it before you tune a scene. The
 levels: `../forge/levels.md`; the recipes around the kit: `../forge-design/motion.md` sections 8 to 12.
 
+## 0. The reason test, before any scene
+
+A scene is built only when the user asked for level 4 or 5, and only if all three are yes; else say so and offer
+a still of the app's own thing or better layout instead:
+
+1. Does it show something real: the app's data, the object it is about, the place it happens?
+2. Would a user lose information or understanding without it?
+3. Could it belong to no other app?
+
+`form.js`, `field.js` and `aurora.js` are abstract by themselves: they pass only once the app's data or object
+drives their shape. A clear chart, map or photo of the user's own beats a scene that fails this test.
+
 ## 1. The files, and from which level (levels 1 and 2 use none)
 
 | file | what it is | from level |

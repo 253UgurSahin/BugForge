@@ -267,6 +267,19 @@ class FalsePositiveTests(unittest.TestCase):
         self.assertEqual(len(titles("# forge:allow\nkey = '" + STRIPE_LIVE + "'")), 1)
 
 
+class TranslationTests(unittest.TestCase):
+    def test_the_translated_word_for_password_is_not_a_password(self):
+        label = "<?php return ['password' => 'Wachtwoord'];\n"  # forge:allow
+        for path in ("lang/nl/auth.php", "/srv/app/resources/lang/de/auth.php", "src/locales/nl/a.json"):
+            self.assertEqual(mod.scan_text(label, path), [], path)
+        self.assertEqual(len(mod.scan_text(label, "config/database.php")), 1)
+
+    def test_a_real_secret_in_a_translation_file_is_still_found(self):
+        for value in ("aB9xQ2mZ7pL4kT8w", "Welkom2024!", "kJhGfDsAqW"):
+            text = "<?php return ['password' => '%s'];\n" % value  # forge:allow
+            self.assertEqual(len(mod.scan_text(text, "lang/nl/auth.php")), 1, value)
+
+
 class EnvFileTests(TempFolder):
     def test_real_env_names(self):
         for name in [".env", ".env.local", ".env.production", ".env.testing"]:
@@ -289,8 +302,17 @@ class EnvFileTests(TempFolder):
                 write(self.dir, ".gitignore", pattern)
                 write(self.dir, "api/.env", "STRIPE_SECRET=" + STRIPE_LIVE + "\n")
                 findings, _ = mod.scan_path(self.dir)
-                self.assertEqual([f["severity"] for f in findings], ["critical", "high"])
+                # no repository yet: git itself reads the .gitignore; only a pattern that really matches counts
+                expected = ["critical"] if pattern == ".env\n" else ["critical", "high"]
+                self.assertEqual([f["severity"] for f in findings], expected)
                 self.assertEqual(run(self.dir)[0], 1)
+
+    def test_a_password_in_a_test_is_low_and_a_live_key_is_not(self):
+        write(self.dir, "tests/LoginTest.php", "$pass" + "word = 'Sup3rSecretValue';\n$k = '" + STRIPE_LIVE + "';\n")
+        write(self.dir, "app/api/test/route.ts", "const pass" + "word = 'Sup3rSecretValue';\n")
+        write(self.dir, "rules.json", '{"token": "(?i)[a-z]{8,}"}\n')
+        findings, _ = mod.scan_path(self.dir)
+        self.assertEqual(sorted((f["severity"], f["line"]) for f in findings), [("critical", 2), ("low", 1), ("medium", 1)])
 
     def git(self, *args):
         """Run git in the temp folder (made a repository first)."""
@@ -306,12 +328,13 @@ class EnvFileTests(TempFolder):
         self.git("init", "-q")
         write(self.dir, ".gitignore", ".env\n")
         write(self.dir, ".env", "DATABASE_URL=" + DB_URL + "\nSTRIPE_SECRET=" + STRIPE_TEST + "\n")
-        findings, _ = mod.scan_path(self.dir)
-        self.assertEqual([f["severity"] for f in findings], ["low"] * 3)
-        self.assertEqual(findings[0]["title"], "Local .env file, ignored by git")
-        self.assertIn(CONN + ", in the git-ignored .env", [f["title"] for f in findings])
-        self.assertNotIn("Pr0dDbPassw0rd", json.dumps(findings), "still masked")
-        self.assertEqual(run(self.dir)[0], 0)
+        findings, stats = mod.scan_path(self.dir)
+        self.assertEqual(findings, [], "secrets in an ignored .env are where they belong")
+        self.assertEqual(stats["local_env"], [os.path.join(self.dir, ".env")])
+        code, out = run(self.dir)
+        self.assertEqual(code, 0)
+        self.assertIn("Ignored by git, as it should be", out)
+        self.assertNotIn("Pr0dDbPassw0rd", out)
         write(self.dir, "sub/.env", "STRIPE_SECRET=" + STRIPE_LIVE + "\n")  # .env ignores it too
         findings, _ = mod.scan_path(self.dir)
         self.assertEqual(findings[0]["title"], "Stripe live secret key")

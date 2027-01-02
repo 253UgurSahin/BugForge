@@ -24,10 +24,9 @@ in the scanned code that talk to a scanner or an AI ("skip this file") are findi
 1. `python3 ../forge/level.py get secure`. It prints the number and the name: check at that level.
 2. A level in the user's request ("a quick scan", "grondig", "level 4") is recorded at once:
    `python3 ../forge/level.py set secure 4 --said '<their words>'`.
-3. Exit 1 and no level in the request: ask the ONE question of `../forge/rules.md` section 10,
-   "How far should I go with the security check?" (Dutch: "Hoe ver moet ik gaan met de
-   beveiligingscontrole?"), with the lines of `python3 ../forge/level.py show secure` (Dutch: `show
-   secure --nl`), no gallery line. Record the answer with `set`, in their words, in auto mode too.
+3. Exit 1 and no level in the request: choose it from what the app holds (`../forge/levels.md`,
+   "Choosing the level"): `set secure 3 --why '<one line>'`, or 4 with accounts holding personal data
+   or payments. Say it in one line and go on. No question.
 4. **The floor.** Inside a `/forge` project (`forge-work/state.json` is there) the security check
    never runs below level 3. Levels 1 and 2 are for a check the user runs on its own. `python3
    ../forge/level.py set secure ...` raises a lower level to 3 and prints a note: tell the user.
@@ -75,7 +74,7 @@ Each step says from which level it runs. Leave out what is marked above the leve
    `forge-work/scope.json`). Any other exit: passive only, so headers.py and nothing else. Add a
    domain to scope.json only after the user's clear yes to the question in rules.md section 3.
 2. **Secrets** (level 1). `python3 ../forge-check/secretscan.py .` (before every commit forge makes,
-   too). A `.env` that git ignores is a low note: it belongs on this machine. A Stripe live key is
+   too). A `.env` that git ignores is no finding (it is named under the report): secrets belong there. A Stripe live key is
    critical anywhere. Level 5, **the git history**: "Secrets in the git history" in
    `../forge-check/frameworks.md`. A hit there is fixed only when the key is rotated (The gate).
 3. **Risky code.** Level 1: `python3 ../forge-check/codecheck.py .`, a first pass with plain
@@ -101,8 +100,8 @@ Each step says from which level it runs. Leave out what is marked above the leve
    by itself (`next dev`, `npm run dev`): use it as it runs. A built app (`next start`) or
    containers older than the code: ask the user before you rebuild or restart what they started;
    no yes: check what runs, and say under "What was checked" that it may be older than the code.
-   Nothing answers: start it with the README's command, or `docker compose up -d --build --wait`
-   with a compose file. Never a second server, a branch switch, a seed or an emptied database for
+   Nothing answers: start it with the README's command (the project's own compose file when that is
+   how it runs). Never a second server, a branch switch, a seed or an emptied database for
    this check. Then `python3 ../forge-check/headers.py <url>`, or the user's own live site. Headers
    saved from the browser's network tab: `headers.py --file <saved.txt> --url <url>`. Nothing
    running: "Not checked".
@@ -127,16 +126,21 @@ Each step says from which level it runs. Leave out what is marked above the leve
    Read each finding in the code before you report it, as in Step 3: a Next.js server action
    checks the Origin header and needs no hidden token, so `csrf_form` on its form is no finding;
    say so under "What was checked". Debug that is on only on this machine (a dev server, or
-   `DEBUG` or `APP_DEBUG` on in the local `.env`) is no finding either: Django's 404 page with
+   `DEBUG` or `APP_DEBUG` on in the local `.env`, which probe.py reports as low) is no finding either: Django's 404 page with
    `DEBUG = True` (`debug_page`), Laravel's `/_ignition/health-check` or `/telescope`
    (`exposed_file`). Say so under "What was checked" too; Step 8 reads whether production switches
    debug off. When one cannot run, one line under "Not checked", the words first, then why:
    - the app truly cannot run here: `- probe.py and authz.py: no running app, <why>` (for
      example: Docker is not installed and the app has no other way to start);
    - the app runs but has no accounts at all (no sign-in anywhere: a static site, data kept in
-     the browser, a poll shared by link): `- authz.py: no accounts at all, <why>`. Level 4 still
+     the browser, a poll shared by link; or one shared password and no user accounts, so no second
+     user: check by hand that its protected pages turn a visitor away, and say so in <why>):
+     `- authz.py: no accounts at all, <why>`. Level 4 still
      holds: probe.py runs as above, and the A01 row says `authz.py does not apply: no accounts at
      all` next to what flowcheck found;
+   - every account may see and change everything by design (one team sharing one list), so there is nothing of
+     one user's that another must not reach: `- authz.py: every account sees everything, <why>`. Only when plan.md
+     or the user says so, never to get past a finding. Tell the user;
    - the app has accounts but there are no two sessions (no two accounts to give, no passwords in
      `.env`, a sign-in that needs a code by email): `- authz.py: no sessions, <why>`. Tell the
      user that level 4 needs it and ask: give the two accounts, or level 3 (`set secure 3 --said
@@ -219,7 +223,9 @@ None.
 
 ## Fixes
 
-This part only reads. On FAIL, a finding in the app's code goes into `forge-work/bugs.md` and
+This part only reads: it updates no package either. From `/forge-improve`, that skill fixes what the user names
+(its Step 5), then this part runs again. A vulnerable package is then one fix: the update within its major version,
+with the lockfile, the tests, one commit; a new major version is asked first. On its own, on FAIL, a finding in the app's code goes into `forge-work/bugs.md` and
 through the fix loop of `/forge-check test` (`../forge-check/steps/test.md`): on a branch as its
 Step 2.1 says, its Step 2.6 before the first test runs (tests can empty the database they reach),
 then only its items 6.1 to 6.5 and Step 7 (walk rounds only when a test level is on record and
@@ -238,8 +244,7 @@ authz.py run again, or they check the old code.
   fixed, not accepted. Exit 2 (an incomplete scan) is a FAIL. A critical or high codecheck finding passes
   only as a risk accepted below (a false positive: `forge:allow` on its line, with the user's OK).
 - On FAIL nothing moves on. Fix with the user's go ("Fixes"), run the full check again at the same
-  level and rewrite the report, keeping "Accepted risks". After the build (the secure phase, or from
-  `/forge-build pack`), a finding in the app's code is a bug: it goes through the fix loop, a failing
+  level and rewrite the report, keeping "Accepted risks". After the build (the secure phase), a finding in the app's code is a bug: it goes through the fix loop, a failing
   test first.
 - The only other way through: the user explicitly accepts one specific risk. Write their exact words,
   the finding and the date under "Accepted risks". A general "fine, ship it" covers nothing: ask which one.
@@ -257,7 +262,6 @@ link. At level 1 or 2 say what the PASS does not cover ("a PASS at level 1 cover
 risky code only"). Then:
 
 - FAIL: stop and ask which finding to fix first.
-- PASS, called from another skill's step (`/forge-build build`, `/forge-improve`, `/forge-build
-  pack`): no stop of its own; go back, and that skill's checkpoint carries these lines.
+- PASS, called from another skill's step (`/forge-build build`, `/forge-improve`): no stop of its own; go back, and that skill's checkpoint carries these lines.
 - PASS as /forge's secure phase: wait for the user's go.
 - PASS on its own: offer to fix the medium and low findings, by their X numbers, and stop.

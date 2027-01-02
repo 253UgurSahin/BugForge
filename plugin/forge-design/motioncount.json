@@ -1,12 +1,12 @@
 {
  "about": "Feature patterns for motioncount.py --level N, and the places that move in a script, read at start. places: each match in a script (comments blanked, <style> blocks aside) is one place that moves: what animates, and a style that moves written in a script (styled or css templates, sx and style objects, <motion.div animate>, Svelte's transition:). Each feature is found when one of its signals matches in the app's own code. view: style (stylesheets and <style> blocks), script (scripts, components, <script> blocks), markup (tags and attributes). Comments never count; a match must start outside a string unless strings is true. rule: the match must be in the declarations of a rule whose selector this pattern finds (\"\" for any rule); a rule for an m- class counts once an element carries the class. also: a second pattern the same file must hold, outside strings. same_file_as: only in a file where that feature (an earlier one) was found. with: only once that feature (an earlier one) was found in some file. inside: only in a file of that feature, or inside an element, up to six levels up, that such a file mounts the scene on (the selector of its lazyScene( call, .hero-scene, #hero, [data-hero]; with no such call, any it selects) or defines as a component (<Scene>, or its file Scene.tsx; <hero-scene> and <x-hero> stand for HeroScene and Hero); or inside the component of a template that holds such an element (<x-hero> for hero.blade.php), or in a partial or component that template names, when it is inside no element of its own file.",
- "ask": "Ask the user how strong the look should be, 1 to 5 (python3 ../forge/level.py show look has the table), then record it: python3 ../forge/level.py set look N --said '<their words>'",
+ "ask": "Choose it from the app (../forge/levels.md, Choosing the level) and record it: python3 ../forge/level.py set look N --why '<one line>', or --said '<their words>' when the user named one",
  "min": {
-  "1": 5,
-  "2": 12,
-  "3": 20,
-  "4": 20,
-  "5": 20
+  "1": 3,
+  "2": 5,
+  "3": 8,
+  "4": 8,
+  "5": 8
  },
  "kit_files": [
   "stage.js",

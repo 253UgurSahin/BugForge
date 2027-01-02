@@ -28,7 +28,6 @@ from test_motioncount import sample_app  # noqa: E402  (an app at each look leve
 phasecheck = load("forge", "phasecheck")
 gate = load("forge", "gate")
 HAS_GIT = shutil.which("git") is not None
-STATIC = os.path.join(ROOT, "forge-build", "templates", "static")
 OLD = 1500000000  # 2017: a file time long before any go
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
 
@@ -168,14 +167,11 @@ BRAND = "# Brand\nDate: 2026-10-27\nName: Slotwise\n## Name checks (screening, n
 BRAND_JSON = '{"name": "Slotwise", "avoid": ["Calendly"]}'
 # The reports with no template, in the format of their skill's Output section.
 COMPARE = "# Compare\nDate: 2026-10-27   Mode: clone   Apps: App A (the original), App B\n" \
-          "Sample: 40 reviews from 3 sources (feedback.md). Pages read: 6, not reached: 0.\n\n" \
-          "## Features\n| feature | App A | App B |\n|---|---|---|\n| book a slot | yes [1] | yes [2] |\n\n" \
-          "## Pricing\n| app | plan | price | per | VAT | read | source |\n|---|---|---|---|---|---|---|\n" \
-          "| App A | Standard | EUR 12 | user, month | excl. | 2026-10-27 | [1] |\n\n" \
-          "## Positioning\nApp A: scheduling for sales teams. App B: for clinics.\n\n" \
-          "## What they hate\n1. Reminders cost extra (App A, 12 reviews, 3 sources).\n\n" \
-          "## What is missing\n1. SMS reminders (App A, App B, 9 reviews, 2 sources).\n\n" \
-          "## What is unsolved\n1. Not built for hair salons (5 reviews, 2 sources: thin).\n\n" \
+          "Read: 40 reviews from 3 sources.\n\n" \
+          "## Rivals\n| | App A | App B |\n|---|---|---|\n| book a slot | yes [1] | yes [2] |\n" \
+          "| cheapest plan | EUR 12 user/month excl. VAT [1] | EUR 0 [2] |\n\n" \
+          "Looks like: App A, light and dense.\n\n" \
+          "## Complaints and wishes\n1. Reminders cost extra: 12 reviews ([1], [2]).\n\n" \
           "## Fix plan\n| id | fix | effort | evidence |\n|---|---|---|---|\n" \
           "| C001 | SMS reminders | M | 9 reviews |\n\n" \
           "## Angles\n1. For salons who hate paying for reminders, Slotwise sends them free. (recommended)\n\n" \
@@ -240,14 +236,10 @@ def work_branch(root, branch="forge/improve-20261027"):
     git(root, "symbolic-ref", "HEAD", "refs/heads/" + branch)
 
 
-def copy_static_pack(root):
-    """The static profile's container files from forge-build pack, as forge-build pack copies them, RUN.md filled in,
-    in a project with the files its Dockerfile copies in."""
-    for source, target in (("Dockerfile", "Dockerfile"), ("docker-compose.yml", "docker-compose.yml"),
-                           ("nginx.conf", "nginx.conf"), ("dockerignore", ".dockerignore"),
-                           ("env.example", ".env.example")):
-        shutil.copy(os.path.join(STATIC, source), os.path.join(root, target))
-    write(root, "RUN.md", filled("forge-build/templates/static/RUN.md"))
+def build_leftovers(root):
+    """What forge-build build leaves beside the code: how to run it, and the names of its settings."""
+    write(root, "README.md", "# Slotwise\n\n## Run it\n\n`npm install`, then `npm run dev`.\n")
+    write(root, ".env.example", "SEED_PASSWORD=change-me\n")
     write(root, "package.json", '{"name": "slotwise", "private": true}\n')
     write(root, "package-lock.json", '{"name": "slotwise", "lockfileVersion": 3, "packages": {}}\n')
 
@@ -264,11 +256,11 @@ PASSING = {
                             write(root, "forge-work/levels.json", LEVELS),
                             write(root, "forge-work/design/components.md", COMPONENTS),
                             write(root, "forge-work/design/world.md", "# The world of Slotwise\nA salon's week.\n"),
+                            write(root, "forge-work/design/references.md", "# References\nA planner: the next slot first.\n"),
                             [write(root, "forge-work/design/concepts/%s" % name, CONCEPT)  # the board and the three
                              for name in ("index.html", "a/index.html", "b/index.html", "c/index.html")]),
-    "build": lambda root: (write(root, "forge-work/build-log.md", BUILD_LOG), copy_static_pack(root),
+    "build": lambda root: (write(root, "forge-work/build-log.md", BUILD_LOG), build_leftovers(root),
                            write(root, "forge-work/features.csv", FEATURES), write(root, "forge-work/levels.json", LEVELS),
-                           write(root, "forge-work/security.md", SECURITY),  # forge-build build Step 7 runs forge-check secure
                            shown(root, "forge-work/design/shots"),  # Steps 1 and 7: the shots before and after
                            write(root, "forge-work/design/review.md", REVIEW)),  # Step 7.4: the look review
     "dashboard": lambda root: (write(root, "forge-work/dashboard.md", DASHBOARD), write(root, "forge-work/levels.json", LEVELS),
@@ -294,7 +286,6 @@ PASSING = {
                             write(root, "forge-work/levels.json", LEVELS),
                             write(root, "forge-work/sbom.json", '{"bomFormat": "CycloneDX", "components": []}\n'),
                             write(root, "index.html", "<title>Slotwise</title>\n")),
-    "pack": copy_static_pack,
     "audit": lambda root: write(root, "forge-work/audit.md", AUDIT),
     "inspect": lambda root: write(root, "forge-work/inspect.md", INSPECT),
     "improve": lambda root: (write(root, "forge-work/improve.md", IMPROVE), work_branch(root)),
@@ -490,14 +481,13 @@ class PhaseTests(Checks):
               "Pay,x,must,no,partial,no refunds yet\nOld data,x,must,yes,skip,their data\nTeams,x,could,no,no,\n")
         out = self.assert_passes("build")
         self.assertIn("1 of 3 must-have(s) built, the rest partial or skipped with a note", out)
-        self.remove("docker-compose.yml")
-        self.assert_fails("build", "compose.yaml or compose.yml or docker-compose.yaml or docker-compose.yml "
-                                   "is missing")
+        write(self.root, "README.md", "# Slotwise\n")
+        self.assert_fails("build", "README.md", "Run it")
 
     def test_plan_lines(self):
         self.finish("plan")
         write(self.root, "forge-work/plan.md", template("forge-plan", "plan.md"))
-        self.assert_fails("plan", "needs exactly one line `Profile: laravel|django|next|static`",
+        self.assert_fails("plan", "needs exactly one line `Profile: laravel|django|next|static|other`",
                           "needs exactly one line `PWA: yes|no`")
         body = PLAN.split("\n## ", 1)[1]
         for head in ("Profile: Next\nPWA: no\n", "Profile: next\nPWA: maybe\n", "**Profile:** next\nPWA: no\n",
@@ -559,7 +549,9 @@ class PhaseTests(Checks):
 
     def test_launch_sweeps_its_pages_for_the_names_to_avoid(self):
         """Launch writes the public pages after brand ran its sweep: the original's or a rival's name on one
-        of them fails launch too. brand.json is forge-design brand's, which comes before launch in both its modes."""
+        of them fails launch too. brand.json is forge-design brand's: a clone always has one, another app only
+        when brand ran."""
+        write(self.root, "forge-work/state.json", '{"version": 1, "mode": "clone", "phases": {}}')
         self.finish("launch")
         write(self.root, "pricing.html", "<p>Switching from Calendly? Bring your slots along.</p>\n")
         out = self.assert_fails("launch", "sweep.py . --config forge-work/brand.json exits 1: it found problems",
@@ -574,8 +566,7 @@ class PhaseTests(Checks):
         """These reports have no template: the gate checks the sections their skill's Output names. One line
         fails, and so do the headings alone. improve.md needs Fixed only (To do ends empty; Skipped, For you
         and Found on the way are often empty), and a ### finding there is that section's text."""
-        sections = {"compare": "Features, ## Pricing, ## Positioning, ## What they hate, ## What is missing, "
-                               "## What is unsolved, ## Fix plan, ## Angles, ## Sources",
+        sections = {"compare": "Rivals, ## Complaints and wishes, ## Fix plan, ## Angles, ## Sources",
                     "audit": "Summary, ## Top 5, ## Numbers, ## Findings, ## Not checked",
                     "inspect": "Summary, ## What was checked, ## Findings, ## Not checked", "improve": "Fixed"}
         for phase, titles in sections.items():
@@ -604,8 +595,7 @@ class PhaseTests(Checks):
     def test_the_report_in_each_skills_output_passes(self):
         """The example in forge-check audit's, forge-check inspect's and forge-improve's Output passes as it is: its
         findings are ### headings under ## Findings or ## Fixed (forge-improve's look item once the report it names,
-        at the level it says, and Step 4's shots are there). forge-research compare's shows only the parts with a
-        fixed shape; with its other sections, in the order its Output gives, it passes too."""
+        at the level it says, and Step 4's shots are there). So does forge-research compare's."""
         for phase in ("audit", "inspect", "improve"):
             if phase == "improve" and not HAS_GIT:
                 continue  # its check runs gitguard.py, which needs git
@@ -632,9 +622,7 @@ class PhaseTests(Checks):
                                         "forge-work/motion.md\n## Skipped\n"))
                     out = self.assert_passes(phase)
                     self.assertIn("forge-design/motioncount.py . --level auto exits 0", out)
-        others = ("Positioning", "What they hate", "What is missing", "What is unsolved", "Fix plan", "Angles")
-        write(self.root, "forge-work/compare.md", example("compare").replace(
-            "## Sources", "".join("## %s\n1. Written for this app.\n\n" % title for title in others) + "## Sources"))
+        write(self.root, "forge-work/compare.md", example("compare"))
         self.assert_passes("compare")
 
     def test_dashboard_names_where_each_item_of_its_level_is_built(self):
@@ -699,22 +687,6 @@ class PhaseTests(Checks):
         write(self.root, "forge-work/security.md", report)
         self.assert_passes("secure")  # forge-check secure's own report format passes
 
-    def test_pack(self):
-        self.finish("pack")
-        os.rename(os.path.join(self.root, "docker-compose.yml"), os.path.join(self.root, "compose.yaml"))
-        self.assert_passes("pack")
-        self.remove("compose.yaml")
-        self.assert_fails("pack", "compose.yaml or compose.yml or docker-compose.yaml or docker-compose.yml is missing")
-        self.finish("pack")
-        self.remove(".dockerignore")
-        self.assert_fails("pack", ".dockerignore is missing", "packcheck.py . exits 1")
-
-    def test_pack_scans_for_secrets_again(self):
-        self.finish("secure", "pack")
-        self.assert_passes("pack")
-        write(self.root, "app.js", 'const STRIPE_KEY = "%s";\n' % ("sk_" + "live_" + "51HxYzAbCdEfGhIjKlMnOp" * 2))
-        self.assert_fails("pack", "secretscan.py . exits 1")
-
     @unittest.skipUnless(HAS_GIT, "git is not installed")
     def test_improve_needs_a_work_branch(self):
         self.finish("improve")
@@ -754,19 +726,18 @@ class FindingTests(Checks):
                                 "placeholder(s) of ../forge-research/recon-map.md", "{{goal}}", "{{Entity}}",
                                 "{{high | medium | guess}}")
         self.assertIn("Write this app's own facts in their place", out)
-        plan = re.sub(r"(?m)^Profile: x$", "Profile: static", outside_code(template("forge-plan", "plan.md")))
-        write(self.root, "forge-work/plan.md", plan.replace("PWA: x", "PWA: no"))
-        out = self.assert_fails("plan", "forge-work/plan.md still has 4 placeholder(s) of ../forge-plan/plan.md",
-                                "{{Two or three lines", "{{Clone mode:", "{{F01 book an appointment",
-                                "{{the first migration")
+        flow = re.search(r"\{\{F01 book.*?\}\}", template("forge-plan", "plan.md"), re.S).group(0)
+        write(self.root, "forge-work/plan.md", PLAN + "\n```\n" + flow + "\n```\n")  # left inside a code block
+        out = self.assert_fails("plan", "forge-work/plan.md still has 1 placeholder(s) of ../forge-plan/plan.md",
+                                "{{F01 book an appointment")
         self.assertIn("plan.md says Profile: static", out)
 
     def test_n1_a_rewrapped_or_windows_placeholder_still_counts(self):
         self.finish("plan")
-        why = re.search(r"\{\{Two.*?\}\}", template("forge-plan", "plan.md"), re.S).group(0)
-        write(self.root, "forge-work/plan.md", PLAN.replace("## Why\n", "## Why\n" + " ".join(why.split()) + "\n"))
-        self.assert_fails("plan", "1 placeholder(s)", "{{Two or three lines")
-        write(self.root, "forge-work/plan.md", (PLAN + "\n" + why + "\n").replace("\n", "\r\n"))
+        you = re.search(r"\{\{The user's language.*?\}\}", template("forge-plan", "plan.md"), re.S).group(0)
+        write(self.root, "forge-work/plan.md", PLAN.replace("## For you\n", "## For you\n" + " ".join(you.split()) + "\n"))
+        self.assert_fails("plan", "1 placeholder(s)", "{{The user's language")
+        write(self.root, "forge-work/plan.md", (PLAN + "\n" + you + "\n").replace("\n", "\r\n"))
         self.assert_fails("plan", "1 placeholder(s)")
 
     def test_n1_braces_in_code_comments_and_templating_are_not_placeholders(self):
@@ -833,11 +804,9 @@ class FindingTests(Checks):
     def test_n16_a_build_with_no_app(self):
         self.finish("build")
         write(self.root, "forge-work/build-log.md", "# Build log\n")
-        write(self.root, "docker-compose.yml", "services: {}\n")
-        self.remove("forge-work/security.md")
+        self.remove("README.md")
         self.assert_fails("build", "forge-work/build-log.md has no table with the columns status and what",
-                          "composecheck.py . exits 2: it could not check", "forge-work/security.md is missing",
-                          "why: forge-build build, Step 7: /forge-check secure has run")
+                          "README.md is missing")
         write(self.root, "forge-work/build-log.md", BUILD_LOG.split("| S01")[0])
         self.assert_fails("build", "build-log.md has no table with the columns status and what and a row")
 
@@ -868,6 +837,13 @@ class FindingTests(Checks):
         write(self.root, "forge-work/original-text/source-1.txt", "# kept by pagetext.py: nothing\n")
         self.assert_fails("launch", "copycheck.py exits 2: it could not check", "holds no text of the original",
                           args=("--mode", "clone"))
+
+    def test_specs_of_an_app_that_is_not_javascript_live_in_forge_work(self):
+        self.finish("test")
+        shutil.move(os.path.join(self.root, "e2e"), os.path.join(self.root, "forge-work", "e2e"))
+        for mode in ("idea", "improve"):
+            with self.subTest(mode=mode):
+                self.assert_passes("test", "--mode", mode)
 
     def test_n25_a_test_phase_with_no_tests(self):
         self.finish("test")
@@ -998,18 +974,6 @@ class FindingTests(Checks):
             "## Accepted risks\nNone.", "## Accepted risks\n- X001: \"fine for the beta\", the user, 2026-10-27"))
         self.assert_passes("secure")
 
-    def test_n43_run_md_and_nginx_conf(self):
-        self.finish("plan", "pack")
-        shutil.copy(os.path.join(STATIC, "RUN.md"), os.path.join(self.root, "RUN.md"))
-        self.assert_fails("pack", "RUN.md still has 1 placeholder(s) of ../forge-build/templates/*/RUN.md",
-                          "line 1: {{App name}}")
-        self.remove("RUN.md", "nginx.conf")
-        self.assert_fails("pack", "RUN.md is missing", "nginx.conf is missing", "why: forge-build pack, Output: nginx.conf "
-                                                                               "for laravel and static")
-        write(self.root, "forge-work/plan.md", PLAN.replace("Profile: static", "Profile: next"))
-        write(self.root, "RUN.md", filled("forge-build/templates/next/RUN.md"))
-        self.assertNotIn("nginx.conf is missing", self.run_main("pack")[1])  # next serves its pages itself
-
 
 class ShownTests(Checks):
     """rules.md section 9: a change the user cannot see has not happened. Each phase that changes the app runs
@@ -1080,7 +1044,7 @@ class DesignWorkTests(Checks):
     the build gate never asked for the look review, the pack's guard against a generic look."""
 
     def test_the_world_the_board_and_the_three_concepts(self):
-        for name in ("world.md", "concepts/index.html", "concepts/a/index.html", "concepts/b/index.html",
+        for name in ("references.md", "world.md", "concepts/index.html", "concepts/a/index.html", "concepts/b/index.html",
                      "concepts/c/index.html"):
             with self.subTest(name=name):
                 self.finish("design")

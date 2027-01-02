@@ -64,11 +64,13 @@ def in_final_stage(line):
 
 
 def install(profile, folder):
-    """PROFILE's templates in FOLDER as forge-build pack installs them: the dotfiles get their dot."""
+    """PROFILE's templates in FOLDER as forge-build pack installs them: everything in docker/, but the ignore
+    file and the settings example, which Docker and Podman read in the project root."""
     source = os.path.join(TEMPLATES, profile)
-    names = {"dockerignore": ".dockerignore", "env.example": ".env.example"}
+    names = {"dockerignore": ".dockerignore", "env.example": ".env.example", "RUN.md": "docker/README.md"}
+    os.makedirs(os.path.join(folder, "docker"), exist_ok=True)
     for name in os.listdir(source):
-        shutil.copy(os.path.join(source, name), os.path.join(folder, names.get(name, name)))
+        shutil.copy(os.path.join(source, name), os.path.join(folder, names.get(name, "docker/" + name)))
 
 
 class Project(unittest.TestCase):
@@ -104,11 +106,27 @@ class TemplateTests(unittest.TestCase):
         for profile in ("laravel", "static"):
             with self.subTest(profile=profile), tempfile.TemporaryDirectory() as folder:
                 install(profile, folder)
-                os.remove(os.path.join(folder, "nginx.conf"))
+                os.remove(os.path.join(folder, "docker", "nginx.conf"))
                 code, out = run(folder)
                 self.assertEqual(code, 1, out)
-                self.assertIn("HIGH      The image build needs nginx.conf, which is not in the project folder", out)
-                self.assertRegex(out, r"where: Dockerfile:\d+\n")
+                self.assertIn("HIGH      The image build needs docker/nginx.conf, which is not in the project folder", out)
+                self.assertRegex(out, r"where: docker/Dockerfile:\d+\n")
+
+    def test_compose_works_with_docker_and_podman(self):
+        """Compose files sit in docker/ and build from the project root, with no flag only Docker knows;
+        every image names its registry, since Podman asks about short names."""
+        for profile in PROFILES:
+            with self.subTest(profile=profile):
+                compose_text = read(os.path.join(TEMPLATES, profile, "docker-compose.yml"))
+                self.assertIn("context: ..\n", compose_text)
+                self.assertIn("dockerfile: docker/Dockerfile\n", compose_text)
+                self.assertNotIn("--project-directory", compose_text)
+                self.assertRegex(compose_text, r"(?m)^name: app\b")
+                stages = set(re.findall(r"(?m)^FROM \S+ AS (\S+)", read(os.path.join(TEMPLATES, profile, "Dockerfile"))))
+                images = re.findall(r"(?m)^FROM (\S+)", read(os.path.join(TEMPLATES, profile, "Dockerfile")))
+                images += re.findall(r"(?m)^\s+image: (\S+)", compose_text)
+                for image in images:
+                    self.assertTrue(image in stages or image.startswith("docker.io/"), image)
 
     def test_each_profile_has_its_files(self):
         expected = {"Dockerfile", "docker-compose.yml", "dockerignore", "env.example", "RUN.md"}
@@ -132,7 +150,7 @@ class TemplateTests(unittest.TestCase):
                     texts = [line for _, keys, line in lines if keys == ()]
                     self.assertIn("restart: unless-stopped", texts, name)
                     if name in ("app", "worker"):
-                        self.assertIn("env_file: .env", texts, name)
+                        self.assertIn("env_file: ../.env", texts, name)
 
     def test_nginx_promises(self):
         """Dogfood: behind the user's HTTPS proxy, nginx's redirect from /planner to /planner/ named its
@@ -176,7 +194,7 @@ class TemplateTests(unittest.TestCase):
         """forge-build pack Step 5 looks in the running app image for the .env, npm's and Composer's logins
         and forge's notes, which the laravel and django images would take from the folder."""
         text = read(os.path.join(ROOT, "forge-build", "steps", "pack.md"))
-        check = re.search(r"docker compose exec app sh -c '([^']*)'", text).group(1)
+        check = re.search(r"dc exec app sh -c '([^']*)'", text).group(1)
         self.assertEqual(re.findall(r"test ! -e (\S+) &&", check), [".env", ".npmrc", "auth.json", "forge-work"])
         self.assertTrue(check.endswith("&& echo clean"), check)
 

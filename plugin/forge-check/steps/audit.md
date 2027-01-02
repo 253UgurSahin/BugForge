@@ -16,6 +16,9 @@ finding). A finding is something you saw, with file and line; a hunch goes under
 
 ## Step 1: stack and size
 
+First make the code map, as `/forge-map` does on the way (`python3 ../forge-map/codemap.py build .`; it
+stays in `forge-work/map/`, out of git): it says where to look in Step 5.
+
 1. `python3 ../forge-check/detect.py .`: languages, frameworks with versions, databases, containers,
    test tools, CI, the theming (Tailwind, Sass, MUI ...), the package manager its lockfile names and
    the closest forge profile. A profile that does not fit the code (static, but there

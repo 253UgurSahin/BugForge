@@ -24,7 +24,8 @@ Rules for every part:
 <One sentence: what the app does, for whom.>
 
 ## Run it
-<the exact commands, from a fresh clone to the app on localhost: compose up, or install + migrate + seed + serve>
+<the exact commands, from a fresh clone to the app on localhost: install + migrate + seed + serve, or compose up
+when the project uses containers (`docker compose` or `podman compose`, whichever it names)>
 
 ## Test it
 <the test command(s) and what they need (a test database, Playwright browsers)>
@@ -32,10 +33,10 @@ Rules for every part:
 ## Configure it
 | variable | what it is for | example |
 | --- | --- | --- |
-<one row per name in .env.example; the example is a fake value or a format>
+<one row per name in .env.example, or without one per variable the code reads; the example is a fake value or a format>
 
 ## How it is built
-<stack in one line; a link to docs/architecture.md, docs/api.md, docs/glossary.md, docs/user-guide.md>
+<stack in one line; a link to docs/architecture.md and to the other docs that exist>
 
 ## Where things are
 | folder | what lives there |
@@ -44,7 +45,10 @@ Rules for every part:
 
 ## architecture: docs/architecture.md
 
-The headings below in this order. Each view is a short paragraph plus its diagram.
+The headings below in this order. Each view is a short paragraph plus its diagram. **Context**, **Logical
+view** and **Main flows** are always there. Every other section only when the app has what it is about (a
+domain with more than a couple of concepts, a database, something to deploy beyond one command, a
+lifecycle, a decision worth knowing); leave the heading out otherwise.
 
 ```markdown
 # Architecture
@@ -77,7 +81,7 @@ the database, to the answer. Name the transaction and where permission is checke
 
 ## Deployment view
 <What runs where: the containers or processes, their ports, volumes and what talks to what.>
-<flowchart from the compose file or the hosting config>
+<flowchart from the compose file, the hosting config or the start commands>
 
 ## States
 <Only for things with a lifecycle (an order: draft, paid, shipped, refunded): the states and what
@@ -85,7 +89,7 @@ moves between them.>
 <stateDiagram-v2>
 
 ## Decisions
-<A list of links to docs/decisions/, one line each.>
+<One line per decision; a link to docs/decisions/ when that part was asked for.>
 
 ## Quality notes
 <What a reviewer should know: where tests are thin, known risks, the craft findings of the last audit

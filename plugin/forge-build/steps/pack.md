@@ -1,13 +1,15 @@
 # forge-build: pack
 
-A part of `/forge-build`. The ground rules, the levels and "show the result" live in its
+An optional part of `/forge-build`, only when the user asks for Docker. The ground rules, the levels and "show the result" live in its
 `SKILL.md` and in `../forge/rules.md` (section 9: show the result; section 10: levels; the tables
 are in `../forge/levels.md`): read them first. This part has no level. It changes how the app runs,
 not what it shows, so of section 9 it does the first step and the last: it says which address
 serves the app before and after, and hands that over at the checkpoint.
 
-Reads `forge-work/plan.md` and the app. Writes `Dockerfile`, `docker-compose.yml`, `.env.example`,
-`.dockerignore`, `RUN.md` and, for laravel and static, `nginx.conf` in the project root.
+Reads `forge-work/plan.md` and the app. Writes into one folder, `docker/`: `Dockerfile`,
+`docker-compose.yml`, `README.md` and, for laravel and static, `nginx.conf`. Outside it only `.dockerignore`
+and the names the containers need in `.env.example`. A project that already has its
+own Docker files keeps them where they are: work on those, and make no second set.
 
 ## What the templates give you
 
@@ -18,7 +20,8 @@ pinned to major.minor, multi-stage builds, a non-root user in every image that r
 `restart: unless-stopped`, the database on a named volume with no published port, secrets only
 from `.env` through `env_file`, the app on `127.0.0.1` only (port `APP_PORT` in `.env`, default
 8080), migrations on every start, mailpit for development mail (only with `COMPOSE_PROFILES=dev`
-in `.env`), and a RUN.md for that profile.
+in `.env`), and a run guide for that profile. Compose commands run from the project folder, as
+`docker compose -f docker/docker-compose.yml --env-file .env ...`.
 
 | profile | services | health URL |
 | --- | --- | --- |
@@ -36,19 +39,22 @@ in `.env`), and a RUN.md for that profile.
    run /forge-check secure first and go on only after its PASS. Note what serves the user's local
    address now (a dev server, an older stack on port 8080) and from which branch
    (`git branch --show-current`): the checkpoint says what serves it after.
-2. **Copy the templates** from this skill's `templates/<profile>/` (a full path from this skill's
-   base directory) into the project root. Dotfiles are stored without the dot so they stay visible:
+2. **Copy the templates** (`Profile: other` has none: write the files yourself) from this skill's
+   `templates/<profile>/` (a full path from this skill's base directory) into `docker/`:
 
    | template | becomes |
    | --- | --- |
-   | `Dockerfile`, `docker-compose.yml`, `RUN.md`, `nginx.conf` (laravel and static) | the same names |
-   | `dockerignore` | `.dockerignore` |
-   | `env.example` | `.env.example` |
+   | `Dockerfile`, `docker-compose.yml`, `nginx.conf` (laravel and static) | `docker/`, the same names |
+   | `dockerignore` | `.dockerignore`, in the project root: Docker and Podman both read it there |
+   | `RUN.md` | `docker/README.md` |
+   | `env.example` | its names added to `.env.example` |
 
-   The build part copied these in its Step 1. When a file exists, compare it with the
+   When a file exists, compare it with the
    template: keep the project's deliberate changes, add what the template has and the file lacks.
    Never overwrite without looking. Leave an existing `.env` alone: it holds the user's secrets.
 3. **Fit them to the app.**
+   - `name: app` at the top of `docker-compose.yml`: the app's own short lowercase name, since
+     containers and volumes are named after it and two apps called `app` would share data.
    - The health URL from the table exists and answers 200 without a login.
    - `composer.lock` and `package-lock.json` (or `requirements.txt` with pinned versions) are
      committed: the images install from them.
@@ -80,14 +86,14 @@ in `.env`), and a RUN.md for that profile.
      }
      ```
    - static: Vite builds to `dist/`. A multi-page site without a router: the `try_files` line
-     in `nginx.conf` has a comment with the version to use.
+     in `docker/nginx.conf` has a comment with the version to use.
    - `PWA: yes`: the files go where `../forge-plan/profiles.md` says. The laravel and static
      `nginx.conf` already serve `/sw.js` and the manifest uncached, the manifest with its type.
-   - Background jobs from plan.md: a service with the same build, a `command:`, `env_file: .env`
+   - A scheduled job in plan.md's Actions table: a service with the same build, a `command:`, `env_file: .env`
      and `restart: unless-stopped`, like the laravel `worker`.
-   - RUN.md: fill in every `{{...}}`: the app's name; `{{app}}`, a short lowercase name for its
+   - `docker/README.md`: fill in every `{{...}}`: the app's name; `{{app}}`, a short lowercase name for its
      backup folder; `{{First account}}`, how the first admin or owner account is made (django:
-     `docker compose exec app python manage.py createsuperuser`); `{{Stripe webhook events}}`, the
+     `dc exec app python manage.py createsuperuser`); `{{Stripe webhook events}}`, the
      webhook URL path and the events the app handles. Delete what the app does not have (no
      payments: the Stripe line). A service you added goes in its logs and restore lines.
 4. **Check the files.** `python3 ../forge-build/packcheck.py .` must exit 0 (nothing high or
@@ -104,22 +110,28 @@ in `.env`), and a RUN.md for that profile.
    text = re.sub("change-me", lambda m: secrets.token_hex(24), open(".env").read())
    key = "APP_KEY=base64:" + base64.b64encode(secrets.token_bytes(32)).decode()
    open(".env", "w").write(re.sub("(?m)^APP_KEY=$", lambda m: key, text))'
-   docker compose up -d --build --wait
-   docker compose ps
+   alias dc='docker compose -f docker/docker-compose.yml --env-file .env'
+   dc up -d --build --wait
+   dc ps
    curl -fsS -o /dev/null -w '%{http_code}\n' http://localhost:8080/up   # the profile's health URL, on APP_PORT
    ```
 
+   `python3 ../forge/envcheck.py` says which of Docker and Podman this machine has. With Podman
+   write `podman` for `docker` and leave out `--wait` (`podman-compose` does not know it): run
+   `dc ps` until the services are healthy. Neither installed, or not running: say so, leave the
+   files as written and do not claim they were built.
+
    Every service `healthy` (the laravel worker: `running`) and the health URL gives 200. Then:
-   - No secrets in the image (laravel, django, next): `docker compose exec app sh -c 'test ! -e .env &&
+   - No secrets in the image (laravel, django, next): `dc exec app sh -c 'test ! -e .env &&
      test ! -e .npmrc && test ! -e auth.json && test ! -e forge-work && echo clean'`.
    - The headers: `python3 ../forge-check/headers.py http://localhost:8080/` (a passive check
-     of your own container). laravel and static get them from `nginx.conf`; django and next set
+     of your own container). laravel and static get them from `docker/nginx.conf`; django and next set
      them in the app (Django: the CSP middleware with `SECURE_CSP`; Next.js: `headers()` in
      next.config). Fix medium findings there.
-   - Run the database backup commands from RUN.md once. A failed dump still writes a small file,
+   - Run the database backup commands from `docker/README.md` once. A failed dump still writes a small file,
      so check it: `gunzip -c ~/backups/<app>/db-*.sql.gz | grep -c 'CREATE TABLE'` prints more
      than 0. Then delete the file. Backups go outside the project, never into git or an image.
-   - `docker compose down` when done. It keeps the data; `down -v` would delete it.
+   - `dc down` when done. It keeps the data; `down -v` would delete it.
 
    A failure in the container files is fixed here. One in the app is a bug: it goes into
    `forge-work/bugs.md` and through the fix loop of /forge-check test (a failing test first), then back here.
@@ -132,18 +144,18 @@ in `.env`), and a RUN.md for that profile.
 
 ## Output
 
-In the project root: `Dockerfile`, `docker-compose.yml`, `.env.example`, `.dockerignore`, `RUN.md`,
-and `nginx.conf` for laravel and static. packcheck.py exits 0 and the stack ran healthy.
+In `docker/`: `Dockerfile`, `docker-compose.yml`, `README.md`, and `nginx.conf` for laravel and static; in the
+root `.dockerignore`, and their names in `.env.example`. packcheck.py exits 0 and the stack ran healthy.
 
 ## Checkpoint
 
 Tell the user in at most 5 plain lines: what runs (the services), that it started healthy and
 answered on http://localhost:8080 (or the `APP_PORT` in `.env`) and how to start it again
-(`docker compose up -d`), the branch it was built from, the
-packcheck result (and the verdict of /forge-check secure when Step 1 ran it), and that RUN.md explains
+(the command in `docker/README.md`), the branch it was built from, the
+packcheck result (and the verdict of /forge-check secure when Step 1 ran it), and that `docker/README.md` explains
 starting it, backups, updates and HTTPS on their own machine or server. Putting it online is their
 step: forge never touches a server. Then wait for the user's go.
 
 ## Next
 
-Back to /forge: pack is the last phase of clone and idea mode. Called on its own: done.
+Done: pack is not a phase of /forge.
