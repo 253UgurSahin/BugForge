@@ -202,7 +202,7 @@ def known_items(root, files, found):
             lock = found["locked"].get((ecosystem, posixpath.dirname(source))) or found["locked"].get((ecosystem, ""), {})
             version, source = lock.get(keys[0], (version, source))
         for path in [] if source else [path for path in files if matches(path, known["telltale"])]:
-            word = next((word for name, word in STACKS["telltale_words"].items() if matches(path, [name])), "")
+            word = next((STACKS["telltale_words"].get(name, "") for name in known["telltale"] if matches(path, [name])), "")
             text = (read_file(root, path, found) or "").lower()  # a word starting with ^: a pattern per line
             source = source or (path if (re.search(word, text, re.M) if word[:1] == "^" else word in text) else None)
         add_item(items, known["name"], source, version, role=known["role"], ecosystem=ecosystem)

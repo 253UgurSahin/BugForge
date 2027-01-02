@@ -4,14 +4,10 @@ package-lock.json (version 2 or 3), composer.json with composer.lock, requiremen
 patterns, pyproject.toml, poetry.lock, uv.lock, pdm.lock, and for names, versions and sources only ("Not
 read in full") yarn.lock, pnpm-lock.yaml, bun.lock and Pipfile.lock. Per file, with the package names: no
 lockfile, or one git ignores; versions with no upper limit; code from a git URL, a link or a local path;
-locked packages from another host than the official registry, with no integrity hash (npm), that run code on install, or with a GPL, AGPL, SSPL or no licence (not legal advice); a name one letter away from a
-well-known package (a possible typosquat). bun.lockb or package-lock version 1 makes the check incomplete.
-forge:allow does not apply: note an accepted risk in security.md. Skips symlinks and node_modules, vendor, build, cache, test fixture (fixtures, testdata) and forge-work folders. --sbom FILE also writes the locked
-packages as CycloneDX 1.5 JSON (never through a symlink), empty when the check is incomplete; same exit code.
+locked packages from another host than the official registry, with no integrity hash (npm), that run code on install, or with a GPL, AGPL, SSPL or no licence (not legal advice); a name one letter away from a well-known package (a possible typosquat). bun.lockb or package-lock version 1 makes the check incomplete. forge:allow does not apply: note an accepted risk in security.md. Skips symlinks and node_modules, vendor, build, cache, test fixture (fixtures, testdata) and forge-work folders. --sbom FILE also writes the locked packages as CycloneDX 1.5 JSON (never through a symlink), empty when the check is incomplete; same exit code.
 
 Usage: python3 supply.py PATH [--sbom FILE] [--json] [--fail-on critical|high|medium|low]
-Other languages' manifests are named as not read. Exit codes: 0 nothing at or above --fail-on (default: high); 1 at least one finding at or above it;
-2 PATH is not a folder, something could not be read (an incomplete check), or supply.json is broken.
+Other languages' manifests are named as not read. Exit codes: 0 nothing at or above --fail-on (default: high); 1 a finding at or above it; 2 PATH is not a folder, something could not be read (an incomplete check), or supply.json is broken.
 """
 
 import argparse
@@ -29,8 +25,7 @@ SKIP_DIRS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "
              "__fixtures__", "testdata"}  # test fixtures: a broken package.json there is on purpose, not the app's
 MAX_BYTES = 20 * 1024 * 1024  # a bigger manifest or lockfile is not read
 OFFICIAL = {"registry.npmjs.org", "registry.yarnpkg.com", "packagist.org", "pypi.org", "files.pythonhosted.org"}
-OUTSIDE = re.compile(r"(?:git[+:@]|(?:git|https?|ssh|file)://|github:|gitlab:|bitbucket:|file:|link:|\.{0,2}/|~/"
-                     r"|[\w.-]+/[\w.-]+(?:#\S*)?$)")  # a git URL, a link, a local path, npm's user/repo
+OUTSIDE = re.compile(r"(?:git[+:@]|(?:git|https?|ssh|file)://|github:|gitlab:|bitbucket:|file:|link:|\.{0,2}/|~/|[\w.-]+/[\w.-]+(?:#\S*)?$)")  # a git URL, a link, a local path, npm's user/repo
 COPYLEFT = re.compile(r"(?i)(?<![a-z])(?:AGPL|GPL|SSPL)")  # not LGPL
 NPM_LOCKS = ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb"]
 PY_LOCKS = ["uv.lock", "poetry.lock", "pdm.lock", "Pipfile.lock"]  # the first three: [[package]] blocks
@@ -85,13 +80,13 @@ def read(report, folder, name, as_json=False):
 
 def add(report, rule, folder, name, packages):
     """Add one finding about the file NAME in FOLDER and these PACKAGES (none when the list is empty)."""
-    report["findings"] += [dict(RULES[rule], title=RULES[rule]["title"].format(name), rule=rule, where=shown(
-        report, folder, name), packages=sorted(set(packages)))] if packages else []
+    title, where = RULES[rule]["title"].format(name), shown(report, folder, name)
+    report["findings"] += [dict(RULES[rule], title=title, rule=rule, where=where, packages=sorted(set(packages)))] if packages else []
 
 def ignored(folder, name, root):
     """True when the .gitignore in ROOT or in FOLDER lists the file NAME; a later line with ! lets it back in."""
     hits = []
-    for place in dict.fromkeys([os.path.abspath(root), os.path.abspath(folder)]):
+    for place in dict.fromkeys(map(os.path.abspath, (root, folder))):
         paths = (name, os.path.relpath(os.path.join(folder, name), place).replace(os.sep, "/"))
         if os.path.isfile(os.path.join(place, ".gitignore")):
             with open(os.path.join(place, ".gitignore"), encoding="utf-8", errors="replace") as handle:
@@ -101,6 +96,7 @@ def ignored(folder, name, root):
 
 def manifest(report, folder, names, name, kind, deps, locks, covered=False):
     """The checks every manifest gets. DEPS: {package: version range}; COVERED: a lockfile in a folder above."""
+    report["declared"] |= {dep for dep, spec in deps.items() if kind == "pypi" and not spec.startswith("./")}
     have = [lock for lock in locks if lock in names]
     hidden = [lock for lock in have or locks[:1] if ignored(folder, lock, report["root"])]
     missing = deps and not (have or hidden or covered)
@@ -114,8 +110,7 @@ def locked(report, folder, name, kind, entries):
     """The checks every list of packages gets. ENTRIES: (package, version, licence, host, runs code on install)."""
     alike = [(entry[0], look_alike(entry[0], kind)) for entry in entries]
     add(report, "supply-typosquat", folder, name, ["%s (like %s)" % pair for pair in alike if pair[1]])
-    add(report, "supply-registry", folder, name,
-        ["%s (%s)" % (entry[0], entry[3]) for entry in entries if entry[3] and entry[3] not in OFFICIAL])
+    add(report, "supply-registry", folder, name, ["%s (%s)" % (e[0], e[3]) for e in entries if e[3] and e[3] not in OFFICIAL])
     add(report, "supply-install-script", folder, name, [entry[0] for entry in entries if entry[4]])
     add(report, "supply-licence", folder, name, ["%s (%s)" % (entry[0], entry[2]) for entry in entries if entry[2]
                                                  and all(COPYLEFT.search(part) for part in entry[2].split(" OR "))])
@@ -209,7 +204,7 @@ def check_python(report, folder, names):
 
 def check_path(root):
     """Check every folder under ROOT. Returns the report: findings, components, files, not_read, unreadable."""
-    report = {"root": root, "findings": [], "components": [], "files": [], "not_read": [], "unreadable": []}
+    report = {"root": root, "findings": [], "components": [], "files": [], "not_read": [], "unreadable": [], "declared": set()}
     npm_locked = []  # folders with an npm lockfile: it speaks for the package.json files of the workspaces below
     for folder, subfolders, files in os.walk(root, onerror=lambda error: report["unreadable"].append(
             {"path": shown(report, error.filename or root), "reason": error.strerror or "cannot be opened"})):
@@ -243,8 +238,8 @@ def write_sbom(path, components):
     """Write the locked packages as CycloneDX 1.5 JSON; None (an incomplete check) leaves it empty. "" or why not."""
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1, "components": []}
     for kind, name, version, licence in sorted(components or ()):
-        purl = "pkg:%s/%s@%s" % (kind, quote(name, safe="/"), quote(version))  # @scope/name becomes %40scope/name
-        item = {"type": "library", "name": name, "version": version, "purl": purl, "bom-ref": purl}
+        purl = "pkg:%s/%s" % (kind, quote(name, safe="/")) + "@" * bool(version) + quote(version)  # @scope: %40scope
+        item = {"type": "library", "name": name, "purl": purl, "bom-ref": purl, **({"version": version} if version else {})}
         bom["components"].append(dict(item, licenses=[{"license": {"name": licence}}]) if licence else item)
     try:
         if os.path.islink(path):
@@ -273,6 +268,8 @@ def format_human(report, summary):
     lines.append("%s Files read: %d. Packages in lockfiles: %d." % (result, len(report["files"]), summary["packages"]))
     lines += ["SBOM " + ("NOT written to %(file)s: %(reason)s" if report["sbom"]["reason"] else "written to %(file)s")
               % report["sbom"]] if report.get("sbom") else []
+    bare = ", ".join(report.get("sbom", {}).get("unlocked", []))
+    lines += ["In the SBOM without a version, as nothing locks them: " + bare] if bare else []
     return "\n".join(lines).encode("utf-8", "backslashreplace").decode("utf-8")
 
 def main(argv=None):
@@ -287,9 +284,12 @@ def main(argv=None):
     os.path.isdir(args.path) or parser.error("%s is not a folder" % args.path)  # exit code 2
     report = check_path(args.path)
     components, _ = {part[:3]: part for part in sorted(report.pop("components"))}, report.pop("root")  # each once
+    unlocked = sorted(report.pop("declared") - {name for kind, name, _ in components if kind == "pypi"})
     if args.sbom:
-        reason = write_sbom(args.sbom, None if report["unreadable"] else components.values())  # level 3's evidence
-        report["sbom"] = {"file": args.sbom, "written": not reason, "reason": reason, "components": len(components)}
+        listed = [*components.values(), *[("pypi", name, "", "") for name in unlocked]]  # none left out
+        reason = write_sbom(args.sbom, None if report["unreadable"] else listed)  # level 3's evidence
+        report["sbom"] = {"file": args.sbom, "written": not reason, "reason": reason, "unlocked": unlocked,
+                          "components": len(listed)}
     summary = {s: sum(f["severity"] == s for f in report["findings"]) for s in SEVERITIES}
     summary.update(total=len(report["findings"]), packages=len(components), incomplete=bool(report["unreadable"]))
     print(json.dumps(dict(report, summary=summary), indent=2) if args.json else format_human(report, summary))
