@@ -122,7 +122,7 @@ cat forge-work/design/concepts-server.log    # Serving HTTP on 127.0.0.1 port 41
 After the pick: `kill "$(cat forge-work/design/concepts-server.pid)"`. At levels 1 to 3 without a
 kit file the board also opens by double click; start the server all the same, for the check below.
 
-**Check before you show it**, through `http://127.0.0.1:<port>`: `node forge-work/design/shots.mjs
+**Check before you show it** (the five questions of quality.md, "Pass or redo", and this), through `http://127.0.0.1:<port>`: `node forge-work/design/shots.mjs
 http://127.0.0.1:<port> forge-work/design/concepts/shots --overflow --scene-frames /a/ /b/ /c/`
 (copied as `../forge-design/review.md` section 1 says; levels 2 and 3: `--frames` in place of
 `--scene-frames`; level 1, which asks for no motion: neither; level 5: both). It waits until each

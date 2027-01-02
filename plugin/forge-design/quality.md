@@ -86,6 +86,17 @@ They are designed as fully as the front door, never as what is left over.
   agenda, a route. Under it a calm list. The accent marks the next action only. Empty, error, filtered and done
   states are built, and the numbers agree between screens.
 
+## Pass or redo, before anyone sees it
+
+Open each screen's 390 by 844 and 1440 by 900 still and answer. One "no" means it is not ready.
+
+1. Can you read the screen's answer and press its one action without scrolling, also at 390?
+2. On the overview of a work screen: does what waits for the user stand on its own band in the field colour?
+3. In the drawing of the work: is each mark the thing itself, with its name? A strip of blank squares is a no.
+4. Are the pictures of repeated items one set, or absent? Does each large photo show what its screen is about,
+   not merely decorate a side?
+5. Beside the best reference: is there nothing theirs does clearly better? Name it and fix it.
+
 ## 1. Think before pixels
 
 - **Each screen answers one question** for one person in one moment. Write it down first ("which booking is
