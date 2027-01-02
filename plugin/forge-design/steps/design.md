@@ -176,7 +176,7 @@ Every state the screens show, plus focus, disabled, loading, error and empty, wi
 screen reader behaviour, and every rule of `../forge-design/plain.md` (clear for everyone): a button
 names its action and its thing, an icon always comes with a word, every field has a label above it,
 one main button per screen, an empty state that says what to do, errors in words next to the field.
-Body text 18px, never under 16px. Targets at least 44 by 44px, never under 24px (WCAG 2.2 AA). A size relative to its container gets a floor, checked where it is smallest (`max(16%,
+Body text 18px, never under 16px; on working screens 14px or larger (quality.md section 3). Targets at least 44 by 44px, never under 24px (WCAG 2.2 AA). A size relative to its container gets a floor, checked where it is smallest (`max(16%,
 96px)`, never a sixth alone). Build on the stack's accessible component base, else native elements.
 
 ## Step 6: look at the system before the build

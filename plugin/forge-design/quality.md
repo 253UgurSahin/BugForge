@@ -121,7 +121,8 @@ Open each screen's 390 by 844 and 1440 by 900 still and answer. One "no" means i
 
 ## 3. Type and colour
 
-- Text 16px or larger (18px for reading), dense tables 14px at least. Line height 1.4 to 1.6, headings 1.1
+- Visitor screens: text 16px or larger (18px for reading). Working screens: 14px or larger, labels and
+  meta 13px at least, contrast AA, nothing lost at 200% zoom. Line height 1.4 to 1.6, headings 1.1
   to 1.25. Lines of 45 to 80 characters: a full-width paragraph on a wide screen is a fault.
 - A scale with real jumps (for example 14, 16, 20, 28, 40), two weights or three.
 - One colour world of the app's own carries it: the name, the picture of the work, the numbers that belong
