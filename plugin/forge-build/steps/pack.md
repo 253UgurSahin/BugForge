@@ -89,7 +89,7 @@ in `.env`), and a run guide for that profile. Compose commands run from the proj
      in `docker/nginx.conf` has a comment with the version to use.
    - `PWA: yes`: the files go where `../forge-plan/profiles.md` says. The laravel and static
      `nginx.conf` already serve `/sw.js` and the manifest uncached, the manifest with its type.
-   - Background jobs from plan.md: a service with the same build, a `command:`, `env_file: .env`
+   - A scheduled job in plan.md's Actions table: a service with the same build, a `command:`, `env_file: .env`
      and `restart: unless-stopped`, like the laravel `worker`.
    - `docker/README.md`: fill in every `{{...}}`: the app's name; `{{app}}`, a short lowercase name for its
      backup folder; `{{First account}}`, how the first admin or owner account is made (django:

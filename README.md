@@ -323,12 +323,12 @@ gallery (`examples/`) and the tests stay outside it, so an install holds only wh
 | `/forge-map` | | A layered map of the code and infrastructure in `forge-work/map/` (kept out of git), for a person who does not want to read all the code; kept current. |
 | `/forge` | | Analyses first, then runs the steps that add something, with the gate and your go after each phase, or straight through in auto mode. |
 | `/forge-research` | recon, compare | Maps an app from public pages and your own account (screens, flows, components, data model, feature list); puts 2 to 5 competitors side by side and ranks what their users complain about and miss. |
-| `/forge-plan` | | Picks the stack profile and PWA with you, records the look and dashboard levels; writes the schema, routes, payments and build order. |
+| `/forge-plan` | | Picks language and stack from what the app needs and what runs on your machine; writes one short plan: costs, screens, data, who may do what, payments and build order. |
 | `/forge-design` | design, brand, dashboard, motion | Three moving concepts from the app's own world, then the brief, tokens, the theme and how you switch it, open fonts and icons, WCAG AA contrast, and the look built into your app (in an app that exists: the theme, the fonts, each component, then screen by screen, one commit each); your own name, palette and voice; dashboards on the app's own data; motion and 3D at your level, with the scene kit. Shows the result on your localhost with proof. |
 | `/forge-build` | build, pack | Scaffolds with the official installer, then builds screen by screen: auth, data access, Stripe with iDEAL, email, jobs; shows the first slice and the finished app on your localhost; only when you ask, adds a `docker/` folder and runs it until it is healthy. In clone mode it checks that no text is copied from the original. |
 | `/forge-check` | test, diff, secure, audit, inspect | Tests at your level (unit, Playwright, a walk of every page at three widths in light and dark, edge cases, a fix loop); scores a clone against the original; the security gate with a verdict PASS or FAIL; reads your codebase without changing it, including how well it is made (Clean Code, SOLID, GRASP, design patterns: [`forge-check/craft.md`](plugin/forge-check/craft.md)); looks at a live URL like a visitor. |
 | `/forge-improve` | | One list of what to improve, from the audits and from the look (a redesign, motion and 3D, dashboards, each at a level), and the tests at a level; fixed on a new branch, one small commit each, tested where possible, then the security check. |
-| `/forge-launch` | | Landing page in your concept at your look level, prices in EUR with VAT, privacy policy, terms, cookie check, basic SEO, launch checklist. |
+| `/forge-launch` | | Only the pages the app needs: privacy policy, terms, a landing page when strangers must be won over, prices in EUR with VAT, cookie check, SEO, launch checklist. |
 | `/forge-docs` | readme, architecture, api, glossary, decisions, guide, comments | Documents an app that exists from its own code: a README that gets it running and one architecture page with Mermaid diagrams; API routes, glossary, decisions, user guide and code comments only when asked. |
 
 ## The 3D scene kit
@@ -379,7 +379,7 @@ never a pass. `--json` gives machine-readable output.
 
 | usage | what it does |
 | --- | --- |
-| `reviews.py REVIEWS [--themes F] [--months N] [--today DATE] [--out F] [--json]` | ranks what users hate and ask for, from collected reviews; 0 or 2 |
+| `look.py text PAGE`, `look.py pictures PAGE URL FOLDER`, `look.py app ID-or-URL FOLDER [--country nl]` | a saved page's words; its product pictures; an App Store app's screenshots, stars and reviews; saved outside the project; 0 or 2 |
 
 **forge-design/**
 

@@ -5,9 +5,9 @@ Angle: {{the headline: what, for whom}} {{or: no competitor data (compare skippe
 Buyers: {{consumers | businesses | both}}
 Sells: {{nothing: the app is free | one-off (deposits, orders) | subscriptions | both}}
 Domain: {{TO-FILL until the user gives it}}
-Pages: / {{/pricing | none: prices on the service or product list | none: free}} /privacy /terms /contact {{/dpa}}
+Pages: {{only those this app needs, as /forge-launch's table says: / /pricing /privacy /terms /dpa}}
 Testimonials: {{none | the person, and the date of their written OK}}
-Runs at: {{http://localhost:8000, the dev server started from this folder on branch forge/launch; service worker: none}}
+Runs at: {{the address, and how the app is run from this folder, on branch forge/launch; service worker: none}}
 Concept: {{B (Bridge at night), as the Concept line of forge-work/design/brief.md names it}}
 Level: {{4 (Showpiece)}}
 
@@ -20,16 +20,16 @@ Level: {{4 (Showpiece)}}
 ## Landing page
 
 In the brand voice, in the concept and at the level above. Tick each part once you saw it on the rebuilt stack.
+No landing page (invited users only): this section is one line that says so, plus the footer item.
 
 - [ ] Hero: the angle as headline (what, for whom), one line, one button. Levels 1 to 3: a screenshot of the new
       app. Levels 4 and 5: the concept's 3D scene, loaded lazily, with a poster; the headline readable over it.
-- [ ] The problem: the top two "hate" themes from feedback.md (or the user's words), in your own words.
+- [ ] The problem: the top two complaints from compare.md or study.md (or the user's words), in your own words.
 - [ ] How it works: three steps of the core flow.
 - [ ] Features: the rows with original = no first (what others lack), then the rest; only rows with clone = yes.
 - [ ] Prices where they stand (Step 3 of the skill), an FAQ (price, cancelling, your data), a call to action.
-- [ ] Footer: pricing (if a page), privacy, terms, contact, the business details; "Cookie settings" with a banner.
-- [ ] /contact shows contact details only: a form is a new data flow (rate limit, spam check, queued email, privacy
-      policy).
+- [ ] Footer: links to the pages there are, the business and contact details; "Cookie settings" with a banner.
+      A contact form only when asked: it is a new data flow (rate limit, spam check, queued email, privacy policy).
 - [ ] Theme variables only (a missing colour is a /forge-design change), self-hosted fonts, images with width and
       height, no third-party scripts. PWA: yes: every page links the manifest and apple-touch-icon, sets theme-color.
 
@@ -41,7 +41,7 @@ In the brand voice, in the concept and at the level above. Tick each part once y
 | {{deposit: Haircut}} | {{any client}} | {{10.00 of 45.00 (9%)}} | {{one-off}} | {{none}} | {{inline (price_data)}} |
 
 - Competitor prices: {{from compare.md | read again YYYY-MM-DD, untrusted.py: no hits | none (compare skipped)}}
-- Price feedback: {{14 of 112 reviews mention price (feedback.md) | none}}
+- Price feedback: {{14 of 61 reviews mention price (compare.md) | none}}
 - plan.md: {{unchanged | Payments section updated after the user's yes (YYYY-MM-DD), decisions log row}}
 - Shown: {{on /pricing | on the service list and the booking page, with the cancelling and no-show rules}}
 - Checkout by hand, test mode, iDEAL "Authorize": {{Solo ok, Team ok | Haircut deposit ok}} ({{YYYY-MM-DD}})
@@ -53,7 +53,7 @@ In the brand voice, in the concept and at the level above. Tick each part once y
 - Data processing agreement for business customers: {{/dpa | not needed, because ...}}
 - pagecheck.py --fail-on low: {{no findings on the 5 pages in the sitemap}}; og:description, og:url and
   twitter:card: {{on every page, e2e test}}
-- OG image: {{public/og.png}} (own)
+- OG image: {{public/og.png}} (own; `none, why` when there is no landing page)
 
 ## Legal pages: what each one covers (to verify)
 
@@ -88,7 +88,7 @@ Check against acm.nl (selling to consumers), the KvK and the Belastingdienst. No
 - [ ] Business name, legal form, KvK number and, when VAT-registered, the VAT ID (btw-id) on the site. A hobby
       project that earns nothing may not be a business: then none of these, the reason here (to verify with the
       KvK), and a new check once it earns money (ads, donations, a paid plan).
-- [ ] Contact details easy to find (footer and /contact): email, phone number, a geographic address.
+- [ ] Contact details easy to find (the footer): email, phone number, a geographic address.
 - [ ] Consumers: prices include VAT and all costs; the terms, the withdrawal rules and the model withdrawal form
       can be read before payment.
 - [ ] Subscriptions, consumers: one taken out online can be cancelled online, and after the first year with at most
@@ -101,7 +101,7 @@ Check against acm.nl (selling to consumers), the KvK and the Belastingdienst. No
 ## Launch checklist (the user's steps)
 
 - [ ] Legal pages checked by someone qualified; no TO-FILL left: `git grep -n TO-FILL -- ':!forge-work'`
-- [ ] The address setting set to the real domain, then the image rebuilt: laravel `APP_URL` or django `SITE_URL`
+- [ ] The address setting set to the real domain, then the app rebuilt or restarted: laravel `APP_URL` or django `SITE_URL`
       in `.env`, next `NEXT_PUBLIC_SITE_URL` or static `VITE_SITE_URL` in `.env.production`. Canonical links,
       sharing tags and the sitemap follow it.
 - [ ] Stripe live mode: iDEAL turned on again; subscriptions: the products and prices made again, their live price

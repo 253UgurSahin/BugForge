@@ -282,6 +282,13 @@ class RowsAndNamesTests(Report):
                 self.assertEqual(code, 1, out)
                 self.assertIn("(found: %s)" % found, out)
 
+    def test_none_with_a_reason_names_no_file(self):
+        """forge-launch: an app without a landing page has no OG image, and says so with why."""
+        for line, code in (("- OG image: none, invited users only", 0), ("- OG image: `none: members app`", 0),
+                           ("- OG image: none", 1), ("- OG image: none yet", 1),
+                           ("- OG image: public/gone.png, none, x", 1)):
+            with self.subTest(line=line):
+                self.assertEqual(self.check(line + "\n", "--names", "OG image")[0], code)
 
     def test_a_section_that_must_end_empty(self):
         """--moved: forge-improve copies each picked finding under To do, then moves it to Fixed or Skipped.
