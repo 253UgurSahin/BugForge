@@ -72,12 +72,12 @@ class NpmTests(Project):
         self.assertEqual((code, err), (0, ""))
         self.assertIn("Packages in lockfiles: 1", out)
 
-    def test_no_lockfile_is_high(self):
+    def test_no_lockfile_is_medium(self):
         self.write("package.json", json.dumps({"name": "app", "dependencies": {"express": "4.19.2"}}))
         found = self.rules()
-        self.assertEqual(found["supply-no-lockfile"]["severity"], "high")
+        self.assertEqual(found["supply-no-lockfile"]["severity"], "medium")  # as audit.md rates it
         self.assertEqual(found["supply-no-lockfile"]["where"], "package.json")
-        self.assertEqual(self.run_main()[0], 1)
+        self.assertEqual(self.run_main()[0], 0)
 
     def test_floating_versions(self):
         self.npm({"react": "*", "vue": "latest", "axios": ">=1.0.0", "express": "^4.19.2", "lodash": "4.17.21"},

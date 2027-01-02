@@ -230,7 +230,7 @@ def infra(root, paths):
     lines, names = [], []
     for path in paths:
         name = path.rsplit("/", 1)[-1]
-        if re.match(r"(docker-)?compose[\w.-]*\.ya?ml$", name):
+        if re.match(r"((docker|podman)-)?compose[\w.-]*\.ya?ml$", name):
             lines += ["", "## Services in `%s`" % path, "", "| service | image | ports |", "| --- | --- | --- |"]
             lines += ["| %s | %s | %s |" % row for row in compose_services(read_text(root, path))]
         elif re.match(r"(Dockerfile|Containerfile)(\.(?!dockerignore)[\w-]+)?$", name):

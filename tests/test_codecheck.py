@@ -669,7 +669,8 @@ class ConventionTests(unittest.TestCase):
         self.assertLessEqual(len(self.source.splitlines()), 300)  # the spec's hard limit
         self.assertTrue(self.source.startswith("#!/usr/bin/env python3\n"))
         imports = sorted(line for line in self.source.splitlines() if line.startswith(("import ", "from ")))
-        self.assertEqual(imports, ["from _phpfixed import fixed_only",  # _phpfixed.py and _walk.py: next to it
+        self.assertEqual(imports, ["from _phpfixed import fixed_only",  # _phpfixed.py, _report.py, _walk.py: next to it
+                                   "from _report import counted, grouped, places",
                                    "from _walk import SEVERITIES", "import _walk",
                                    "import argparse", "import re", "import sys"])
 

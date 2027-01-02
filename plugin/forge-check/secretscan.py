@@ -4,18 +4,16 @@
 Scans a file, or every text file under a folder, line by line, and says what, where, why it
 matters and how to fix it. Secrets are masked (sk_l****).
 
-Usage:
-    python3 secretscan.py .                      scan the current folder
-    python3 secretscan.py app/config.php --json  one file, machine-readable output
-    python3 secretscan.py . --fail-on critical   fail only on critical findings
+Usage: python3 secretscan.py PATH [--json] [--fail-on critical], PATH a folder or one file.
 
-Finds keys of Stripe (also webhook secrets), AWS, GitHub, Slack (also webhooks), Google,
-SendGrid, Mailgun, OpenAI and Anthropic, private keys, passwords in connection strings
-(postgres://user:pass@host) and quoted passwords in code (password = "...",
-define('DB_PASSWORD', '...')). A real .env file (.env, .env.local, ...) is high, its lines
-are scanned. Two exceptions. One git ignores (so it stays on this machine) is low, and so are
-its lines, but a Stripe live key stays critical (forge works in test mode only); no git: high.
-One with only public build values (VITE_..., NEXT_PUBLIC_...) is fine, unless a name says SECRET,
+Finds keys of Stripe (also webhook secrets), AWS, GitHub, Slack (also webhooks), Google, SendGrid,
+Mailgun, OpenAI and Anthropic, private keys, passwords in connection strings (postgres://user:pass@host)
+and quoted passwords in code (password = "...", define('DB_PASSWORD', '...')); in the project's own tests
+such a password is low, it is test data. A real .env file (.env, .env.local, ...) is high, its lines
+are scanned. Two exceptions. One git ignores (so it stays on this machine) is where secrets belong:
+no finding, only a line under the report, but a Stripe live key stays critical (forge works in test
+mode only). In a folder that is no repository yet, its .gitignore files count the same way; without
+git at all: high. One with only public build values (VITE_..., NEXT_PUBLIC_...) is fine, unless a name says SECRET,
 PRIVATE or PASSWORD, and so is a .env.production with no settings. Skipped: placeholders (changeme,
 ${DB_PASS}, App\\Rules\\Password), design tokens (var(--ok), --ok, #0b122080; text-muted for a *_TOKEN name),
 lines with forge:allow, SKIP_FOLDERS (.git, node_modules, vendor, build and cache folders, Laravel's
@@ -27,18 +25,19 @@ it; 2 bad usage, a missing path, or something under it could not be read (incomp
 
 import argparse
 import collections
-import errno
 import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
+
+from _report import counted, grouped, in_test, places, print_report  # next to this script
 
 SEVERITIES = ["critical", "high", "medium", "low"]  # most severe first
 MAX_BYTES = 1024 * 1024
 SKIP_FOLDERS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build", ".next", ".nuxt",
                 "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode", "bootstrap/cache"}
-
 Rule = collections.namedtuple("Rule", "severity title pattern why fix")
 
 # Keys with a fixed, recognisable shape. The whole match is the secret.
@@ -109,9 +108,6 @@ ENV_FILE = Rule("high", "Real .env file in the project", None,
                 "it holds real passwords and keys: they leak if git commits it (even once) or if it "
                 "is copied into a container image or a zip", "list .env in .gitignore and "
                 ".dockerignore; if `git ls-files` lists it, `git rm --cached` it and change its secrets")
-LOCAL_ENV_FILE = Rule("low", "Local .env file, ignored by git", None,
-                      "fine on this machine; it must never be committed, shared or put in an image",
-                      "keep .env in .gitignore and .dockerignore; never paste what is in it")
 PUBLIC_SECRET = Rule("high", "Secret-looking name in public build settings",
                      re.compile(r"^\s*(?:export\s+)?(?:VITE|NEXT_PUBLIC)_\w*(?i:secret|private|passw)"),
                      "VITE_ and NEXT_PUBLIC_ values go into the JavaScript every visitor downloads",
@@ -127,6 +123,7 @@ PLACEHOLDER = re.compile(r"""
     | ^%s$ | ^%\(\w+\)s$ | ://                     # format strings; URLs (checked by the rule above)
     | env\( | getenv | process\.env | os\.environ | ^var\(-- | ^(?:rgb|hsl|oklch|oklab|color)a?\(  # the env; CSS
     | ^--[a-z][a-z0-9-]*$ | ^\#(?:[0-9a-fA-F]{3,4}){1,2}$     # a CSS variable's name, a hex colour: #0b122080
+    | ^\(\?[imsx]+\)                                  # a regular expression: (?i)...
     | ^(?:bail|required|nullable|sometimes|string|confirmed)\|   # Laravel rules: required|min:8
     | ^\\{0,2}(?:[A-Za-z_]\w*\\{1,2})+[A-Za-z_]\w*$     # a PHP class name: App\\Rules\\Password
     | (?i: your[-_] | changeme | change[-_]me | example | placeholder | xxx )
@@ -181,35 +178,35 @@ def only_public_values(lines, name):
     settings = [line for line in lines if line.strip() and not line.lstrip().startswith("#")]
     return (bool(settings) or name == ".env.production") and all(PUBLIC_NAME.match(line) for line in settings)
 
-def git_ignores(file_path):
-    """True when git ignores this file and does not track it (git check-ignore says so).
-    False when git is missing, the folder is not a repository, or git says no."""
+def git_ignores(file_path, root=None):
+    """True when git ignores this file and does not track it (git check-ignore says so). In no repository yet,
+    ROOT's .gitignore files are read by git the same way. False when git is missing or says no."""
     folder, name = os.path.split(os.path.abspath(file_path))
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
-    try:  # no GIT_DIR and the like from outside, and no fsmonitor program from the repo's config
-        done = subprocess.run(["git", "-c", "core.fsmonitor=false", "check-ignore", "-q", "--", name],
-                              cwd=folder, env=env, timeout=20, stdin=subprocess.DEVNULL,
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    def git(*args, cwd=folder):  # no GIT_DIR and the like from outside, no fsmonitor program from the repo
+        return subprocess.run(["git", "-c", "core.fsmonitor=false", *args], cwd=cwd, env=env, timeout=20,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+    try:
+        if git("rev-parse", "--git-dir") == 0:
+            return git("check-ignore", "-q", "--", name) == 0
+        with tempfile.TemporaryDirectory() as empty:  # an empty repository elsewhere: nothing is written in ROOT
+            relative = os.path.relpath(os.path.abspath(file_path), os.path.abspath(root or folder))
+            return git("init", "-q", "--bare", empty) == 0 and git(
+                "--git-dir=" + empty, "--work-tree=.", "check-ignore", "-q", "--", relative, cwd=root or folder) == 0
     except (OSError, subprocess.SubprocessError):
         return False
-    return done.returncode == 0
 
-def env_file_findings(text, path):
-    """Findings for a real .env file and its lines (see the top of this file)."""
+def env_file_findings(text, path, root=None, local=None):
+    """Findings for a real .env file and its lines (see the top). An ignored one goes on LOCAL."""
     lines = re.split(r"\r\n|\r|\n", text)
     if only_public_values(lines, os.path.basename(path)):
         return scan_text(text, path) + [
             make_finding(PUBLIC_SECRET, path, number) for number, line in enumerate(lines, start=1)
             if PUBLIC_SECRET.pattern.match(line) and "forge:allow" not in line]
-    if not git_ignores(path):
+    if not git_ignores(path, root):
         return [make_finding(ENV_FILE, path)] + scan_text(text, path)
-    found = [make_finding(LOCAL_ENV_FILE, path)]
-    for finding in scan_text(text, path):
-        if finding["title"] != "Stripe live secret key":  # forge never runs with live keys
-            finding.update(severity="low", title=finding["title"] + ", in the git-ignored .env",
-                           fix="nothing while .env stays git-ignored; change it if it was ever shared")
-        found.append(finding)
-    return found
+    local is None or local.append(path)  # where secrets belong: named under the report, not a finding
+    return [finding for finding in scan_text(text, path) if finding["title"] == "Stripe live secret key"]
 
 def files_under(folder, unreadable):
     """Yield every regular file under FOLDER, minus skipped folders and symlinks.
@@ -233,7 +230,8 @@ def files_under(folder, unreadable):
 def scan_path(path):
     """Scan a file or folder. Returns (findings sorted most severe first, stats): how many files
     were checked, how many were skipped (binary or over 1 MB) and which could not be read."""
-    findings, unreadable, checked, skipped = [], [], 0, 0
+    findings, unreadable, checked, skipped, local = [], [], 0, 0, []
+    root = path if os.path.isdir(path) else os.path.dirname(os.path.abspath(path))
     for file_path in files_under(path, unreadable) if os.path.isdir(path) else [path]:
         real_env = is_real_env_file(os.path.basename(file_path))
         try:
@@ -246,25 +244,32 @@ def scan_path(path):
             skipped += 1
             findings += [make_finding(ENV_FILE, file_path)] if real_env else []
             continue
-        checked += 1
-        text = data.decode("utf-8", errors="replace")
-        findings.extend(env_file_findings(text, file_path) if real_env else scan_text(text, file_path))
+        checked, text = checked + 1, data.decode("utf-8", errors="replace")
+        found = env_file_findings(text, file_path, root, local) if real_env else scan_text(text, file_path)
+        if os.path.isdir(path):  # a made-up password in a test is test data; a real key stays what it is
+            rel = os.path.relpath(file_path, path).replace(os.sep, "/")  # as in_test() reads it
+            found = [in_test([item], rel)[0] if item["title"] == LOOSE_RULES[1].title else item for item in found]
+        findings.extend(found)
     findings.sort(key=lambda f: (SEVERITIES.index(f["severity"]), f["file"], f["line"] or 0))
     return findings, {"files_checked": checked, "files_skipped": skipped,
-                      "unreadable": sorted(unreadable)}
+                      "unreadable": sorted(unreadable), **({"local_env": sorted(local)} if local else {})}
 
 def format_human(findings, summary):
     """The plain-text report: one block per finding, then what was checked and the verdict."""
     lines = []
-    for f in findings:
-        found = ["          found: " + f["match"]] if f["match"] else []
-        lines += ["%-8s  %s" % (f["severity"].upper(), f["title"]), "          where: " + f["where"]]
+    for f, items in grouped(findings):
+        matches = [item["match"] for item in items if item["match"]]
+        found = ["          found: " + ", ".join(dict.fromkeys(matches))] if matches else []
+        lines += ["%-8s  %s%s" % (f["severity"].upper(), f["title"], counted(items)),
+                  "          where: " + places(item["where"] for item in items)]
         lines += found + ["          why:   " + f["why"], "          fix:   " + f["fix"], ""]
     counts = ", ".join("%d %s" % (summary[sev], sev) for sev in SEVERITIES if summary[sev])
     noun = "finding" if len(findings) == 1 else "findings"
     result = "%d %s: %s." % (len(findings), noun, counts) if findings else "No findings."
     skipped = ", skipped: %d (binary or over 1 MB)" % summary["files_skipped"] if summary["files_skipped"] else ""
     lines.append("Files checked: %d%s. %s" % (summary["files_checked"], skipped, result))
+    if summary.get("local_env"):
+        lines.append("Ignored by git, as it should be (never commit or share it): " + ", ".join(summary["local_env"]))
     verdict = "FAIL: at least one finding is %s or worse." if summary["failed"] else "PASS: nothing is %s or worse."
     lines.append("INCOMPLETE, so not a pass. Could not read: " + ", ".join(summary["unreadable"])
                  if summary["unreadable"] else verdict % summary["fail_on"])
@@ -287,13 +292,8 @@ def main(argv=None):
     too_bad = any(SEVERITIES.index(f["severity"]) <= SEVERITIES.index(args.fail_on) for f in findings)
     summary = {sev: len([f for f in findings if f["severity"] == sev]) for sev in SEVERITIES}
     summary.update(stats, total=len(findings), fail_on=args.fail_on, failed=too_bad or bool(stats["unreadable"]))
-    try:
-        print(json.dumps({"findings": findings, "summary": summary}, indent=2) if args.json
-              else format_human(findings, summary), flush=True)
-    except OSError as error:  # the reader stopped early (| head): end quietly, no traceback
-        if error.errno not in (errno.EPIPE, errno.EINVAL):  # EINVAL: what Windows says there
-            raise
-        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    print_report(json.dumps({"findings": findings, "summary": summary}, indent=2) if args.json
+                 else format_human(findings, summary))  # a reader that stops early (| head) is fine
     return 2 if stats["unreadable"] else 1 if too_bad else 0  # 2: some files were never read
 
 if __name__ == "__main__":

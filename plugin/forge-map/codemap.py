@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""A layered map of a project's code and infrastructure in docs/map/, for a person who does not want to read
-all the code. An AI that does not know where to start can use it too.
+"""A layered map of a project's code and infrastructure in forge-work/map/, for a person who does not want to
+read all the code. An AI that does not know where to start can use it too. forge-work/ ignores itself in git
+(forge-work/.gitignore holds `*`, written here when missing), so the map adds nothing to the project.
 
 MAP.md is the index: read it first. One file per area lists every file with what it does and what it defines,
 and infra.md holds services, images and environment variable names. The facts come from the project itself;
@@ -11,7 +12,7 @@ What is kept on a rebuild: everything in MAP.md outside the map:auto markers, th
 areas table and the "what it does" column of each area file. The rest is written again.
 
 Usage:
-    python3 codemap.py build .       write or update docs/map/ of the project
+    python3 codemap.py build .       write or update forge-work/map/ of the project
     python3 codemap.py check .       is the map complete and current? writes nothing
     (each takes --json)
 
@@ -19,7 +20,7 @@ Exit codes:
     0  built; or check: every file is mapped, described and current
     1  check only: no map yet, files added, removed or changed, lines still "?" or "(check)", or MAP.md names a
        file that is not there
-    2  bad usage, PATH is not a folder, or docs/map is a link or a damaged map.json
+    2  bad usage, PATH is not a folder, forge-work or a file in it is a link, or map.json is damaged
 """
 
 import argparse
@@ -31,7 +32,7 @@ import sys
 
 import _mapread  # next to this script
 
-FOLDER = os.path.join("docs", "map")
+FOLDER = os.path.join("forge-work", "map")
 STATE = "map.json"
 CHECK = "(check) "
 BIG_AREA = 60  # files: a bigger area is split by its subfolders
@@ -131,7 +132,7 @@ def existing(root, name):
 
 
 def load_state(root):
-    for part in ("docs", FOLDER):
+    for part in ("forge-work", FOLDER):
         if os.path.islink(os.path.join(root, part)):
             raise MapError("%s is a link; the map writes only into a folder of its own" % part)
     text = existing(root, STATE)
@@ -141,7 +142,7 @@ def load_state(root):
         files = json.loads(text)["files"]
         return {path: {"hash": str(entry["hash"]), "auto": str(entry["auto"])} for path, entry in files.items()}
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError) as error:
-        raise MapError("docs/map/map.json is damaged (%s): delete it and build again" % error)
+        raise MapError("forge-work/map/map.json is damaged (%s): delete it and build again" % error)
 
 
 def scan(root):
@@ -170,7 +171,7 @@ def describe(path, now, before, old):
 
 
 def build(root):
-    """Write docs/map/. Returns {"files", "areas", "added", "removed", "changed", "unknown", "marked"}."""
+    """Write forge-work/map/. Returns {"files", "areas", "added", "removed", "changed", "unknown", "marked"}."""
     before, found = load_state(root), scan(root)
     areas, by_area = area_of(found), {}
     for path, area in areas.items():
@@ -215,9 +216,20 @@ def build(root):
                 stale=sorted(name for name, body in written.items() if existing(root, name) != body))
 
 
+def hide(root):
+    """forge-work/.gitignore with `*`, so that nothing forge writes for itself shows up in git."""
+    path = os.path.join(root, "forge-work", ".gitignore")
+    if os.path.islink(path):
+        raise MapError("%s is a link; the map writes only files of its own" % path)
+    if not os.path.exists(path):
+        with open(path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write("*\n")
+
+
 def save(root, written):
     folder = os.path.join(root, FOLDER)
     os.makedirs(folder, exist_ok=True)
+    hide(root)
     gone = [name for name in os.listdir(folder) if name.endswith(".md") and name not in written
             and existing(root, name).startswith("# Area: ")]
     for name, body in written.items():
@@ -254,7 +266,7 @@ def main(argv=None):
     if args.json:
         print(json.dumps(dict(result, ok=not behind), indent=2))
         return int(behind)
-    print("%s: %d files in %d areas" % ("Map built in docs/map/" if args.command == "build" else
+    print("%s: %d files in %d areas" % ("Map built in forge-work/map/" if args.command == "build" else
                                         "No map yet" if first else "Map checked", result["files"], result["areas"]))
     for key, label in (("added", "new"), ("removed", "gone"), ("changed", "changed")):
         if result[key] and not first:

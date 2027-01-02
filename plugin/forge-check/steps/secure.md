@@ -74,7 +74,7 @@ Each step says from which level it runs. Leave out what is marked above the leve
    `forge-work/scope.json`). Any other exit: passive only, so headers.py and nothing else. Add a
    domain to scope.json only after the user's clear yes to the question in rules.md section 3.
 2. **Secrets** (level 1). `python3 ../forge-check/secretscan.py .` (before every commit forge makes,
-   too). A `.env` that git ignores is a low note: it belongs on this machine. A Stripe live key is
+   too). A `.env` that git ignores is no finding (it is named under the report): secrets belong there. A Stripe live key is
    critical anywhere. Level 5, **the git history**: "Secrets in the git history" in
    `../forge-check/frameworks.md`. A hit there is fixed only when the key is rotated (The gate).
 3. **Risky code.** Level 1: `python3 ../forge-check/codecheck.py .`, a first pass with plain

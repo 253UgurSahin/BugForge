@@ -21,6 +21,7 @@ import sys
 
 import _walk
 from _phpfixed import fixed_only
+from _report import counted, grouped, places
 from _walk import SEVERITIES
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build",
@@ -56,7 +57,11 @@ JS_BUILT = r"(?:`[^`]*\$\{|" + STRING + r"\s*\+|[\w.$]+\s*\+)"  # `...${x}...`, 
 JS_EXEC = r"(?:(?<![\w.$])exec|\b(?:child_process|childProcess|cp|shell)\.exec|\bexecSync)\s*\(\s*"
 JS_SQL = (r"\b(?:query|execute|raw|queryRawUnsafe|executeRawUnsafe)\s*\(\s*"  # a query call whose
           r"(?=[`\"']\s*(?i:select|insert|update|delete)\b)")  # 1st argument starts with SQL
-JS_SET_HTML = r"\.(?:inner|outer)HTML\s*\+?=(?!=)(?!\s*([\"'`])\1\s*;?\s*(?://|$))"  # but not = ''
+# Text written out in the code holds no input: = "<p>Nothing yet</p>" (a `template` only without ${...}).
+JS_FIXED = r"(?:\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*'|`(?:[^`\\$]|\\.|\$(?!\{))*`)"
+JS_SET_HTML = r"\.(?:inner|outer)HTML\s*\+?=(?!=)(?!\s*" + JS_FIXED + r"\s*;?\s*(?://.*)?$)"
+# JSON inside a <script> tag with < written as \u003c cannot end the tag: the safe way to add JSON-LD.
+JS_ESCAPED_HTML = r"(?i:sanitize)|JSON\.stringify\(.*\.replace\(\s*/<"
 JS_TLS_OFF = (r"\brejectUnauthorized[\"']?\s*[:=]\s*false\b"  # in options, or for the whole app:
               r"|NODE_TLS_REJECT_UNAUTHORIZED[\"'\]]*\s*=\s*[\"']?0")
 JS_CORS = (r"(?i)access-control-allow-origin[\"']?\s*[,:]\s*[\"']?\*|\borigin\s*:\s*[\"']\*[\"']"
@@ -134,7 +139,9 @@ JS_RULES = [
     rule("js-eval", "high", NOT_METHOD + r"eval\s*\(|\bnew\s+Function\s*\(",
          "Text run as JavaScript code", RCE, "use JSON.parse() for data and functions for logic"),
     rule("js-raw-html", "medium", r"dangerouslySetInnerHTML|\bv-html\s*=|\{@html|" + JS_SET_HTML,
-         "Raw HTML put into the page", XSS, "clean it with DOMPurify.sanitize()", unless="(?i)sanitize"),
+         "Raw HTML put into the page", XSS,
+         "use textContent for plain text; where it must be HTML, escape each value or use DOMPurify.sanitize()",
+         unless=JS_ESCAPED_HTML),
     rule("js-shell", "high", JS_EXEC + JS_BUILT, "Shell command built from a string", SHELL,
          "use execFile() or spawn() with a list of arguments, not exec", multiline=True),
     rule("js-sql", "critical", JS_SQL + JS_BUILT, "Database query built by pasting in values", SQLI,
@@ -194,12 +201,13 @@ def scan_path(path):
 
 
 def format_human(findings, summary):
-    """One block per finding, then a one-line summary and the footer."""
+    """One block per problem with every place it is in, then a one-line summary and the footer."""
     lines = []
-    for finding in findings:
+    for finding, items in grouped(findings):
         label = finding["severity"].upper()
         pad = " " * (len(label) + 2)
-        lines += [label + "  " + finding["title"], pad + "where: " + finding["where"],
+        lines += [label + "  " + finding["title"] + counted(items),
+                  pad + "where: " + places(item["where"] for item in items),
                   pad + "why:   " + finding["why"], pad + "fix:   " + finding["fix"], ""]
     lines += _walk.result_lines(summary)
     return "\n".join(lines + [FOOTER])
