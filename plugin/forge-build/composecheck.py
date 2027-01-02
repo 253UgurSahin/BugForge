@@ -28,10 +28,11 @@ Exit codes:
 """
 
 import os
+import posixpath
 import re
 import sys
 
-from _pack import COMPOSE_FILE, SEVERITIES, arguments, is_written_secret, read, report, unquote  # next to this script
+from _pack import COMPOSE_FILE, SEVERITIES, arguments, is_written_secret, listing, read, report, unquote  # next to this script
 
 MAIN_FILE = re.compile(r"^(?:docker-)?compose\.ya?ml$")  # the others add to it
 ENV_PAIR = re.compile(r"""(?:- )?['"]?([\w.-]+)['"]?\s*(?:=|:\s|:$)(.*)$""")  # NAME: value, - NAME=value
@@ -192,12 +193,12 @@ def check_compose(text, path, main=None):
 def check_folder(root):
     """(findings sorted most severe first, files checked, has a healthcheck, build targets)."""
     findings, checked, healthcheck, targets, main = [], [], False, set(), {}
-    texts = {name: read(root, name) for name in sorted(os.listdir(root)) if COMPOSE_FILE.match(name)}
-    for name in [name for name in texts if MAIN_FILE.match(name)]:
+    texts = {name: read(root, name) for name in listing(root) if COMPOSE_FILE.match(posixpath.basename(name))}
+    for name in [name for name in texts if MAIN_FILE.match(posixpath.basename(name))]:
         for service, lines in compose_services(texts[name]).items():
             main.setdefault(service, lines)
     for name, text in texts.items():
-        found, has_check, built = check_compose(text, name, None if MAIN_FILE.match(name) else main)
+        found, has_check, built = check_compose(text, name, None if MAIN_FILE.match(posixpath.basename(name)) else main)
         findings += found
         healthcheck = healthcheck or has_check
         targets |= built

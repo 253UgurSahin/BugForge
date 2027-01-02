@@ -33,7 +33,7 @@ import re
 import subprocess
 import sys
 
-from _pack import COMPOSE_FILE, SEVERITIES, arguments, is_written_secret, read, report, unquote  # next to this
+from _pack import COMPOSE_FILE, SEVERITIES, arguments, is_written_secret, listing, read, report, unquote  # next to this
 
 COMPOSECHECK = os.path.dirname(os.path.abspath(__file__)) + "/../forge-build/composecheck.py"
 with open(os.path.join(os.path.dirname(COMPOSECHECK), "rules.json"), encoding="utf-8") as rules_file:
@@ -177,16 +177,16 @@ def check_compose(root):
 def check_project(root):
     """(findings sorted most severe first, files checked). Raises OSError or ValueError when a file
     cannot be read or checked, or when there is nothing to check."""
-    names = sorted(os.listdir(root))
+    names = listing(root)
     findings, checked, ignores = [], [], {}  # ignores: {ignore file: its patterns}
     targets, healthcheck = set(), False
-    if any(COMPOSE_FILE.match(name) for name in names):
+    if any(COMPOSE_FILE.match(posixpath.basename(name)) for name in names):
         report = check_compose(root)
         findings += report["findings"]
         checked += report["summary"]["checked"]
         healthcheck = report["summary"]["healthcheck"]
         targets = set(report["summary"]["targets"])
-    for name in [name for name in names if DOCKERFILE.match(name)]:
+    for name in [name for name in names if DOCKERFILE.match(posixpath.basename(name))]:
         ignore = next((n for n in (name + ".dockerignore", ".dockerignore") if n in names), None)  # BuildKit's order
         if ignore and ignore not in ignores:
             ignores[ignore] = [line.strip() for line in read(root, ignore).splitlines()

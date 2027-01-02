@@ -1,7 +1,7 @@
 # Test plan: {{app name}}
 
 Build: {{commit}}  Date: {{YYYY-MM-DD}}  Profile: {{laravel | django | next | static}}  PWA: {{yes | no}}
-Runs against: {{http://localhost:3000, the user's own dev server, with two demo accounts | http://localhost:8080, the local compose stack with seed data}}. scope.py: exit {{0}}
+Runs against: {{http://localhost:3000, the user's own dev server, with two demo accounts | http://localhost:8000, the app started from this folder with seed data}}. scope.py: exit {{0}}
 Served: {{what serves the user's own address: npm run dev on http://localhost:3000, from this folder, branch forge/test (theirs: main); no service worker}}
 
 Level: {{3 (Standard)}}
@@ -12,13 +12,12 @@ its own. `python3 ../forge/level.py check test --report forge-work/test-plan.md`
 ## How to run
 
 - Unit and integration tests, on the host (Step 2 of the test part; level 2 and up): `{{php artisan test | pytest | npx vitest run}}`
-- End to end, on the app as it runs now at the Served address (a compose stack: after any change to
-  the app, first `docker compose up -d --build --wait`), {{on the host | in Playwright's image (../forge-check/e2e.example.spec.ts)}},
+- End to end, on the app as it runs now at the Served address (after a change, make it show first), {{on the host | in Playwright's image (../forge-check/e2e.example.spec.ts)}},
   the passwords in {{the git-ignored .env | forge-work/test/e2e.env, as the app documents them}} ({{E2E_PASSWORD and E2E_PASSWORD_2 | SEED_PASSWORD}}), which the e2e config reads:
   `cd e2e && FORGE_BASE_URL={{http://localhost:3000}} npx playwright test --project=chromium`.
   Without `E2E_PASSWORD` every signed-in test is skipped (an app without accounts has none):
   Playwright still exits 0, so read the skipped count and write each skip in the result column.
-  Between two runs, reset the app's rate limits: `{{docker compose exec app php artisan cache:clear | docker compose restart app | wait out the window: a dev server forge did not start is never restarted}}`.
+  Between two runs, reset the app's rate limits: `{{php artisan cache:clear | restart the server you started | wait out the window: a dev server forge did not start is never restarted}}`.
 - The walk, level 3 and up, after the flow specs (every route of `forge-work/test/routes.json` at 390, 768 and 1440 px,
   {{light and dark | light only: the app has one theme}}; the theme as `../forge-check/walk.md` "Light and dark" says, in the command itself, so every round walks the same):
   `cd e2e && FORGE_BASE_URL={{http://localhost:3000}} {{FORGE_INIT_SCRIPT=forge-work/test/theme.js | FORGE_SCHEMES=light | (nothing: the app follows the system setting)}} FORGE_ROUND={{r1}} npx playwright test --project=walk`, then, from the project root,

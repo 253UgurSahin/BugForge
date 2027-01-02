@@ -36,8 +36,8 @@ Buy or build: {{what already does this job, its price from its own page, and why
 
 ## Infrastructure
 
-- Runs on: {{one VPS with the compose stack | static hosting | other, and why}}
-- Public address and TLS: {{the concrete way HTTPS gets there, e.g. a proxy in the stack that fetches the certificate}}
+- Runs on: {{one VPS | static hosting | other, and why}}
+- Public address and TLS: {{the concrete way HTTPS gets there, e.g. a proxy that fetches the certificate}}
 - Data, files and backups: {{where they live, how often, the named place off the premises, how a restore is tried; codes and secrets encrypted}}
 - Jobs, email and other services: {{each with the need that asks for it, or none}}
 - Knowing it works: {{health URL, logs, who notices when it stops}}
@@ -61,7 +61,7 @@ Versions checked {{YYYY-MM-DD}}.
 | background jobs | | |
 | 3D scenes | {{three from npm (look 4 or 5), wired as profiles.md says; or none (look 1 to 3)}} | |
 
-Compose services: {{app, web, db, mailpit, worker}}
+Processes: {{web app, database, queue worker, scheduler}}
 
 ## Screens and flows
 

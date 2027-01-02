@@ -80,12 +80,12 @@ class Project(unittest.TestCase):
 class TableTests(unittest.TestCase):
     def test_modes_and_phases_follow_the_spec(self):
         self.assertEqual(gate.MODES["clone"], ["recon", "compare", "plan", "design", "build", "dashboard",
-                                               "motion", "test", "diff", "brand", "launch", "secure", "pack"])
+                                               "motion", "test", "diff", "brand", "launch", "secure"])
         self.assertEqual(gate.MODES["idea"], ["compare", "plan", "design", "build", "dashboard", "motion", "test",
-                                              "brand", "launch", "secure", "pack"])
+                                              "brand", "launch", "secure"])
         self.assertEqual(gate.MODES["improve"], ["audit", "inspect", "improve", "test", "secure"])
         self.assertEqual(set(gate.OPTIONAL), {"compare", "inspect", "dashboard", "motion", "launch"})
-        self.assertEqual((gate.ADDED, gate.ASKS), (["dashboard", "motion"], ["secure"]))
+        self.assertEqual((gate.ADDED, gate.RETIRED, gate.ASKS), (["dashboard", "motion"], ["pack"], ["secure"]))
 
     def test_every_phase_has_checks_a_skill_and_secure_is_everywhere(self):
         for mode, phases in gate.MODES.items():
@@ -469,15 +469,15 @@ class FreshReportTests(Project):
         self.assertNotIn("diff", self.state()["phases"])
         self.approve("diff")  # forge-check diff ran again from its Step 1: a new report
 
-    def test_a_secret_added_after_secure_stops_pack(self):
+    def test_a_state_that_records_the_old_pack_phase_still_loads(self):
         self.gate("init", "--mode", "idea")
-        self.approve(*gate.MODES["idea"][:-1])
-        self.finish("pack")
-        write(self.root, "app.js", SECRET)
-        code, out, _ = self.gate("done", "pack", "--approved", "go pack")
-        self.assertEqual(code, 1)
-        self.assertIn("secretscan.py . exits 1: it found problems", out)
-        self.assertNotIn("pack", self.state()["phases"])
+        self.approve(*gate.MODES["idea"])
+        state = self.state()
+        state["phases"]["pack"] = dict(state["phases"]["secure"])
+        write(self.root, "forge-work/state.json", json.dumps(state))
+        code, out, _ = self.gate("status")
+        self.assertEqual(code, 0, out)
+        self.assertIn("All phases are done", out)
 
 
 class SkipTests(Project):
@@ -507,7 +507,7 @@ class SkipTests(Project):
 
     def test_required_phases_are_never_skipped(self):
         self.gate("init", "--mode", "clone")
-        for phase in ("recon", "plan", "design", "build", "test", "diff", "brand", "pack"):
+        for phase in ("recon", "plan", "design", "build", "test", "diff", "brand"):
             with self.subTest(phase=phase):
                 code, out, _ = self.gate("skip", phase, "--reason", "not needed")
                 self.assertEqual(code, 1)
@@ -639,13 +639,13 @@ class AutoModeTests(Project):
 
     def test_secures_own_go_leaves_auto_mode_on_and_a_plain_go_turns_it_off(self):
         self.gate("init", "--mode", "idea")
-        for phase in gate.MODES["idea"][:-2]:
+        for phase in gate.MODES["idea"][:-1]:
             self.finish(phase)
             self.assertEqual(self.gate("done", phase, "--auto", self.ASK)[0], 0, phase)
         self.finish("secure")
         code, out, _ = self.gate("done", "secure", "--approved", "go")
         self.assertEqual(code, 0, out)
-        self.assertIn("Next: pack. Auto mode, if", out)  # the user's go for secure did not end auto mode
+        self.assertIn("All phases are done", out)
         self.gate("init", "--mode", "idea", "--force")
         self.finish("compare", "plan")
         self.gate("done", "compare", "--auto", self.ASK)
@@ -680,7 +680,7 @@ class StatusTests(Project):
         self.assertEqual((code, err), (0, ""))
         lines = out.splitlines()
         self.assertTrue(lines[0].startswith("forge, clone mode, started "))
-        table = [line.split()[:2] for line in lines[2:15]]
+        table = [line.split()[:2] for line in lines[2:2 + len(gate.MODES["clone"])]]
         self.assertEqual(table, [["done", "recon"], ["skipped", "compare"], ["next", "plan"]]
                          + [["waiting", phase] for phase in gate.MODES["clone"][3:]])
         self.assertIn('approved: "go"', lines[2])

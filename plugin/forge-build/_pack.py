@@ -38,6 +38,13 @@ def is_written_secret(name, value):
     return not (reference or value.lower() in SWITCH_VALUES or FILE_PATH.match(value))
 
 
+def listing(root):
+    """The names in ROOT, and those in its docker/ folder, where forge-build pack puts its files."""
+    folder = os.path.join(root, "docker")
+    inside = ["docker/" + name for name in os.listdir(folder)] if os.path.isdir(folder) else []
+    return sorted(os.listdir(root) + inside)
+
+
 def read(root, name):
     """The text of ROOT/NAME: a regular file of at most 1 MB inside ROOT. A BOM is dropped."""
     path, real_root = os.path.join(root, name), os.path.realpath(root)

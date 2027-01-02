@@ -104,13 +104,10 @@ Or, with their go, commit one as `test: add a seed command`. No accounts, data i
 seeder or `E2E_PASSWORD`, each test seeds its own data (see the last group of
 `../forge-check/e2e.example.spec.ts`).
 
-A forge-built app on its compose stack: the images have no dev packages, so seed and unit tests run
-on the host (`composer install`, a venv with the dev requirements, `npm ci` in a folder no dev
-server runs from) and reach the database on the override's port ("Where things run" in
-`../forge-build/steps/build.md`): `127.0.0.1:3307` (MariaDB) or `127.0.0.1:5433` (PostgreSQL).
-next: the unit tests use `TEST_DATABASE_URL=postgres://app:<DB_PASSWORD>@127.0.0.1:5433/app_test`,
-made once by `docker compose exec db createdb -U app app_test`; the tests migrate it and refuse a
-name without `_test`. Another app: its own test set-up, as its README or package.json says.
+A forge-built app runs on this machine: seed and unit tests run here too, against the test database
+("Where things run" in `../forge-build/steps/build.md`). next: the unit tests use
+`TEST_DATABASE_URL=postgres://app:<DB_PASSWORD>@127.0.0.1:5432/app_test`, made once by `createdb app_test`;
+the tests migrate it and refuse a name without `_test`. Another app: its own test set-up, as its README or package.json says.
 
 Improve mode, after the fix loop: update improve.md: "Tests after", and per fixed bug a line under
 "Found on the way": `B001 fixed in d8a76ff, see bugs.md`.
@@ -173,9 +170,9 @@ tested". Never use it to hide a page whose other theme is broken.
 ## Rate limits
 
 The app's rate limits count every spec and every page of the walk, all from one address. Never
-loosen them for tests. Clear the counters between runs, on a stack you started: laravel `docker
-compose exec app php artisan cache:clear`, django its limiter's store (django-axes: `manage.py
-axes_reset`), next on the forge compose stack `docker compose restart app` (Better Auth counts in
+loosen them for tests. Clear the counters between runs, on a stack you started: laravel
+`php artisan cache:clear`, django its limiter's store (django-axes: `manage.py
+axes_reset`), next: restart the dev server (Better Auth counts in
 memory by default). A server you did not start (the user's own `npm run dev`) is never restarted:
 an in-memory counter clears after its window, so wait it out, or ask the user to restart it. The
 walk signs nobody in: it reuses the cookies the setup project saved.

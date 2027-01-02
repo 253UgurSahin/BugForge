@@ -1,7 +1,13 @@
 # Running {{App name}}
 
 {{App name}} runs in Docker containers, on your own computer or on a server you control.
-Everything it needs is in this folder: `Dockerfile`, `docker-compose.yml`, `.env.example`.
+The container files are in `docker/`, the settings in `.env` (see `.env.example`). Run every command
+from the project folder. In the commands below `dc` is short for this; set it once per shell (with Podman, write `podman` for
+`docker`):
+
+```sh
+alias dc='docker compose -f docker/docker-compose.yml --env-file .env'
+```
 
 ## What you need
 
@@ -13,8 +19,8 @@ Everything it needs is in this folder: `Dockerfile`, `docker-compose.yml`, `.env
 1. Copy the settings file: `cp .env.example .env`. Never commit `.env`: it holds your secrets.
 2. Open `.env` and give every `change-me` a new value. Make each one with `openssl rand -hex 24`.
    Fill in your SMTP server (the `SMTP_` lines) and your Stripe test keys.
-3. Build and start: `docker compose up -d --build --wait`. The first build takes a few minutes.
-   The command returns once every service is `healthy`; `docker compose ps` shows them.
+3. Build and start: `dc up -d --build --wait`. The first build takes a few minutes.
+   The command returns once every service is `healthy`; `dc ps` shows them.
 4. Open http://localhost:8080. Another port: set `APP_PORT` in `.env`, and `BETTER_AUTH_URL` with
    it, or sign-up and login fail.
 5. {{First account}}
@@ -26,13 +32,13 @@ starts.
 
 | what | command |
 | --- | --- |
-| what is running | `docker compose ps` |
-| logs | `docker compose logs -f app` |
-| stop / start again | `docker compose stop` / `docker compose start` |
-| remove the containers, keep the data | `docker compose down` |
-| run migrations by hand | `docker compose restart app` (they run when it starts) |
+| what is running | `dc ps` |
+| logs | `dc logs -f app` |
+| stop / start again | `dc stop` / `dc start` |
+| remove the containers, keep the data | `dc down` |
+| run migrations by hand | `dc restart app` (they run when it starts) |
 
-`docker compose down -v` deletes the database. Only use it when you mean that.
+`dc down -v` deletes the database. Only use it when you mean that.
 
 ## Backups
 
@@ -43,7 +49,7 @@ history.
 
 ```sh
 mkdir -p ~/backups/{{app}}
-docker compose exec -T db sh -c 'pg_dump --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip > ~/backups/{{app}}/db-$(date +%F).sql.gz
+dc exec -T db sh -c 'pg_dump --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip > ~/backups/{{app}}/db-$(date +%F).sql.gz
 ```
 
 Check a backup: `gunzip -c ~/backups/{{app}}/db-2026-01-31.sql.gz | grep -c 'CREATE TABLE'` shows
@@ -53,23 +59,23 @@ backup.
 
 ## Restore
 
-Stop the app first, so nothing writes while you restore: `docker compose stop app` (and any other
+Stop the app first, so nothing writes while you restore: `dc stop app` (and any other
 service but `db`). Then:
 
 ```sh
-gunzip -c ~/backups/{{app}}/db-2026-01-31.sql.gz | docker compose exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -o /dev/null -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+gunzip -c ~/backups/{{app}}/db-2026-01-31.sql.gz | dc exec -T db sh -c 'psql -q -v ON_ERROR_STOP=1 -o /dev/null -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
-Then `docker compose start` and check the app.
+Then `dc start` and check the app.
 
 ## Updates
 
 1. Make a backup (above).
 2. Get the new code, for example with `git pull`.
-3. `docker compose up -d --build --wait`. It rebuilds, restarts and runs new migrations.
+3. `dc up -d --build --wait`. It rebuilds, restarts and runs new migrations.
 
 Security fixes for the base images (Node, PostgreSQL): once a month run
-`docker compose build --pull && docker compose pull --ignore-buildable && docker compose up -d --wait`.
+`dc build --pull && dc pull --ignore-buildable && dc up -d --wait`.
 The database stays on its major version (`postgres:18-alpine`). Moving to a new major version
 takes a backup, the new image in `docker-compose.yml`, a fresh volume and a restore.
 
@@ -91,7 +97,7 @@ and renews the certificate by itself:
    ```
 
 3. `sudo systemctl reload caddy`, then open https://app.example.com.
-4. Tell the app its address in `.env`, then run `docker compose up -d`:
+4. Tell the app its address in `.env`, then run `dc up -d`:
    - `BETTER_AUTH_URL=https://app.example.com`.
    - Stripe: in the Stripe dashboard, add a webhook endpoint on your domain:
      {{Stripe webhook events}}. Put its signing secret in `STRIPE_WEBHOOK_SECRET`.
@@ -106,11 +112,11 @@ and renews the certificate by itself:
 
 ## When something is wrong
 
-- A service is not `healthy`: `docker compose logs app --tail 100` (or `db`) says why.
+- A service is not `healthy`: `dc logs app --tail 100` (or `db`) says why.
 - "set DB_PASSWORD in .env": `.env` is missing or its `DB_PASSWORD` is empty.
 - You changed `DB_PASSWORD` after the first start and the app cannot log in: the database keeps the
   password it was created with. Put the old one back, or change it inside the database.
 - Port 8080 (or mailpit's 8025) is taken: set `APP_PORT` and `BETTER_AUTH_URL` (or `MAILPIT_PORT`)
-  in `.env`, then `docker compose up -d`.
+  in `.env`, then `dc up -d`.
 - Sign-up or login fails with "Invalid origin": `BETTER_AUTH_URL` is not the address in your
   browser's address bar (http or https, the host and the port must all match).

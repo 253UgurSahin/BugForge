@@ -94,11 +94,11 @@ or `manual`. What goes in, per level:
    app, and at which address?" Write it on the `Served:` line of test-plan.md, the commit at the top.
 3. **Start nothing that runs already.** When the app answers on the user's address (for example
    `http://localhost:3000` from their `npm run dev`), use it as it is: never a second server next
-   to it, never a restart of theirs. Only when nothing answers: `docker compose up -d --build --wait`
-   with a compose file (normally `http://localhost:8080`), else the README's start command. Then
+   to it, never a restart of theirs. Only when nothing answers: the README's start command (the project's own compose file when
+   that is how it runs). Then
    open the health URL of the profile, or the home page when the app has none (write which).
 4. **Dependencies.** Install only what is missing. Never `npm ci` (or anything that empties
-   node_modules) in a folder whose dev server runs. A compose stack: "Seed data" in walk.md.
+   node_modules) in a folder whose dev server runs. Seed data: walk.md.
 5. **Test users.** The app has demo accounts: use two of them with the same role (their emails in
    `e2e/helpers.ts`, their passwords as `E2E_PASSWORD` and `E2E_PASSWORD_2` in the git-ignored
    `.env` or, when the app documents them, `forge-work/test/e2e.env`: the e2e config reads both;
@@ -253,7 +253,7 @@ caught in the server) has its test as proof.
    ...` (the bug's own folder; signed in: `--state e2e/.auth/alice.json` before those paths), the
    whole page; `--viewport-only` only for a fix in the first screen.
 2. **Make it show** (section 9). A dev server in your folder shows it already (never restart one
-   you did not start); the compose stack: `docker compose up -d --build --wait`; a built app:
+   you did not start); the user's own compose stack: `docker compose up -d --build --wait`; a built app:
    rebuild and restart it (one the user started: ask first); a service worker that holds old
    files: bump its cache. Then load it.
 3. **After, and proof.** Walk shots: `python3 ../forge-design/changed.py

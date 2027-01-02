@@ -100,8 +100,8 @@ Each step says from which level it runs. Leave out what is marked above the leve
    by itself (`next dev`, `npm run dev`): use it as it runs. A built app (`next start`) or
    containers older than the code: ask the user before you rebuild or restart what they started;
    no yes: check what runs, and say under "What was checked" that it may be older than the code.
-   Nothing answers: start it with the README's command, or `docker compose up -d --build --wait`
-   with a compose file. Never a second server, a branch switch, a seed or an emptied database for
+   Nothing answers: start it with the README's command (the project's own compose file when that is
+   how it runs). Never a second server, a branch switch, a seed or an emptied database for
    this check. Then `python3 ../forge-check/headers.py <url>`, or the user's own live site. Headers
    saved from the browser's network tab: `headers.py --file <saved.txt> --url <url>`. Nothing
    running: "Not checked".
@@ -237,8 +237,7 @@ authz.py run again, or they check the old code.
   fixed, not accepted. Exit 2 (an incomplete scan) is a FAIL. A critical or high codecheck finding passes
   only as a risk accepted below (a false positive: `forge:allow` on its line, with the user's OK).
 - On FAIL nothing moves on. Fix with the user's go ("Fixes"), run the full check again at the same
-  level and rewrite the report, keeping "Accepted risks". After the build (the secure phase, or from
-  `/forge-build pack`), a finding in the app's code is a bug: it goes through the fix loop, a failing
+  level and rewrite the report, keeping "Accepted risks". After the build (the secure phase), a finding in the app's code is a bug: it goes through the fix loop, a failing
   test first.
 - The only other way through: the user explicitly accepts one specific risk. Write their exact words,
   the finding and the date under "Accepted risks". A general "fine, ship it" covers nothing: ask which one.
@@ -256,7 +255,6 @@ link. At level 1 or 2 say what the PASS does not cover ("a PASS at level 1 cover
 risky code only"). Then:
 
 - FAIL: stop and ask which finding to fix first.
-- PASS, called from another skill's step (`/forge-build build`, `/forge-improve`, `/forge-build
-  pack`): no stop of its own; go back, and that skill's checkpoint carries these lines.
+- PASS, called from another skill's step (`/forge-build build`, `/forge-improve`): no stop of its own; go back, and that skill's checkpoint carries these lines.
 - PASS as /forge's secure phase: wait for the user's go.
 - PASS on its own: offer to fix the medium and low findings, by their X numbers, and stop.

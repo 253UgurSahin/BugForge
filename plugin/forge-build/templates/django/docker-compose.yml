@@ -1,14 +1,20 @@
 # Django: app (gunicorn + WhiteNoise) -> db (PostgreSQL).
-# Start: docker compose up -d --build --wait, then open http://localhost:8080 (another port: APP_PORT
-# in .env). RUN.md has the rest.
+# Start, from the project folder:
+#   docker compose -f docker/docker-compose.yml --env-file .env up -d --build --wait
+# then open http://localhost:8080 (another port: APP_PORT
+# in .env). docker/README.md has the rest.
 # Settings and secrets come from .env (copy .env.example). Nothing secret is written in this file.
+
+name: app  # the app's short name: containers and volumes are named after it
 
 services:
   app:
-    build: .
-    env_file: .env
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    env_file: ../.env
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:8000"  # this machine only; a reverse proxy with HTTPS goes in front (RUN.md)
+      - "127.0.0.1:${APP_PORT:-8080}:8000"  # this machine only; a reverse proxy with HTTPS goes in front (docker/README.md)
     volumes:
       - media:/app/media  # uploads; serve them through a view that checks who may see them
     depends_on:
@@ -24,7 +30,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: postgres:18-alpine
+    image: docker.io/library/postgres:18-alpine
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
@@ -63,7 +69,7 @@ services:
   # Development only: catches every email; inbox at http://localhost:8025 (MAILPIT_PORT in .env).
   # Starts only with COMPOSE_PROFILES=dev in .env (see .env.example).
   mailpit:
-    image: axllent/mailpit:v1.32
+    image: docker.io/axllent/mailpit:v1.32
     profiles: ["dev"]
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
