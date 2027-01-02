@@ -12,7 +12,7 @@ changes the rest:
   go on a separate branch, one small commit per finding, with a test where one can be written.
 - **It looks first, then proposes.** `/forge` analyses what is there, maps the code, and proposes only the
   steps that add something. You say go once.
-- **A map for people.** `/forge-map` writes `docs/map/`, so you need not read all the code: what is where,
+- **A map for people.** `/forge-map` writes `forge-work/map/` (kept out of git), so you need not read all the code: what is where,
   what to open for which change, and the infrastructure. A script keeps it current and marks the lines that are no longer to be trusted.
 - **No forms to fill in.** Claude chooses how deep to go from the app itself and says which in one line. You can
   always name a level, from 1 (Subtle) to 5 (Cinematic). Motion, depth and 3D beyond level 2 only on your ask.
@@ -320,7 +320,7 @@ gallery (`examples/`) and the tests stay outside it, so an install holds only wh
 
 | skill | parts | what it does |
 | --- | --- | --- |
-| `/forge-map` | | A layered map of the code and infrastructure in `docs/map/`, for a person who does not want to read all the code; kept current. |
+| `/forge-map` | | A layered map of the code and infrastructure in `forge-work/map/` (kept out of git), for a person who does not want to read all the code; kept current. |
 | `/forge` | | Analyses first, then runs the steps that add something, with the gate and your go after each phase, or straight through in auto mode. |
 | `/forge-research` | recon, compare | Maps an app from public pages and your own account (screens, flows, components, data model, feature list); puts 2 to 5 competitors side by side and ranks what their users complain about and miss. |
 | `/forge-plan` | | Picks the stack profile and PWA with you, records the look and dashboard levels; writes the schema, routes, payments and build order. |
@@ -329,7 +329,7 @@ gallery (`examples/`) and the tests stay outside it, so an install holds only wh
 | `/forge-check` | test, diff, secure, audit, inspect | Tests at your level (unit, Playwright, a walk of every page at three widths in light and dark, edge cases, a fix loop); scores a clone against the original; the security gate with a verdict PASS or FAIL; reads your codebase without changing it, including how well it is made (Clean Code, SOLID, GRASP, design patterns: [`forge-check/craft.md`](plugin/forge-check/craft.md)); looks at a live URL like a visitor. |
 | `/forge-improve` | | One list of what to improve, from the audits and from the look (a redesign, motion and 3D, dashboards, each at a level), and the tests at a level; fixed on a new branch, one small commit each, tested where possible, then the security check. |
 | `/forge-launch` | | Landing page in your concept at your look level, prices in EUR with VAT, privacy policy, terms, cookie check, basic SEO, launch checklist. |
-| `/forge-docs` | readme, architecture, api, glossary, decisions, guide, comments | Documents an app that exists from its own code: a README that gets it running, the architecture in views with Mermaid diagrams that render on GitHub (context, layers, domain model, database, main flows as sequence diagrams, containers), the API, a glossary, decision records and a user guide in plain words. `docslint.py` checks diagrams, links, file names and placeholders. |
+| `/forge-docs` | readme, architecture, api, glossary, decisions, guide, comments | Documents an app that exists from its own code: a README that gets it running and one architecture page with Mermaid diagrams; API routes, glossary, decisions, user guide and code comments only when asked. |
 
 ## The 3D scene kit
 
