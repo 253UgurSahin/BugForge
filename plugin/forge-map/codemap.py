@@ -86,7 +86,7 @@ def area_of(paths):
 
 
 def slug(area):
-    """The file of an area in docs/map/."""
+    """The file of an area in forge-work/map/."""
     name = "root" if area == "(root)" else re.sub(r"[^\w.-]+", "--", area.strip("/."))
     return name + ("-area" if name.lower() in ("map", "infra") else "") + ".md"
 
