@@ -67,10 +67,9 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
   the rest is quieter or one click away. Defaults filled in, choices remembered.
 - **The first phone screen** of a working screen (390 by 844) holds the answer, the primary action and, on a list, three rows of it.
   Search and filters come first only when looking something up is the job.
-
 - **Say each thing once.** What is large in one place is not repeated below it: the step at hand is not also a row in
   the list, which shows only what comes next, a line each. One accent colour marks the step at hand, not the route
-  and the list as well.
+  and the list as well; ground and picture keep their own colours.
 
 ## 2. Hierarchy and space
 

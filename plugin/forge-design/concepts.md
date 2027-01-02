@@ -28,7 +28,7 @@ craft floor (`../forge-design/quality.md`) and the principles of `forge-work/des
 **Start from what the owner would draw** on paper to explain their day: the round on a map with its route, the
 bikes on their hooks, the week's shifts. One concept is exactly that, done beautifully: obvious is not a fault
 when it is their own world. Then, under `## Not these` in world.md, the looks you reach for without thinking
-(a tag or ticket motif, a condensed signage face or Bricolage Grotesque, a pale sage or paper ground, a made-up
+(a tag or ticket motif, numbered plates or tiles, a condensed signage face or Bricolage Grotesque, a pale sage or paper ground, a made-up
 trade name): the other two concepts use none of them. A working name says what the app is; naming is brand's.
 
 Each concept is one idea from that world, carried through everything. Where the main screen is a visitor screen
@@ -40,7 +40,7 @@ whose work has a shape, at least two of the three show it as a picture beside th
 | name | two or three words from the app's world ("Chart table", "First light") |
 | idea | one sentence a non-designer understands and could repeat |
 | type | the heading face and the text face (open fonts), and why they fit the idea |
-| colour | the neutrals, the one accent and where it is allowed; light, dark or both |
+| colour | its colour world: the ground and the two or three colours that carry the screen, which one marks the step at hand; light, dark or both |
 | shape and space | sharp or round, dense or airy, lines or surfaces |
 | signature | the one thing to remember that only this app would have, at the chosen level; at 1 and 2 a way of showing state, time or stock |
 | the level in it | what levels 1 to N look like in this idea: at 4 or 5, which scene and what it becomes |
@@ -49,8 +49,13 @@ whose work has a shape, at least two of the three show it as a picture beside th
 The three differ first in what is biggest on the screen and how the work is laid out (for a walking round: the
 round on a map, one dog at a time, the day as a time line), and also on at least three of: personality of the
 type, temperature and contrast of the colour, density, shape, the character of the motion. Two concepts that are
-the same layout in other colours are one concept. Make one of them the safest, one the boldest, and one the
+the same layout in other colours are one concept. So each opens on its own question (where do I go, who is next,
+what is still open): headline and main button differ too, the data is the same. Make one of them the safest, one the boldest, and one the
 most literal to the app's world; do not say which is which to the user.
+
+**Each has character.** Its work is drawn as a thing from its world (for an allotment club: the plots as a coloured
+plan, as seed packets, as the pages of the cash book), on a ground with colour and in type with a voice. A white
+or dark page of rows with one bright button is a form, not a concept.
 
 At level 4 and 5 the hero is not "a 3D thing": it is the idea made to move. Water for an app
 about water, contour lines for an app about places, a ledger that folds for an app about money, a
@@ -132,8 +137,11 @@ detail the small board loses. Then the board itself: the same command with `--wi
 live) copied to `forge-work/design/concepts/board.png`.
 
 Each preview is the real first screen at the quality you would ship, not a sketch: it decides what gets built.
-Calm comes first: each thing said once, one accent for the step at hand. Look at the stills and take out what a
-reader would call busy before anyone sees them.
+Calm is about how much there is to read, not about how little colour: each thing said once, few things on a
+screen, one colour for the step at hand, while ground and picture keep the app's colours. Look at the stills
+before anyone sees them. Take out what a reader would call busy; give character to one that looks like an office
+form. Lay the three 390 stills side by side: two with the same headline, or the same stack of headline, button and
+list, are one concept, so redo one. At 390 the picture is whole, not cut off, and every mark on it has its word.
 
 ## 4. Show them and ask once
 
