@@ -1,12 +1,13 @@
 {
-  "_about": "The phases of forge, read by gate.py. modes: the phases of each mode, in order. optional: may be skipped with the user's reason (motion only while the look level is 1: from level 2 it builds the level, rules.md section 10, and launch's checks count it); secure never. added: newer than some projects, so a state from before them records neither and is not damaged. retired: phases forge no longer has; a state from before may record one, which is ignored. asks: auto mode never records these, the go is the user's own each time. parts: the skill that holds each phase as a part (its steps are in ../forge-<skill>/steps/<phase>.md); a phase that is not listed is a skill of its own, forge-<phase>. skip_only: an optional phase that skip refuses while look level 2 or higher is on record (forge-work/levels.json), or while level.py cannot read the record (a damaged or linked levels.json), with the words status and the next step add to it. steps: what gate.py prints: the next step ({0} the phase, {1} the gate's own command, {2} its skill, {3} its skip_only words), the line init adds, and the refusals of a held skip (held: {0} the look level; unread: {0} what level.py said).",
+  "_about": "The phases of forge, read by gate.py. modes: the phases of each mode, in order. optional: may be skipped with the user's reason (motion only while the look level is 1: from level 2 it builds the level, rules.md section 10, and launch's checks count it); secure never. added: newer than some projects, so a state from before them records neither and is not damaged. retired: phases forge no longer has; a state from before may record one, which is ignored. asks: auto mode never records these, the go is the user's own each time. parts: the skill that holds each phase as a part (its steps are in ../forge-<skill>/steps/<phase>.md); a phase that is not listed is a skill of its own, forge-<phase>. skip_only: an optional phase that skip refuses while look level 2 or higher is on record (forge-work/levels.json), or while level.py cannot read the record (a damaged or linked levels.json), with the words status and the next step add to it. kept: optional phases that a mode needs all the same (clone: brand sweeps the original's name out). steps: what gate.py prints: the next step ({0} the phase, {1} the gate's own command, {2} its skill, {3} its skip_only words), the line init adds, and the refusals of a held skip (held: {0} the look level; unread: {0} what level.py said).",
   "modes": {
     "clone": ["recon", "compare", "plan", "design", "build", "dashboard", "motion", "test", "diff", "brand", "launch", "secure"],
     "idea": ["compare", "plan", "design", "build", "dashboard", "motion", "test", "brand", "launch", "secure"],
     "improve": ["audit", "inspect", "improve", "test", "secure"]
   },
-  "optional": ["compare", "inspect", "dashboard", "motion", "launch"],
+  "optional": ["compare", "inspect", "dashboard", "motion", "brand", "launch"],
   "skip_only": {"motion": ", at look level 1 only"},
+  "kept": {"clone": ["brand"]},
   "added": ["dashboard", "motion"],
   "retired": ["pack"],
   "asks": ["secure"],

@@ -553,7 +553,9 @@ class PhaseTests(Checks):
 
     def test_launch_sweeps_its_pages_for_the_names_to_avoid(self):
         """Launch writes the public pages after brand ran its sweep: the original's or a rival's name on one
-        of them fails launch too. brand.json is forge-design brand's, which comes before launch in both its modes."""
+        of them fails launch too. brand.json is forge-design brand's: a clone always has one, another app only
+        when brand ran."""
+        write(self.root, "forge-work/state.json", '{"version": 1, "mode": "clone", "phases": {}}')
         self.finish("launch")
         write(self.root, "pricing.html", "<p>Switching from Calendly? Bring your slots along.</p>\n")
         out = self.assert_fails("launch", "sweep.py . --config forge-work/brand.json exits 1: it found problems",

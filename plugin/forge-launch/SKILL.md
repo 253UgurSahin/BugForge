@@ -19,7 +19,7 @@ description: >-
 
 # forge-launch
 
-Reads plan.md, brand.md, brand.json, features.csv, design/brief.md, design/tokens.json and, if there, compare.md and
+Reads plan.md, brand.md and brand.json (when brand ran), features.csv, design/brief.md, design/tokens.json and, if there, compare.md and
 feedback.md in `forge-work/`. Builds the landing, pricing, legal and contact pages in the app; writes launch.md.
 
 ## Ground rules
@@ -42,12 +42,12 @@ Also for this skill:
   user says otherwise, the headline from plan.md, only strictly necessary cookies; name each in the checkpoint.
 - After each change, make it show before you look or test (rules.md section 9).
 - Commit after each step that changed the app (`launch: pricing and checkout`) once all tests pass and these exit 0:
-  `python3 ../forge-check/secretscan.py .`, `python3 ../forge-design/sweep.py .` and (clone mode) `../forge-build/copycheck.py`.
+  `python3 ../forge-check/secretscan.py .`, `python3 ../forge-design/sweep.py .` (when brand ran) and (clone mode) `../forge-build/copycheck.py`.
 
 ## Step 1: read, ask, branch, before
 1. `python3 ../forge/gitguard.py` must exit 0 (a work branch, not main). Exit 1: `git switch -c forge/launch`.
    Copy the template `../forge-launch/launch.md` to `forge-work/launch.md` (if it exists, update it in place).
-2. Read plan.md (`Profile:`, `PWA:`, Payments, routes), brand.md and compare.md's recommended angle. No compare.md
+2. Read plan.md (`Profile:`, `PWA:`, Payments, routes), brand.md (none: the name and voice of the app as it is) and compare.md's recommended angle. No compare.md
    or feedback.md: ask the user for the headline (what, for whom) and the problem, and start from plan.md's prices.
 3. Ask what you cannot know: business name, legal form and KvK number; contact email and phone; which address may be
    shown; the VAT ID, or that the business uses the KOR (the Dutch small-business scheme: no VAT charged); who buys

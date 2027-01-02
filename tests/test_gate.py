@@ -84,7 +84,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(gate.MODES["idea"], ["compare", "plan", "design", "build", "dashboard", "motion", "test",
                                               "brand", "launch", "secure"])
         self.assertEqual(gate.MODES["improve"], ["audit", "inspect", "improve", "test", "secure"])
-        self.assertEqual(set(gate.OPTIONAL), {"compare", "inspect", "dashboard", "motion", "launch"})
+        self.assertEqual(set(gate.OPTIONAL), {"compare", "inspect", "dashboard", "motion", "brand", "launch"})
         self.assertEqual((gate.ADDED, gate.RETIRED, gate.ASKS), (["dashboard", "motion"], ["pack"], ["secure"]))
 
     def test_every_phase_has_checks_a_skill_and_secure_is_everywhere(self):
@@ -505,13 +505,26 @@ class SkipTests(Project):
                 self.assertIn("REFUSED: secure can never be skipped", out)
                 self.assertEqual(self.state()["phases"], {})
 
+    def test_brand_may_be_skipped_except_in_a_clone(self):
+        self.gate("init", "--mode", "clone")
+        code, out, _ = self.gate("skip", "brand", "--reason", "it has a name")
+        self.assertEqual(code, 1)
+        self.assertIn("REFUSED: brand cannot be skipped in clone mode.", out)
+        self.gate("init", "--mode", "idea", "--force")
+        for phase in gate.MODES["idea"][:gate.MODES["idea"].index("brand")]:
+            self.finish(phase)
+            self.assertEqual(self.gate("done", phase, "--approved", "go")[0], 0, phase)
+        self.assertIn("skip brand", self.gate("status")[1])
+        code, out, _ = self.gate("skip", "brand", "--reason", "it has a name")
+        self.assertEqual(code, 0, out)
+
     def test_required_phases_are_never_skipped(self):
         self.gate("init", "--mode", "clone")
-        for phase in ("recon", "plan", "design", "build", "test", "diff", "brand"):
+        for phase in ("recon", "plan", "design", "build", "test", "diff"):
             with self.subTest(phase=phase):
                 code, out, _ = self.gate("skip", phase, "--reason", "not needed")
                 self.assertEqual(code, 1)
-                self.assertIn("REFUSED: %s cannot be skipped. Only compare, inspect, dashboard, motion, launch may be." % phase, out)
+                self.assertIn("REFUSED: %s cannot be skipped. Only compare, inspect, dashboard, motion, brand, launch may be." % phase, out)
         self.assertEqual(self.state()["phases"], {})
 
     def test_motion_is_skipped_only_at_look_level_1(self):

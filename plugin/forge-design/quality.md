@@ -9,7 +9,13 @@ The app's own taste and the brief decide the style; a brief may break one line o
 Level is how much moves. It is never how much design there is: a level 1 screen is as much designed as any.
 First say which screen it is. A **working screen** is one someone does a job on, often daily. A **visitor
 screen** is where someone decides whether they want this: a home page, a product, a class, a menu. Designing the
-second like the first gives a catalogue nobody wants. On a visitor screen:
+second like the first gives a catalogue nobody wants, and the first like the second a screen nobody can work on.
+
+A working screen looks like good business software of today: calm and exact. The app's name, its one accent and
+its own words are identity enough; sections 1 to 6 are the whole of its craft. The rest of this section, and the
+picture, are for visitor screens and the login.
+
+On a visitor screen:
 
 - The subject of the first view is the thing itself, what they will make, eat, wear or get: large, with light and
   material, warm. The owner's photo, or until there is one a strong free
@@ -28,21 +34,7 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
   seen elsewhere. That thing shows something true (a state, a time, what is left, what it will become), comes
   from the app's world, is understood at first sight by the person it is for, and comes back on at least three
   screens or states. Decoration does not count.
-- On a screen people work in, show the work as a picture too, where it has a shape: places as a drawn map of the
-  round, capacity as the room, the shelf or the seats, a day as a line, stages as the things in them. Take the one the job moves
-  along: going from address to address is a map of the route, also when a van or a bag fills up on the way (how
-  full is then a count beside it). A drawn map is calm: plain
-  blocks, park and water, so that the route and its stops carry it: numbered stops with large names, the done ones
-  ticked, the way behind solid and the way ahead dotted, the goal marked. The step at hand is one block in the
-  app's colour beside it, with what is needed at the door and the one button. The whole of
-  it at a glance, beside the list and never instead of it, each mark the item itself with its state. It may be
-  lively and have depth: this is what makes a tool a pleasure to open, and it is content, not decoration. It says
-  more than the list (where, how full, what order) and loses none of its names or states, also at 390; empty
-  places take little room, and on a desktop it may take half the
-  width. Drawn
-  from the app's own data, no map tiles or art from another host.
-- One fact blown up into a poster (a giant number or plate) is not such a picture. The work starts above the
-  middle at 1440 by 900; no picture pushes it down.
+- One fact blown up into a poster (a giant number or plate) is not a picture.
 - The name is set as a mark (its face, weight, a small sign of the app's own), not typed in the body font. Mark,
   ground and that one thing are on every screen, the quiet ones too.
 - The screen's answer is large: a display size at least 2.5 times the body text, set in words a person would say.
@@ -81,20 +73,19 @@ They are designed as fully as the front door, never as what is left over.
 - **Login:** one large picture from the app's world, one line in the heading face, a plain form: labels above, show
   password, the error next to its field, a busy state on the button. At 390 the picture is a band and the form
   starts in the first screen.
-- **Work screens** (overview, list, detail, users, settings): no selling headline. Build the overview top down,
-  and first of all a full-width band under the navigation, filled with the field colour, with light words on it:
-  what waits for the user and its one button, nothing else. Then the work drawn in the shape of the domain: a
-  planning row per thing with today marked (who has what, what is late, who is next), a floor or berth plan, a day
-  agenda, a route. Under it a calm list. The accent marks the next action only. Empty, error, filtered and done
-  states are built, and the numbers agree between screens.
+- **Work screens** (overview, list, detail, users, settings): no selling headline, no picture to fill space. A
+  navigation of its own, then the work: first what waits for the user, in the form the data asks for (section 1),
+  and where the job is to move things (a day to plan, stages to pass), done on the screen itself. The accent marks
+  the next action only. Empty, error, filtered and done states are built, and the numbers agree between screens.
 
 ## Pass or redo, before anyone sees it
 
 Open each screen's 390 by 844 and 1440 by 900 still and answer. One "no" means it is not ready.
 
 1. Can you read the screen's answer and press its one action without scrolling, also at 390?
-2. On the overview of a work screen: does what waits for the user stand on its own band in the field colour?
-3. In the drawing of the work: is each mark the thing itself, with its name? A strip of blank squares is a no.
+2. A work screen: is everything on it there for the job? A decorative block, a big-number card nobody acts on or
+   the same fact twice is a no.
+3. In a drawing of the work, when there is one: is each mark the thing itself, with its name?
 4. Are the pictures of repeated items one set, or absent? Does each large photo show what its screen is about,
    not merely decorate a side?
 5. Beside the best reference: is there nothing theirs does clearly better? Name it and fix it.

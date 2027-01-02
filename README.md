@@ -182,8 +182,8 @@ clips were recorded from that page:
 
 | mode | you give | phases, in order |
 | --- | --- | --- |
-| clone | the URL of an app to rebuild | recon, compare\*, plan, design, build, dashboard\*, motion\*, test, diff, brand, launch\*, secure |
-| idea | an idea in your own words | compare\*, plan, design, build, dashboard\*, motion\*, test, brand, launch\*, secure |
+| clone | the URL of an app to rebuild | recon, compare\*, plan, design, build, dashboard\*, motion\*, test, diff, brand\*, launch\*, secure |
+| idea | an idea in your own words | compare\*, plan, design, build, dashboard\*, motion\*, test, brand\*, launch\*, secure |
 | improve | your own repo | audit, inspect\*, improve, test, secure |
 
 \* optional: skipped only when you say so, and your reason is recorded. secure is never skipped.

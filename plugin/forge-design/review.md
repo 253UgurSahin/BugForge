@@ -139,8 +139,8 @@ readable lines), space (more between groups than inside them, nothing cramped at
 alignment (shared edges), colour (one colour world with meaning; the main action and current state stand out),
 density (as the brief says, the same on every screen), consistency (one radius, border, shadow and
 icon style), states (designed, not default), responsive (390px is a design of its own),
-authenticity (with the name covered it could only be this business, and what makes it so tells the user
-something; the brief's concept is visible, nothing from the generic look),
+authenticity (the brief's concept is visible, nothing from the generic look; with the name covered a visitor
+screen could only be this business, and a working screen needs no more for that than its own words and data),
 polish (no cut-off text, double borders or blurry images).
 Then the three weakest things on that screen: where, what is wrong, what would fix it.
 Then answer yes or no per screen, with what you saw for each no:

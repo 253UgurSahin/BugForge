@@ -32,8 +32,9 @@ when it is their own world. Then, under `## Not these` in world.md, the looks yo
 trade name): the other two concepts use none of them. A working name says what the app is; naming is brand's.
 
 Each concept is one idea from that world, carried through everything. Where the main screen is a visitor screen
-(quality.md section 0), all three put the thing on offer large and differ in how. Where it is a working screen
-whose work has a shape, at least two of the three show it as a picture beside the list. Write for each:
+(quality.md section 0), all three put the thing on offer large and differ in how. Where it is a working screen,
+all three are calm business software (quality.md, "Work screens") and differ in how the work is laid out and done.
+Write for each:
 
 | field | what it holds |
 | --- | --- |
@@ -53,9 +54,9 @@ the same layout in other colours are one concept. So each opens on its own quest
 what is still open): headline and main button differ too, the data is the same. Make one of them the safest, one the boldest, and one the
 most literal to the app's world; do not say which is which to the user.
 
-**Each has character.** Its work is drawn as a thing from its world (for an allotment club: the plots as a coloured
+**On a visitor screen each has character.** Its subject is drawn as a thing from its world (for an allotment club: the plots as a coloured
 plan, as seed packets, as the pages of the cash book), on a ground with colour and in type with a voice. A white
-or dark page of rows with one bright button is a form, not a concept. A real photo is the strongest character of
+or dark page with one bright button is a form, not a concept. A real photo is the strongest character of
 all, where the app's world can be photographed (`../forge-design/quality.md`, "The picture").
 
 At level 4 and 5 the hero is not "a 3D thing": it is the idea made to move. Water for an app
@@ -140,8 +141,8 @@ live) copied to `forge-work/design/concepts/board.png`.
 Each preview is the real first screen at the quality you would ship, not a sketch: it decides what gets built.
 Calm is about how much there is to read, not about how little colour: each thing said once, few things on a
 screen, one colour for the step at hand, while ground and picture keep the app's colours. Look at the stills
-before anyone sees them. Take out what a reader would call busy; give character to one that looks like an office
-form. Lay the three 390 stills side by side: two with the same headline, or the same stack of headline, button and
+before anyone sees them. Take out what a reader would call busy; give character to a visitor screen that looks
+like an office form. Lay the three 390 stills side by side: two with the same headline, or the same stack of headline, button and
 list, are one concept, so redo one. At 390 the picture is whole, not cut off, and every mark on it has its word.
 
 ## 4. Show them and ask once

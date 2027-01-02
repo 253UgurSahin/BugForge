@@ -40,12 +40,12 @@ Also for this skill:
 
 | mode | starts from | phases (`*` may be skipped with the user's reason) |
 | --- | --- | --- |
-| clone | the URL of an app to rebuild | recon, compare*, plan, design, build, dashboard*, motion*, test, diff, brand, launch*, secure |
-| idea | an idea in the user's words | compare*, plan, design, build, dashboard*, motion*, test, brand, launch*, secure |
+| clone | the URL of an app to rebuild | recon, compare*, plan, design, build, dashboard*, motion*, test, diff, brand*, launch*, secure |
+| idea | an idea in the user's words | compare*, plan, design, build, dashboard*, motion*, test, brand*, launch*, secure |
 | improve | the user's own repo or folder | audit, inspect*, improve, test, secure |
 
 `gate.py status` names the skill of the next phase. secure is never skipped; launch when nobody outside will
-visit the app. Improve mode has no compare, design, dashboard or motion phase: `/forge-improve` offers
+visit the app, brand when it already has its name (a tool for the user's own business). Improve mode has no compare, design, dashboard or motion phase: `/forge-improve` offers
 the look and the findings as picks; `/forge-research` before it runs when the analysis calls for it.
 
 ## The gate
