@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quick first pass for risky code in PHP, Python and JavaScript/TypeScript files.
+"""Quick first pass for risky code in PHP, Python and JavaScript/TypeScript files and HTML templates.
 
 Flags patterns that often lead to security holes and says what, where, why and how to fix.
 This is a first pass, not a full scanner: it misses some problems and can flag safe code. For
@@ -21,11 +21,13 @@ import sys
 
 import _walk
 from _phpfixed import fixed_only
+from _pyfixed import fixed_query
 from _report import counted, grouped, places
 from _walk import SEVERITIES
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build",
-             ".next", ".nuxt", "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode"}
+             ".next", ".nuxt", "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode",
+             "forge-work"}
 FOOTER = "This is a first pass, not a full scanner. For a deeper scan, run semgrep if it is installed."
 
 # Building blocks and plain-language reasons that the rules below share.
@@ -124,6 +126,9 @@ PY_RULES = [
     rule("py-debug", "medium", r"^\s*DEBUG\s*=\s*True\b", "Debug mode on",
          "error pages show your settings and code to anyone",
          "read it from the environment and keep it off in production"),
+    rule("py-flask-debug", "medium", r"(?:\.run\s*\([\s\S]{0,200}?\bdebug|\bapp\.debug)\s*=\s*True\b", "Debug mode on",
+         "the Flask debugger shows your code and lets a visitor run their own on the server",
+         "read it from the environment and keep it off by default", file_has=r"\bflask\b", multiline=True),
     rule("py-allowed-hosts", "medium", r"\bALLOWED_HOSTS\s*\+?=.{0,200}?[\"']\*[\"']",
          "Any host name accepted", "attackers can make password-reset emails link to their site",
          "list your own domain names, such as ['example.com']"),
@@ -157,7 +162,12 @@ JS_RULES = [
 FIXED_SQL = {"rule": "php-raw-sql-fixed", "severity": "low", "title": "Raw database query put together from fixed parts",
              "why": "safe as long as those parts stay fixed: a value from outside in that place can rewrite the query",
              "fix": "check that each column or table name comes from a fixed list, and pass values with ?"}
-RULES = {"php": PHP_RULES, "python": PY_RULES, "js": JS_RULES}
+TEMPLATE_RULES = [  # Django, Jinja and Twig pages: Blade files are PHP
+    rule("template-raw", "medium", r"\{\{[^{}]*\|\s*(?:safe|raw)\b|\{%-?\s*autoescape\s+(?:false|off)\b",
+         "Template prints text without escaping", XSS,
+         "drop |safe, |raw or autoescape off; keep it only for HTML your own code built"),
+]
+RULES = {"php": PHP_RULES, "python": PY_RULES, "js": JS_RULES, "template": TEMPLATE_RULES}
 BLADE_COMMENT = re.compile(r"\{\{--.*?--\}\}", re.S)  # {{-- never shown --}}
 
 
@@ -189,6 +199,8 @@ def scan_text(text, language, where):
             if last is not None and reached.get(rule["info"]["rule"], -1) < index:
                 reached[rule["info"]["rule"]] = last
                 place = {"where": "%s:%d" % (where, index + 1), "file": where, "line": index + 1}
+                if rule["info"]["rule"] == "py-sql" and fixed_query(text, index + 1):
+                    continue
                 lower = rule["info"]["rule"] == "php-raw-sql" and fixed_only(lines, index)
                 findings.append(dict(FIXED_SQL if lower else rule["info"], **place))
     return findings
@@ -197,7 +209,7 @@ def scan_text(text, language, where):
 def scan_path(path):
     """Return (findings, stats) for a file or folder. stats: files_checked, files_skipped
     (binary or over 1 MB) and unreadable, each a list of (path, reason). Raises ValueError."""
-    return _walk.scan_path(path, scan_text, SKIP_DIRS, open)  # open as this script sees it
+    return _walk.scan_path(path, scan_text, SKIP_DIRS, open, templates=True)  # open as this script sees it
 
 
 def format_human(findings, summary):

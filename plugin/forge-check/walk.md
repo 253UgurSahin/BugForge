@@ -116,7 +116,9 @@ Improve mode, after the fix loop: update improve.md: "Tests after", and per fixe
 
 Two changes to the config at the top of `../forge-check/e2e.example.spec.ts`. The walk is a
 project of its own that exists only when `FORGE_ROUND` is set, so a run of the suite never opens
-the walk and never writes over walk.json or a round of shots:
+the walk and never writes over walk.json or a round of shots. Keep the example's `testDir: '.'`
+(in the app's own config too): `walk.spec.ts` is git-ignored, and without `testDir` Playwright skips
+it without a word:
 
 ```ts
 projects: [

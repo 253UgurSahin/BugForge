@@ -17,7 +17,7 @@ git at all: high. One with only public build values (VITE_..., NEXT_PUBLIC_...) 
 PRIVATE or PASSWORD, and so is a .env.production with no settings. Skipped: placeholders (changeme,
 ${DB_PASS}, App\\Rules\\Password), design tokens (var(--ok), --ok, #0b122080; text-muted for a *_TOKEN name),
 lines with forge:allow, SKIP_FOLDERS (.git, node_modules, vendor, build and cache folders, Laravel's
-bootstrap/cache), symlinks, binary files, files over 1 MB. Not checked: unquoted values, spaces, git history.
+bootstrap/cache, forge-work), symlinks, binary files, files over 1 MB. Not checked: unquoted values, spaces, git history.
 
 Exit codes: 0 nothing at or above --fail-on (default: high); 1 at least one finding at or above
 it; 2 bad usage, a missing path, or something under it could not be read (incomplete scan).
@@ -37,7 +37,7 @@ from _report import counted, grouped, in_test, places, print_report  # next to t
 SEVERITIES = ["critical", "high", "medium", "low"]  # most severe first
 MAX_BYTES = 1024 * 1024
 SKIP_FOLDERS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build", ".next", ".nuxt",
-                "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode", "bootstrap/cache"}
+                "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode", "bootstrap/cache", "forge-work"}
 Rule = collections.namedtuple("Rule", "severity title pattern why fix")
 
 # Keys with a fixed, recognisable shape. The whole match is the secret.

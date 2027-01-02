@@ -18,7 +18,7 @@ from _load import load, run_cp1252, symlink  # noqa: E402
 codecheck = load("forge-check", "codecheck")
 SCRIPT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugin", "forge-check", "codecheck.py")
 SPEC_SKIP_DIRS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build", ".next",
-                  ".nuxt", "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode"}
+                  ".nuxt", "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode", "forge-work"}
 
 # One or more risky lines per rule: (language, rule id, severity the spec asks for, line).
 RISKY = [
@@ -168,6 +168,18 @@ SAFE = [
     ("js", "const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;"),
     ("js", "if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') warn();"),
     ("js", "if (options.rejectUnauthorized === false) warn();"),
+]
+RISKY += [
+    ("python", "py-flask-debug", "medium", "from flask import Flask\napp.run(port=int(env.get('P')), debug=True)"),
+    ("python", "py-flask-debug", "medium", "from flask import Flask\napp.debug = True"),
+    ("template", "template-raw", "medium", "<td>{{ r.note|safe }}</td>"),
+    ("template", "template-raw", "medium", "{% autoescape off %}{{ body }}{% endautoescape %}"),
+    ("template", "template-raw", "medium", "<p>{{ post.body | raw }}</p>"),
+]
+SAFE += [
+    ("python", "from flask import Flask\napp.run(debug=os.environ.get('DEBUG') == '1')"),
+    ("python", "worker.run(debug=True)"),
+    ("template", "<td>{{ r.note }}</td> <p>stay safe | raw food</p>"),
 ]
 
 
@@ -670,6 +682,7 @@ class ConventionTests(unittest.TestCase):
         self.assertTrue(self.source.startswith("#!/usr/bin/env python3\n"))
         imports = sorted(line for line in self.source.splitlines() if line.startswith(("import ", "from ")))
         self.assertEqual(imports, ["from _phpfixed import fixed_only",  # _phpfixed.py, _report.py, _walk.py: next to it
+                                   "from _pyfixed import fixed_query",
                                    "from _report import counted, grouped, places",
                                    "from _walk import SEVERITIES", "import _walk",
                                    "import argparse", "import re", "import sys"])

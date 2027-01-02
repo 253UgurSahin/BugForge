@@ -224,6 +224,7 @@ async function measureLayout(page: Page) {
     const small_targets: { element: string; width: number; height: number }[] = [];
     const controls = Array.from(document.querySelectorAll<HTMLElement>(selector))
       .filter((element) => visible(element) && !(element as HTMLButtonElement).disabled).slice(0, 300);
+    const moved = new Map<Element, [number, number]>(); // scroll boxes, put back before the screenshot
     for (const element of controls) {
       const size = element.getBoundingClientRect();
       const inlineLink = element.tagName === 'A' && getComputedStyle(element).display === 'inline';
@@ -232,6 +233,9 @@ async function measureLayout(page: Page) {
         small_targets.push({ element: label(element), width: Math.round(size.width), height: Math.round(size.height) });
       }
       // Bring it to the middle of the screen and ask the browser what is on top at its centre.
+      for (let box = element.parentElement; box; box = box.parentElement) {
+        if (!moved.has(box)) moved.set(box, [box.scrollLeft, box.scrollTop]);
+      }
       element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' as ScrollBehavior });
       const box = element.getBoundingClientRect();
       const onTop = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
@@ -241,6 +245,7 @@ async function measureLayout(page: Page) {
         overlaps.push({ element: label(element), covered_by: label(other) });
       }
     }
+    moved.forEach(([left, top], box) => box.scrollTo({ left, top, behavior: 'instant' as ScrollBehavior }));
     window.scrollTo(0, 0);
 
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]')).map((anchor) => ({

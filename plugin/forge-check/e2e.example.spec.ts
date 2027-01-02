@@ -28,6 +28,7 @@
 //     if (!process.env.E2E_PASSWORD && env.SEED_PASSWORD) process.env.E2E_PASSWORD = env.SEED_PASSWORD; // forge's seed
 //   } catch { /* not there: the variables come from the shell, or the signed-in tests are skipped */ }
 //   export default defineConfig({
+//     testDir: '.', // without it Playwright skips every git-ignored spec, and walk.spec.ts is one: no walk
 //     workers: 1,
 //     use: {
 //       baseURL: process.env.FORGE_BASE_URL || 'http://localhost:8080',

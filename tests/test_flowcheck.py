@@ -440,8 +440,7 @@ class FolderTests(unittest.TestCase):
         files.update({"src/app.js": risky, "notes.txt": risky, "src/framework/ok.ts": risky, "views/a.vue": risky})
         make_tree(self.root, files)
         self.assertEqual(self.wheres(self.root), ["src/app.js:1", "src/framework/ok.ts:1", "views/a.vue:1"])
-        self.assertTrue(codecheck.SKIP_DIRS < flowcheck.SKIP_DIRS)  # codecheck's list, and forge-work
-        self.assertEqual(flowcheck.SKIP_DIRS - codecheck.SKIP_DIRS, {"forge-work"})
+        self.assertEqual(codecheck.SKIP_DIRS, flowcheck.SKIP_DIRS)  # both leave forge-work out
 
     def test_binary_and_big_files_are_listed_as_skipped(self):
         make_tree(self.root, {"image.js": b"\x89PNG\0\0jwt.decode(t)\n", "big.py": "x = 1\n" * 200000, "ok.js": "jwt.decode(t);\n"})
