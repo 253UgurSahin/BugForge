@@ -1,19 +1,16 @@
 ---
 name: forge-plan
 description: >-
-  Plans the app before any code is written. Chooses software and infrastructure
-  from what the app needs, after a buy-or-build check: a tested profile
-  (Laravel + MariaDB, Django + Postgres or MariaDB, Next.js + Postgres, or a
-  static site or SPA with Vite and nginx) or another stack, decides whether it
-  is a PWA, records the look level, and writes forge-work/plan.md: why this
-  stack, the screens and flows, the schema, every route, auth and roles,
-  payments, emails, background jobs, the parts that bite and the build
-  order, vertical slice first. Everything runs with the stack's own tools on
-  the user's machine or server, never on managed hosting. Use when the user says "plan the
-  app", "plan the clone", "which stack should I use", "Laravel, Django or
-  Next.js?", "design the database", "write the schema", "plan the API",
-  "make it a PWA", "plan de app", "welke stack", or after /forge-research
-  recon or /forge-research compare.
+  Plans the app before any code is written. Chooses language, software and
+  infrastructure from what the app needs and what runs on the user's machine
+  and server, after a buy-or-build check; an existing codebase keeps its own.
+  Writes one short forge-work/plan.md: what it costs, the stack, screens and
+  flows, data, actions and who may do them, auth, payments, the parts that
+  bite and the build order, vertical slice first. Use when the user says
+  "plan the app", "plan the clone", "which stack should I use", "Laravel,
+  Django or Next.js?", "design the database", "write the schema", "plan the
+  API", "make it a PWA", "plan de app", "welke stack", or after
+  /forge-research recon or /forge-research compare.
 ---
 
 # forge-plan
@@ -49,17 +46,16 @@ log each with why (Step 9). Stop only for two stacks that both fit, prices, and 
 
 ## Step 2: choose the software and infrastructure, then PWA, look, versions
 
-Write the needs first, each from study.md, the analysis or the user: maintainer, users and data, accounts, money,
-files, jobs, real time, search, offline, integrations, law, what they can run and pay for. Then:
+Name the needs first, from study.md, the analysis or the user: maintainer, users and data, accounts, money, files,
+jobs, offline, integrations, law, what they can run and pay for. Then:
 
-1. An existing codebase keeps its stack and hosting unless a need cannot be met; then it is the user's call.
-2. A new app: the four profiles of profiles.md are tried out, the default when they meet the needs. When
-   another stack or shape clearly fits better (CLI, worker, desktop, another framework): `Profile: other`.
-3. Framework, database, where it runs: compare two real options on the needs, pick one, say what would change it.
-   Check versions, limits and prices on the source's page now.
+1. An existing codebase keeps its language, stack and hosting unless a need cannot be met; then it is the user's call.
+2. A new app: run `python3 ../forge/envcheck.py` and pick as "How to pick a profile" in profiles.md says: what
+   fits the needs, runs here and where it will live, and the maintainer knows. Never assume Docker or Podman.
+3. Compare the two strongest options on those needs, pick one, say what would change it. Check versions, limits
+   and prices on the source's page now.
 4. As small as the needs allow: no queue, cache or service without a need that names it. Write the size (people,
-   records a year): one SQLite file is the option to beat. Money: compare the fee per
-   payment on two providers' own pages.
+   records a year): one SQLite file is the option to beat. Money: compare the fee per payment on two providers.
 
 Recommend with one line of why and go on; ask only what only the user knows. `Buy or build:` comes from
 study.md, else compare what exists now. A native app-store app is outside forge: offer a PWA.
@@ -82,9 +78,10 @@ recon's last ID. Idea mode: plan.md is the only list, and `/forge-design`, `/for
 test` work from it. Write every screen (S01, ...: route, purpose, key components, states) and every flow (F01,
 ...: the screens in order, happy-path clicks, edge cases), core loop first.
 
-## Step 4: the schema
+## Step 4: the data
 
-Turn recon's data model (idea mode: the data the screens show) into tables. For every table:
+Turn recon's data model (idea mode: the data the screens show) into tables, one line each under Data: the fields,
+what may be empty and what happens on delete. `/forge-build` writes the migrations from it. For every table:
 
 - an owner column (`user_id` or `team_id`) on everything a user owns. No accounts: the owner holds a
   random token, stored only as a hash (`edit_token_hash`) and compared in constant time
@@ -94,23 +91,21 @@ Turn recon's data model (idea mode: the data the screens show) into tables. For 
 - status fields limited to known values (check constraint or enum)
 - a random token column on anything shared by link; never rely on ids being hard to guess
 
-Write the first migration as SQL or in the profile's syntax. Then the rules the database enforces,
-not only the UI: no double booking, one active subscription per user, unique invoice numbers. Take
-each method from "Rules the database enforces" in profiles.md and write it down. On MariaDB a unique
-index on the start time is not enough: bookings of different lengths still overlap.
-
+Then the rules the database enforces, not only the UI: no double booking, one active subscription per user, unique
+invoice numbers. Take each method from "Rules the database enforces" in profiles.md and write it down.
 Static: no tables. Write what the browser keeps: storage key, versioned shape, limits checked on save and load.
 
-## Step 5: routes and API
+## Step 5: actions
 
-One row per page, form handler, API endpoint and webhook, grouped by flow, in the template's columns.
-"Who may call it" is never empty: name the role and whether it is limited to the caller's own rows.
+The screens table holds the pages. Under Actions: one row for everything that changes data, sends mail, serves a
+private file, runs on a schedule (UTC) or receives a webhook, with what happens on failure. "Who may" is never
+empty: name the role and whether it is limited to the caller's own rows.
 
-## Step 6: auth, payments, emails, jobs
+## Step 6: auth and payments
 
-- **Auth and roles**: the profile's auth. Ask who may create an account: anyone, only staff (then
-  no public sign-up) or nobody (no accounts). The roles, and the one function that answers "may this
-  user do this to this record?". Plan account deletion and data export. Log each answer.
+- **Auth and roles**: the profile's auth. Who may create an account: anyone, only staff (then no public
+  sign-up) or nobody. The roles, and the one function that answers "may this user do this to this record?".
+  Plan account deletion and data export.
 - **Payments**: ask these, and log each answer in the decisions log:
   0. Does the app take money at all? No: write None under Payments and skip 1 to 4.
   1. Who receives the money: the user's own business, or other businesses (salons, sellers,
@@ -125,11 +120,10 @@ One row per page, form handler, API endpoint and webhook, grouped by flow, in th
      from the iDEAL payment); otherwise take a deposit up front.
 
   Server profiles: Stripe Checkout in test mode. Static: Payment Links. `/forge-build` has the details.
-- **Emails** and **jobs**: each with its trigger or schedule (UTC) and what happens on failure.
 
 ## Step 7: the parts that bite
 
-Fill in every line of that section in the template, or "n/a" with the reason. Easy to miss:
+Only the ones this app has. Easy to miss:
 
 - Stripe sends events more than once and out of order: every handler is safe to run twice.
 - Holding a slot or stock while the customer is at their bank: a pending row with `hold_until`,
@@ -137,9 +131,9 @@ Fill in every line of that section in the template, or "n/a" with the reason. Ea
   `checkout.session.expired`, and an automatic refund when a payment lands after the release.
 - With `PWA: yes`: the caching rules and the payment return page from profiles.md's PWA section.
 
-**Walk it** first: each promise and step works in this stack (a static app sends no mail), with field (an
-index's too), role and route (also one that creates each thing listed; an owner's cancel refunds and mails);
-each change and duty in study.md has its screen, field or mail; years of records not only in a browser; deletes pass foreign keys; time limits have margin; nothing "to be chosen".
+**Walk it** before you show it: each promise and each duty in study.md has its screen, field, action and role, in
+this stack (a static app sends no mail); then walk the data with the awkward person (no e-mail address, two who share
+one, someone who cancels late, a deleted account): every one can be stored. Nothing "to be chosen".
 
 ## Step 8: build order
 
@@ -149,12 +143,12 @@ each change and duty in study.md has its screen, field or mail; years of records
 3. **Should-haves**, then **could-haves**, by area.
 4. **Fixes from compare**: the other C-ID rows, should before could.
 
-Each row goes in exactly one milestone. Each milestone names its screens (S-IDs), tables and routes.
+Each row goes in exactly one milestone; the slice names its screens (S-IDs), tables and actions.
 Rows with `clone` = skip go under "Not building" with the reason.
 
 ## Step 9: decisions log
 
-Every choice, the user's or yours, gets a row (date, decision, why, rejected): later skills read it, not ask.
+Every choice, the user's or yours, gets one row (what, why, instead of): the only place a reason is written.
 
 ## Output
 `forge-work/plan.md` with the `Profile:`, `PWA:` and `Look:` lines; in idea mode also rows in `forge-work/features.csv`.

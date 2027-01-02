@@ -8,16 +8,19 @@ versions django`, `composer show -a laravel/framework`.
 
 ## How to pick a profile
 
-Answer these from the request, the code and study.md; ask only what only the user knows:
+Pick what fits this app on this machine and where it will live, not a favourite. Ask only what only the user knows:
 
-1. Is there an existing codebase? Use the profile `python3 ../forge-check/detect.py .` names: forge
-   does not move an app to another stack. It names `none` (Rails, Flask, ...), or none of the four fits the needs:
-   `Profile: other`: the stack's own installer, and its own way to run, written in the README.
-2. Does whoever maintains it know PHP, Python or TypeScript already? Prefer that one.
-3. Does it need accounts, a database, payments or emails? If not: static.
-4. Should people install it on their phone or use it offline? Then `PWA: yes`. Offline, the server
-   profiles show an offline page; only a static app keeps working (PWA toggle, "Working offline").
-   A native app-store app is outside forge: offer a PWA instead.
+1. An existing codebase keeps its language and stack: the profile `python3 ../forge-check/detect.py .` names, or
+   `Profile: other` when it names `none` (Rails, Go, .NET, ...): that stack's own installer and way to run.
+2. `python3 ../forge/envcheck.py` says what runs here and what is missing per profile. Where it will run live
+   counts as much (a PHP-only web host, a VPS, a Windows PC in the shop): ask when unknown.
+3. The language whoever maintains it knows.
+4. Accounts, data, payments or emails? None: static. Install on a phone or offline: `PWA: yes` (server profiles
+   show an offline page; only a static app keeps working). A native app-store app is outside forge: offer a PWA.
+
+A profile that only lacks its database server runs with one SQLite file when one writer at a time is enough. Several
+fit: the one that needs the least to be installed. `Profile: other` when another language or shape clearly fits
+better (a CLI, a worker, a desktop tool).
 
 | kind of app | default | why |
 | --- | --- | --- |
@@ -28,7 +31,7 @@ Answer these from the request, the code and study.md; ask only what only the use
 | admin-heavy or data-heavy, or needs Python libraries (data, PDF, ML) | django | the admin and the Python ecosystem |
 | very interactive UI with a lot of client state, a React team | next | React on server and client in one app |
 
-No preference and no clear row: laravel. Write the reason in plan.md either way.
+The table is what each is good at, used when steps 1 to 3 leave a choice. Write the reason in the decisions log.
 
 ## Shared by all profiles
 

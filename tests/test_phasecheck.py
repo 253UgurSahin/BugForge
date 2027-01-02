@@ -725,19 +725,18 @@ class FindingTests(Checks):
                                 "placeholder(s) of ../forge-research/recon-map.md", "{{goal}}", "{{Entity}}",
                                 "{{high | medium | guess}}")
         self.assertIn("Write this app's own facts in their place", out)
-        plan = re.sub(r"(?m)^Profile: x$", "Profile: static", outside_code(template("forge-plan", "plan.md")))
-        write(self.root, "forge-work/plan.md", plan.replace("PWA: x", "PWA: no"))
-        out = self.assert_fails("plan", "forge-work/plan.md still has 4 placeholder(s) of ../forge-plan/plan.md",
-                                "{{Two or three lines", "{{Clone mode:", "{{F01 book an appointment",
-                                "{{the first migration")
+        flow = re.search(r"\{\{F01 book.*?\}\}", template("forge-plan", "plan.md"), re.S).group(0)
+        write(self.root, "forge-work/plan.md", PLAN + "\n```\n" + flow + "\n```\n")  # left inside a code block
+        out = self.assert_fails("plan", "forge-work/plan.md still has 1 placeholder(s) of ../forge-plan/plan.md",
+                                "{{F01 book an appointment")
         self.assertIn("plan.md says Profile: static", out)
 
     def test_n1_a_rewrapped_or_windows_placeholder_still_counts(self):
         self.finish("plan")
-        why = re.search(r"\{\{Two.*?\}\}", template("forge-plan", "plan.md"), re.S).group(0)
-        write(self.root, "forge-work/plan.md", PLAN.replace("## Why\n", "## Why\n" + " ".join(why.split()) + "\n"))
-        self.assert_fails("plan", "1 placeholder(s)", "{{Two or three lines")
-        write(self.root, "forge-work/plan.md", (PLAN + "\n" + why + "\n").replace("\n", "\r\n"))
+        you = re.search(r"\{\{The user's language.*?\}\}", template("forge-plan", "plan.md"), re.S).group(0)
+        write(self.root, "forge-work/plan.md", PLAN.replace("## For you\n", "## For you\n" + " ".join(you.split()) + "\n"))
+        self.assert_fails("plan", "1 placeholder(s)", "{{The user's language")
+        write(self.root, "forge-work/plan.md", (PLAN + "\n" + you + "\n").replace("\n", "\r\n"))
         self.assert_fails("plan", "1 placeholder(s)")
 
     def test_n1_braces_in_code_comments_and_templating_are_not_placeholders(self):
