@@ -4,16 +4,13 @@ package-lock.json (version 2 or 3), composer.json with composer.lock, requiremen
 patterns, pyproject.toml, poetry.lock, uv.lock, pdm.lock, and for names, versions and sources only ("Not
 read in full") yarn.lock, pnpm-lock.yaml, bun.lock and Pipfile.lock. Per file, with the package names: no
 lockfile, or one git ignores; versions with no upper limit; code from a git URL, a link or a local path;
-locked packages from another host than the official registry, with no integrity hash (npm), that run code
-on install, or with a GPL, AGPL, SSPL or no licence (not legal advice); a name one letter away from a
+locked packages from another host than the official registry, with no integrity hash (npm), that run code on install, or with a GPL, AGPL, SSPL or no licence (not legal advice); a name one letter away from a
 well-known package (a possible typosquat). bun.lockb or package-lock version 1 makes the check incomplete.
-forge:allow does not apply: note an accepted risk in security.md. Skips symlinks and node_modules, vendor,
-build, cache, test fixture (fixtures, testdata) and forge-work folders. --sbom FILE also writes the locked
+forge:allow does not apply: note an accepted risk in security.md. Skips symlinks and node_modules, vendor, build, cache, test fixture (fixtures, testdata) and forge-work folders. --sbom FILE also writes the locked
 packages as CycloneDX 1.5 JSON (never through a symlink), empty when the check is incomplete; same exit code.
 
-Usage: python3 supply.py PATH [--sbom FILE] [--json] [--fail-on critical|high|medium|low], for example
-    python3 supply.py . --sbom forge-work/sbom.json
-Exit codes: 0 nothing at or above --fail-on (default: high); 1 at least one finding at or above it;
+Usage: python3 supply.py PATH [--sbom FILE] [--json] [--fail-on critical|high|medium|low]
+Other languages' manifests are named as not read. Exit codes: 0 nothing at or above --fail-on (default: high); 1 at least one finding at or above it;
 2 PATH is not a folder, something could not be read (an incomplete check), or supply.json is broken.
 """
 
@@ -24,6 +21,7 @@ import os
 import re
 import sys
 from urllib.parse import quote
+from _report import other_manifests  # next to this script
 
 SEVERITIES = ["critical", "high", "medium", "low"]  # most severe first
 SKIP_DIRS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build", ".next", ".nuxt",
@@ -218,6 +216,8 @@ def check_path(root):
         parent = os.path.basename(os.path.abspath(folder))
         subfolders[:] = sorted(d for d in subfolders if d not in SKIP_DIRS and parent + "/" + d not in SKIP_DIRS)
         names = {name for name in files if not os.path.islink(os.path.join(folder, name))}
+        report["not_read"] += [{"file": shown(report, folder, name), "reason": reason}
+                               for name, reason in other_manifests(names)]
         try:
             if "package.json" in names:
                 check_npm(report, folder, names, any(folder.startswith(top + os.sep) for top in npm_locked))

@@ -37,6 +37,16 @@ Also for this skill:
 
 - **The level decides the depth.** test and secure go exactly as deep as the level on record: never
   less, never more (`../forge/rules.md` section 10). No level: choose it from the app, never ask.
+- **Leave as little behind as possible.** What forge writes for itself goes in `forge-work/` (write
+  `forge-work/.gitignore` with `*` when it is missing). A file in the project is the user's to keep: a fix,
+  and from test level 2 its tests. No `CLAUDE.md` line, config or helper script added for a check.
+- **Any way of running, any language.** `python3 ../forge/envcheck.py` says what this computer has. Containers
+  are optional: where a step says `docker compose`, a
+  Podman project uses `podman compose`, and a project without containers uses its own start and test
+  commands; never add containers to make a check work. A script that prints `NOT READ` did not look at
+  that code: copy the line under "Not checked", and use the language's own test and audit tools when they
+  are installed (`go test` and `govulncheck`, `cargo test` and `cargo audit`, `bundle exec rspec` and
+  `bundle audit`, `mvn test`, `dotnet test`), and semgrep.
 - **A fix the user cannot see has not happened.** When a fix changes what the user sees, show it on
   their own local address, with proof (`../forge/rules.md` section 9, and "Show the result" below).
 

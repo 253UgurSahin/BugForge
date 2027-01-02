@@ -44,7 +44,7 @@ DB_NAME = re.compile(r"(?i)^(?!\w*(?:PASS|PWD|SECRET|TOKEN|KEY|AUTH|CREDENTIAL|U
 BUILT_IN = re.compile(r"""["']((?:node|bun):sqlite)["']""")  # a database with no package to list
 CODE = (".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx")
 TEST_FILE = re.compile(r"(?:^|/)(?:tests?|__tests__|spec)/|\.(?:test|spec)\.[cm]?[jt]sx?$")
-COMPOSE = re.compile(r"(?:docker-)?compose(?:\.[\w-]+)?\.ya?ml$")
+COMPOSE = re.compile(r"(?:(?:docker|podman)-)?compose(?:\.[\w-]+)?\.ya?ml$")
 ENV_FILE = re.compile(r"(?m)^([ \t]*)env_file[ \t]*:(.*(?:\n\1[ \t]+\S.*)*)")  # the line and those below it
 UNSEEN = re.compile(r"<unknown: ([^>]+)>")
 ENVIRONMENT = re.compile(r"(?m)^[ \t-]*[\"']?(%s)[\"']?[ \t]*[:=][ \t]*[\"']?([^\"'\s#]*)" % "|".join(LARAVEL_KEYS))

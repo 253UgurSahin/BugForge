@@ -10,6 +10,9 @@ that long generated overviews add cost without helping agents find files, and th
 `/forge-map` writes a short index with "where to change what", one file per area opened only when needed, and the
 infrastructure. `codemap.py` owns the facts and marks a hand-written line `(check)` when its file changed.
 
+Since 2027-01-02 the map lives in `forge-work/map/`, out of git, and no `CLAUDE.md` line is added unless asked:
+the owner wants as little as possible added to a project.
+
 ## Consequences
 The index stays short, and the map says where it can no longer be trusted. Someone has to update those lines.
 

@@ -45,7 +45,7 @@ mid-run for more: what only the user can do goes into the checkpoint.
 
 | level | steps (each level includes the ones below it) | the gate asks for |
 | --- | --- | --- |
-| 1 Quick | 0, 1, 2 (no unit tests), 3 (the smoke spec), plaincheck.py (Step 4), 5, 6, 7 | nothing more |
+| 1 Quick | 0, 1, 2 (no unit tests), 3 (the smoke script), plaincheck.py (Step 4), 5, 6, 7 | nothing more |
 | 2 Basic | + unit tests, a spec per flow, 4 with the plain walk | nothing more |
 | 3 Standard | + edge and negative cases, the second user, the walk | `forge-work/test/walk.json` |
 | 4 Thorough | + edge.spec.ts, PWA, keyboard, round r2, shotcheck.py | `**/edge.spec.*`, `forge-work/test/shots/r1/*.png` and `r2/*.png` |
@@ -130,9 +130,11 @@ app that keeps its own theme, `FORGE_SCHEMES=light` for an app with one, nothing
 - the suite: `cd e2e && FORGE_BASE_URL=<Served address> npx playwright test --project=chromium`
 - the walk: `cd e2e && FORGE_BASE_URL=<Served address> [FORGE_INIT_SCRIPT=<file> | FORGE_SCHEMES=light] FORGE_ROUND=r1 npx playwright test --project=walk`
 
-- **Level 1, the smoke spec**: one file, `e2e/smoke.spec.ts`: the example's first test without its
-  `expectAccessible` line (the home page loads with no console error) and the main flow once. Run
-  it; it should take minutes, not an hour.
+- **Level 1, the smoke script**: one plain Playwright script, `forge-work/test/smoke.mjs`: the home page
+  loads with no console error, and the main flow once. Nothing is added to the project: no `e2e/`, no
+  dependency, no commit (Playwright as `../forge-design/review.md` section 1 installs it, next to the
+  script). It should take minutes, not an hour. A fix it leads to is committed as in Step 6, with the
+  script as its proof.
 - **Level 2 and up**: one spec per flow (`e2e/f01-sign-in.spec.ts`, ...), its happy path; level 3
   adds the plan's edge, negative and second-user cases.
 - **Level 3 and up, the walk**: copy `../forge-check/walk.example.spec.ts` to `e2e/walk.spec.ts`
@@ -149,7 +151,8 @@ The app's rate limits count every spec, all from one address; never loosen them 
 emails and names in every run (`Date.now()`); clear the counters between runs ("Rate limits" in
 walk.md). Commit the new tests before any fix: `python3 ../forge/gitguard.py` and `python3
 ../forge-check/secretscan.py .` must exit 0, then `git add` by name the specs, their config and
-lockfile, the ignore lines and the unit tests, and one commit `test: add end-to-end and unit tests`.
+lockfile, the ignore lines and the unit tests (`walk.spec.ts` is forge's own tool, not the user's test:
+name it in `e2e/.gitignore`), and one commit `test: add end-to-end and unit tests`.
 
 ## Step 4: the manual pass
 

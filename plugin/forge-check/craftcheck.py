@@ -2,19 +2,14 @@
 """Measure a codebase against the code-craft rules of craft.md: long functions, many arguments, flag
 arguments, deep nesting, long switch and if/else chains, classes with many methods, errors caught and
 ignored, duplicated code, commented-out code and chains of getters through other objects.
-
 Python is read with its own parser (ast); JavaScript, TypeScript, PHP, Java, C#, Go, Kotlin, Swift, C,
 C++ and Rust by braces and indentation, which is close but not exact: each finding names file and line,
 so read it before you report it. Limits, words and folders to skip are in craft.json next to this
 script. Generated, minified and library code, tests (unless --tests) and files over 1 MB are left out.
 It never prints file contents, only names, lines and numbers.
-
-Usage:
-    python3 craftcheck.py PATH [--json] [--fail-on medium] [--tests]
-
-Exit codes: 0 = nothing at or above --fail-on (default: high; craft findings are medium or low, so a
-scan passes unless you ask for --fail-on medium or low); 1 = a finding at or above it; 2 = PATH is not a
-folder, or craft.json is broken.
+Usage: python3 craftcheck.py PATH [--json] [--fail-on medium] [--tests]
+Exit codes: 0 = nothing at or above --fail-on (default: high; craft findings are medium or low, so a scan passes
+unless you ask for --fail-on medium or low); 1 = a finding at or above it; 2 = PATH is no folder or craft.json is broken.
 """
 
 import argparse
@@ -24,6 +19,9 @@ import json
 import os
 import re
 import sys
+
+from _craft import FRAMEWORK_COPIES, markup_lines  # both next to this script
+from _report import count_other, not_read_line
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEVERITIES = ["critical", "high", "medium", "low"]
@@ -36,7 +34,7 @@ KEYWORDS = {"if", "for", "while", "switch", "catch", "return", "new", "else", "d
 FUNC_STARTS = [re.compile(pattern) for pattern in (
     r"\bfunction\s*\*?\s*&?\s*([A-Za-z_$][\w$]*)\s*\(",
     r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*(?::[^=]+)?=>|[A-Za-z_$][\w$]*\s*=>)",
-    r"\bfunc\s*(?:\([^)]*\)\s*)?([A-Za-z_]\w*)\s*\(", r"\bfun\s+(?:<[^>]*>\s*)?([A-Za-z_]\w*)\s*\(", r"\bfn\s+([A-Za-z_]\w*)",
+    r"\bfunc\b\s*(?:\([^)]*\)\s*)?([A-Za-z_]\w*)\s*\(", r"\bfun\s+(?:<[^>]*>\s*)?([A-Za-z_]\w*)\s*\(", r"\bfn\s+([A-Za-z_]\w*)",
     r"^\s*(?:(?:public|private|protected|internal|static|final|abstract|async|override|virtual|export|default|"
     r"readonly|synchronized|unsafe|extern|inline)\s+)*(?:[\w<>\[\],.?*&]+\s+)?([A-Za-z_$][\w$]*)\s*"
     r"\((?:[^;()]|\([^()]*\))*(?:\)\s*(?::\s*[\w<>\[\],.?| ]+)?\s*(?:throws [\w., ]+)?\{\s*$|[(,]\s*$)")]
@@ -142,7 +140,7 @@ def brace_depths(text):
         i += 1
     return depths + [depth]
 
-def brace_units(text):
+def brace_units(text, markup=frozenset()):
     """(functions, classes, empty catch lines) of a brace language, found line by line."""
     lines, depths = text.split("\n"), brace_depths(text)
     functions, classes = [], []
@@ -165,7 +163,7 @@ def brace_units(text):
         inside = head[head.find("(") + 1:head.rfind(")")] if "(" in head and ")" in head else ""
         params = [p for p in re.split(r",(?![^<(\[{]*[>)\]}])", inside) if p.strip() and p.strip() not in ("this", "self", "&self")]
         body = range(opened, end + 1)
-        functions.append({"name": name, "line": number, "lines": end - number + 1, "params": len(params),
+        functions.append({"name": name, "line": number, "lines": end - number + 1 - len(markup.intersection(range(number, end + 1))), "params": len(params),
                           "flag": any(FLAG.search(p) for p in params),
                           "nesting": max([depths[n] - base for n in body if CONTROL.match(lines[n - 1])] + [0]),
                           "branches": sum(bool(BRANCH.match(lines[n - 1])) for n in body)})
@@ -222,7 +220,8 @@ def check(root, rules, tests=False):
 
     for rel, language, text in sources(root, rules, tests):
         files.append((rel, text))
-        functions, classes, empties = python_units(text) if language == "python" else brace_units(text)
+        markup = markup_lines(text) if rel.endswith((".jsx", ".tsx")) else frozenset()
+        functions, classes, empties = python_units(text) if language == "python" else brace_units(text, markup)
         counted += functions
         for f in functions:
             where = "%s:%d %s" % (rel, f["line"], f["name"])
@@ -242,7 +241,8 @@ def check(root, rules, tests=False):
         runs, chains = line_rules(text.split("\n"), limits)
         hits["commented_code"] += [("low", "%s:%d" % (rel, n), 0) for n in runs]
         hits["train_wreck"] += [("low", "%s:%d" % (rel, n), 0) for n in chains]
-    hits["duplicate"] = [("medium", "%s and %s" % pair, 0) for pair in duplicates(files, limits["duplicate_lines"])]
+    own = [(rel, text) for rel, text in files if not FRAMEWORK_COPIES.search(rel)]
+    hits["duplicate"] = [("medium", "%s and %s" % pair, 0) for pair in duplicates(own, limits["duplicate_lines"])]
     findings = []
     for rule, entries in hits.items():
         if entries:
@@ -274,6 +274,8 @@ def main(argv=None):
         print("error: %s" % error, file=sys.stderr)
         return 2
     findings, summary = check(args.path, rules, args.tests)
+    others = count_other(args.path, rules["skip_folders"], rules["languages"])
+    summary.update({"other_languages": others} if others else {})
     failed = any(SEVERITIES.index(f["severity"]) <= SEVERITIES.index(args.fail_on) for f in findings)
     summary.update(fail_on=args.fail_on, failed=failed)
     if args.json:
@@ -289,6 +291,8 @@ def main(argv=None):
                 print("       - %s" % where)
             if f["count"] > 5:
                 print("       and %d more (--json lists up to 50)" % (f["count"] - 5))
+        if others:
+            print("\n" + not_read_line(others))
         print("\n%d finding(s). Rules and sources: ../forge-check/craft.md" % len(findings))
     return 1 if failed else 0
 

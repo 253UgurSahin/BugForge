@@ -23,7 +23,7 @@ import subprocess
 import sys
 import tempfile
 
-from _report import print_report  # next to this script: a reader may stop early
+from _report import other_manifests, print_report  # next to this script
 from textwrap import shorten
 
 SEVERITIES = ["critical", "high", "medium", "low"]  # most severe first
@@ -228,6 +228,8 @@ def check_path(path):
         subfolders[:] = sorted(name for name in subfolders if name not in SKIP_FOLDERS
                                and parent + "/" + name not in SKIP_FOLDERS)
         names = sorted(n for n in names if not os.path.islink(os.path.join(folder, n)))
+        not_checked += [{"file": os.path.normpath(os.path.join(folder, name)), "reason": reason}
+                        for name, reason in other_manifests(names)]
         for job in plan_checks(folder, names):
             ok, found, reasons = run_check(job, folder)
             where = os.path.normpath(os.path.join(folder, job["file"]))

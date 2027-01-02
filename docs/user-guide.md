@@ -31,7 +31,7 @@ security check always waits for your answer.
 
 ## Get a map of your code
 
-Type `/forge-map`. Claude writes `docs/map/MAP.md`: what the app is, which file to open for which change, and
+Type `/forge-map`. Claude writes `forge-work/map/MAP.md`, which stays out of your git,: what the app is, which file to open for which change, and
 what runs where. Read it instead of the code. Claude uses it when it does not know where to start.
 
 ## Check an app
@@ -46,9 +46,9 @@ Type `/forge-check` and say what you need:
 
 ## Document an app
 
-Type `/forge-docs`. Claude writes a README, the architecture with diagrams, a glossary, the decisions
-behind the code and a guide for the people who use the app. Where only you know the answer, Claude
-marks it with `TO-FILL` and asks you at the end.
+Type `/forge-docs`. Claude writes a README and one architecture page with diagrams. Ask for more when
+you need it: the API, a glossary, the decisions behind the code, or a guide for the people who use the
+app. Where only you know the answer, Claude marks it with `TO-FILL` and asks you at the end.
 
 ## Where your files are
 

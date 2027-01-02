@@ -10,7 +10,7 @@ import json
 import os
 import sys
 
-from _report import print_report
+from _report import OTHER_CODE, in_test, not_read_line, print_report
 
 SEVERITIES = ["critical", "high", "medium", "low"]  # most severe first
 MAX_BYTES = 1024 * 1024  # bigger files are not checked
@@ -30,10 +30,10 @@ def shown_path(full, folder):
     return os.fsencode(folder if shown == "." else shown).decode("utf-8", errors="backslashreplace")
 
 
-def files_under(folder, unreadable, skip_dirs):
+def files_under(folder, unreadable, skip_dirs, others=None):
     """Yield (full path, path shown in the report) for each file of a known type under folder, outside the
     folders in SKIP_DIRS (a name, or parent/name). A folder that cannot be opened (the folder itself too) goes on
-    the unreadable list."""
+    the unreadable list. OTHERS (a dict) counts the code of languages these scripts do not read."""
     def cannot_open(error):  # os.walk calls this for a folder it cannot list
         unreadable.append((shown_path(error.filename or folder, folder), error.strerror or "error"))
     for parent, dirs, files in os.walk(folder, onerror=cannot_open):
@@ -41,6 +41,9 @@ def files_under(folder, unreadable, skip_dirs):
         dirs[:] = sorted(d for d in dirs if d not in skip_dirs and here + "/" + d not in skip_dirs)
         for name in sorted(files):  # os.walk skips symlinked folders; we skip symlinked files
             full = os.path.join(parent, name)
+            other = OTHER_CODE.get(os.path.splitext(name)[1].lower())
+            if other and others is not None:
+                others[other] = others.get(other, 0) + 1
             if language_of(name) and os.path.isfile(full) and not os.path.islink(full):
                 yield full, shown_path(full, folder)
 
@@ -54,9 +57,9 @@ def scan_path(path, scan_text, skip_dirs, opener=open):
         raise ValueError("%s does not exist, or is not a file or folder" % path)
     if is_file and not language_of(path):
         raise ValueError("%s is not a PHP, Python or JS/TS file" % path)
-    findings, checked, skipped, unreadable = [], 0, [], []
+    findings, checked, skipped, unreadable, others = [], 0, [], [], {}
     shown_file = os.fsencode(path).decode("utf-8", errors="backslashreplace")
-    for full, shown in [(path, shown_file)] if is_file else files_under(path, unreadable, skip_dirs):
+    for full, shown in [(path, shown_file)] if is_file else files_under(path, unreadable, skip_dirs, others):
         try:
             with opener(full, "rb") as handle:
                 data = handle.read(MAX_BYTES + 1)
@@ -66,11 +69,13 @@ def scan_path(path, scan_text, skip_dirs, opener=open):
         if len(data) > MAX_BYTES or b"\0" in data[:8192]:
             skipped.append(shown)
             continue
-        findings += scan_text(data.decode("utf-8", errors="replace"), language_of(full), shown)
+        found = scan_text(data.decode("utf-8", errors="replace"), language_of(full), shown)
+        findings += found if is_file else in_test(found, shown)
         checked += 1
     if is_file and skipped:
         raise ValueError("%s is a binary file or over 1 MB, so it cannot be checked" % path)
-    return findings, {"files_checked": checked, "files_skipped": skipped, "unreadable": sorted(unreadable)}
+    stats = {"files_checked": checked, "files_skipped": skipped, "unreadable": sorted(unreadable)}
+    return findings, dict(stats, other_languages=others) if others else stats
 
 
 def run(scan_path, args, footer, format_human):
@@ -102,6 +107,8 @@ def result_lines(summary):
     elif total:
         result = "%d %s: %s." % (total, "finding" if total == 1 else "findings", counts)
     lines = [result, "Files checked: %d (PHP, Python, JS/TS)." % checked]
+    if summary.get("other_languages"):
+        lines.append(not_read_line(summary["other_languages"]) + " (semgrep reads most languages)")
     if summary["files_skipped"]:
         lines.append("Skipped (binary or over 1 MB): " + ", ".join(summary["files_skipped"]))
     if summary["unreadable"]:

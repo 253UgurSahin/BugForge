@@ -90,7 +90,7 @@
     "Jenkins": "Jenkinsfile",
     "Azure Pipelines": "azure-pipelines.y*ml"
   },
-  "container_files": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "Containerfile", "docker-compose.y*ml", "docker-compose.*.y*ml", "compose.y*ml", "compose.*.y*ml"],
+  "container_files": ["Dockerfile", "Dockerfile.*", "*.Dockerfile", "Containerfile", "docker-compose.y*ml", "docker-compose.*.y*ml", "compose.y*ml", "compose.*.y*ml", "podman-compose.y*ml"],
   "python_manifests": ["requirements*.txt", "requirements/*.txt", "pyproject.toml", "Pipfile"],
   "database_files": [".env.example", ".env.sample", "env.example", "settings.py", "*settings/*.py", "schema.prisma"],
   "package_managers": {"package-lock.json": "npm", "npm-shrinkwrap.json": "npm", "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn",

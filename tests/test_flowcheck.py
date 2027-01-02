@@ -617,7 +617,8 @@ class ConventionTests(unittest.TestCase):
             self.assertIn(words, flowcheck.__doc__)
         self.assertLessEqual(len(self.source.splitlines()), 300)
         imports = sorted(line for line in self.source.splitlines() if line.startswith(("import ", "from ")))
-        self.assertEqual(imports, ["from _walk import SEVERITIES", "import _walk",  # _walk.py: next to it
+        self.assertEqual(imports, ["from _report import counted, grouped, places",
+                                   "from _walk import SEVERITIES", "import _walk",  # _walk.py: next to it
                                    "import argparse", "import json", "import os", "import re", "import sys"])
 
     def test_python_3_9_and_docstrings(self):

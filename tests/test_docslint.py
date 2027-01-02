@@ -95,7 +95,7 @@ class LintTests(Project):
         self.assertEqual(found["missing_part"]["severity"], "high")
         self.assertIn("docs/architecture.md: ## Main flows", found["missing_heading"]["where"])
         self.assertNotIn("docs/architecture.md: ## Context", found["missing_heading"]["where"])
-        self.assertEqual(found["missing_diagram"]["count"], 3)
+        self.assertEqual(found["missing_diagram"]["count"], 2)  # flowchart, sequenceDiagram
 
     def test_mermaid_blocks(self):
         self.write("README.md", "# X\n\n{f}mermaid\nclasDiagram\n  A --> B\n{f}\n\n{f}mermaid\n%% only a comment\n{f}\n\n"
@@ -160,8 +160,9 @@ class CommandLineTests(Project):
         self.assertEqual((code, err), (0, ""), "TO-FILL is low: it passes the default --fail-on medium")
         self.assertEqual(json.loads(out)["summary"]["to_fill"], 1)
         self.assertEqual(run_cp1252(SCRIPT, self.root, "--fail-on", "low")[0], 1)
-        os.remove(os.path.join(self.root, "docs", "api.md"))
+        os.remove(os.path.join(self.root, "docs", "architecture.md"))
         self.assertEqual(run_cp1252(SCRIPT, self.root)[0], 1)
+        self.write("README.md", "# Shop\n")  # its link went with the file
         self.assertEqual(run_cp1252(SCRIPT, self.root, "--parts", "readme,glossary")[0], 0)
 
     def test_bad_usage_is_exit_2_and_no_secret_is_printed(self):
