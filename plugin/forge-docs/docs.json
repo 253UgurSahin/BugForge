@@ -4,15 +4,15 @@
     "readme": {"file": "README.md", "headings": [], "diagrams": []},
     "architecture": {
       "file": "docs/architecture.md",
-      "headings": ["Context", "Logical view", "Domain model", "Main flows", "Deployment view", "Decisions"],
-      "diagrams": ["flowchart", "classDiagram", "sequenceDiagram"]
+      "headings": ["Context", "Logical view", "Main flows"],
+      "diagrams": ["flowchart", "sequenceDiagram"]
     },
     "api": {"file": "docs/api.md", "headings": [], "diagrams": []},
     "glossary": {"file": "docs/glossary.md", "headings": [], "diagrams": []},
     "decisions": {"file": "docs/decisions", "headings": ["Context", "Decision", "Consequences"], "diagrams": []},
     "guide": {"file": ["docs/user-guide.md", "docs/handleiding.md"], "headings": [], "diagrams": []}
   },
-  "default_parts": ["readme", "architecture", "api", "glossary", "decisions", "guide"],
+  "default_parts": ["readme", "architecture"],
   "mermaid_kinds": ["flowchart", "graph", "sequenceDiagram", "classDiagram", "erDiagram", "stateDiagram",
                     "stateDiagram-v2", "journey", "gantt", "pie", "mindmap", "timeline", "C4Context",
                     "C4Container", "C4Component", "C4Dynamic", "C4Deployment", "requirementDiagram",
