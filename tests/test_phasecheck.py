@@ -261,7 +261,6 @@ PASSING = {
                              for name in ("index.html", "a/index.html", "b/index.html", "c/index.html")]),
     "build": lambda root: (write(root, "forge-work/build-log.md", BUILD_LOG), build_leftovers(root),
                            write(root, "forge-work/features.csv", FEATURES), write(root, "forge-work/levels.json", LEVELS),
-                           write(root, "forge-work/security.md", SECURITY),  # forge-build build Step 7 runs forge-check secure
                            shown(root, "forge-work/design/shots"),  # Steps 1 and 7: the shots before and after
                            write(root, "forge-work/design/review.md", REVIEW)),  # Step 7.4: the look review
     "dashboard": lambda root: (write(root, "forge-work/dashboard.md", DASHBOARD), write(root, "forge-work/levels.json", LEVELS),
@@ -806,10 +805,8 @@ class FindingTests(Checks):
         self.finish("build")
         write(self.root, "forge-work/build-log.md", "# Build log\n")
         self.remove("README.md")
-        self.remove("forge-work/security.md")
         self.assert_fails("build", "forge-work/build-log.md has no table with the columns status and what",
-                          "README.md is missing", "forge-work/security.md is missing",
-                          "why: forge-build build, Step 7: /forge-check secure has run")
+                          "README.md is missing")
         write(self.root, "forge-work/build-log.md", BUILD_LOG.split("| S01")[0])
         self.assert_fails("build", "build-log.md has no table with the columns status and what and a row")
 

@@ -87,8 +87,6 @@
     {"check": ["tool", "forge/lookcheck.py", "judged", "forge-work/design/review.md", "forge-work/design/shots/after"],
      "modes": ["clone", "idea"],
      "why": "forge-build build, Step 7.3: after shots of every screen into forge-work/design/shots/after; Step 7.4: then the look review on every screen, rounds numbered on from the slice's (Step 3.2), in forge-work/design/review.md"},
-    {"check": ["line", "forge-work/security.md", "Verdict", "PASS"],
-     "why": "forge-build build, Step 7: /forge-check secure has run with no critical or high finding open"},
     {"check": ["run", "forge-build/copycheck.py"], "modes": ["clone"], "when": "forge-work/original-text/",
      "why": "forge-build build, Step 7: copycheck.py exits 0 (clone mode); Clean room and your own words: rewrite each run of 6+ words the project's files share with the original's text, or with the user's OK add it to forge-work/copy-allow.txt"}
   ],

@@ -115,6 +115,9 @@ or `manual`. What goes in, per level:
 
 ## Step 3: end to end with Playwright
 
+Browser tests, the walk and the probes write records. The server they run against uses a database of
+their own (its name or address from an environment variable), seeded there, never the one the user works in.
+
 Improve mode, and the app already has Playwright (a `playwright.config.*`): add the specs to its
 setup and use its command. Otherwise the specs go in `e2e/`, set up as the top of
 `../forge-check/e2e.example.spec.ts` says, with the changes of "The e2e config" in walk.md (the

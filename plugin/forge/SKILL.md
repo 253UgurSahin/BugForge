@@ -86,7 +86,7 @@ Tell the user, in their language, in at most 12 lines: the three things that mat
 the steps in order, each with why and how deep (your picks, `../forge/levels.md` "Choosing the level"); what
 you leave out and why (a `*` phase that adds nothing here, not run for completeness). Then one
 question: "Go? I then run it all and stop only where the choice is yours; say 'step by step' to check each step."
-
+A request that already said "doe alles zelf" or "run it all" is the go: show the flow and start.
 Never ask for levels, stack or style here: you propose them, the user corrects what they care about.
 
 ## Step 3: start
@@ -160,6 +160,6 @@ domain, and `forge-work/map/` (forge-map). Everything else comes from the phases
 
 ## The end
 
-All phases done: at most 5 plain lines: what they have now and how to open it; what is left (open bugs, could-haves,
-`TO-FILL` lines, "For you"); and that shipping is their step (server, merging, pushing, live keys). Later changes:
+All phases done: delete the `node_modules` folders under `forge-work/`. Then at most 5 plain lines: what they
+have now and how to open it; what is left (open bugs, could-haves, `TO-FILL` lines, "For you"); and that shipping is their step (server, merging, pushing, live keys). Later changes:
 `init --mode improve --force` in the project root, after the user's go.

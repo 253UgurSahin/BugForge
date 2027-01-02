@@ -20,7 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # so `-m unittest tests.x` works too
 from _load import ROOT, load, symlink  # noqa: E402
-from test_phasecheck import HAS_GIT, OLD, PASSING, levels, read, write  # noqa: E402
+from test_phasecheck import HAS_GIT, OLD, PASSING, SECURITY, levels, read, write  # noqa: E402
 
 gate = load("forge", "gate")
 phasecheck = load("forge", "phasecheck")
@@ -402,7 +402,8 @@ class FreshReportTests(Project):
 
     def test_the_build_report_is_not_the_secure_phase(self):
         self.gate("init", "--mode", "idea")
-        self.approve("compare", "plan", "design", "build")  # forge-build build runs forge-check secure at its end
+        self.approve("compare", "plan", "design", "build")
+        write(self.root, "forge-work/security.md", SECURITY)  # forge-check secure was run on its own, right after build
         self.age("forge-work/security.md")  # so this report is from then, before test, brand and launch
         self.approve("dashboard", "motion", "test", "brand", "launch")
         code, out, _ = self.gate("done", "secure", "--approved", "go")
