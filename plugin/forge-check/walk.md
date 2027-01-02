@@ -114,6 +114,16 @@ the tests migrate it and refuse a name without `_test`. Another app: its own tes
 Improve mode, after the fix loop: update improve.md: "Tests after", and per fixed bug a line under
 "Found on the way": `B001 fixed in d8a76ff, see bugs.md`.
 
+## Where the tests live
+
+`e2e/` in these files is the test folder. A JavaScript app (a `package.json` at its root and no
+`composer.json`, `manage.py`, `requirements*.txt`, `pyproject.toml`, `Gemfile` or `go.mod`) has it
+at `e2e/`. Any other app gets no Node project in its code: its test folder is `forge-work/e2e/`, so
+read every `e2e/` as that. git ignores it there (`forge-work/.gitignore`), so nothing of it is
+committed and no `.gitignore` or `.dockerignore` line is needed. What the project keeps is the tests
+in its own runner (pytest, PHPUnit): write each fix's test there where it can hold it. An `e2e/` or
+a Playwright setup the app already has stays the place.
+
 ## The e2e config
 
 Two changes to the config at the top of `../forge-check/e2e.example.spec.ts`. The walk is a

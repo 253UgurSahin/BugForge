@@ -6,7 +6,8 @@
 // (F01-N1) come from forge-work/test-plan.md. It works for every profile: it only talks to the app
 // over HTTP.
 //
-// Set up e2e/ once, from the project root:
+// Set up e2e/ once, from the project root (an app that is not JavaScript: forge-work/e2e/ instead, and
+// none of the ignore lines below; walk.md, "Where the tests live"):
 //   mkdir -p e2e && cd e2e && npm init -y && npm pkg set scripts.test="playwright test"
 //   npm i -D -E @playwright/test @axe-core/playwright && npx playwright install chromium
 // Keep it out of the app: e2e/ in .dockerignore; e2e/node_modules/, e2e/test-results/,
@@ -21,9 +22,11 @@
 // an app documents), so no command and no chat ever carries one (Node 20.12 or newer):
 //   import { defineConfig } from '@playwright/test';
 //   import { readFileSync } from 'node:fs';
+//   import { basename, resolve } from 'node:path';
 //   import { parseEnv } from 'node:util';
-//   for (const file of ['../.env', '../forge-work/test/e2e.env']) try { // E2E_ lines only; the shell's win
-//     const env = parseEnv(readFileSync(file, 'utf8'));
+//   const ROOT = basename(resolve('..')) === 'forge-work' ? '../..' : '..'; // the project, from this folder
+//   for (const file of ['.env', 'forge-work/test/e2e.env']) try { // E2E_ lines only; the shell's win
+//     const env = parseEnv(readFileSync(`${ROOT}/${file}`, 'utf8'));
 //     for (const [k, v] of Object.entries(env)) if (k.startsWith('E2E_') && !process.env[k]) process.env[k] = v;
 //     if (!process.env.E2E_PASSWORD && env.SEED_PASSWORD) process.env.E2E_PASSWORD = env.SEED_PASSWORD; // forge's seed
 //   } catch { /* not there: the variables come from the shell, or the signed-in tests are skipped */ }

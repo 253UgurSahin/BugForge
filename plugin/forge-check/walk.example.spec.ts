@@ -57,9 +57,10 @@ import * as path from 'path';
 
 const BASE_URL = process.env.FORGE_BASE_URL || 'http://localhost:8080';
 const ROUND = (process.env.FORGE_ROUND || 'current').replace(/[^\w-]/g, '-');
-// forge-work/ is in the project root: one folder up when this runs from e2e/.
+// forge-work/ is in the project root: one folder up from e2e/, or the parent of forge-work/e2e/.
 const WORK = process.env.FORGE_WORK
-  || [path.resolve('forge-work'), path.resolve('..', 'forge-work')].find((dir) => fs.existsSync(dir))
+  || [path.resolve('..'), path.resolve('forge-work'), path.resolve('..', 'forge-work')]
+    .find((dir) => path.basename(dir) === 'forge-work' && fs.existsSync(dir))
   || path.resolve('..', 'forge-work');
 const ROUTES_FILE = path.join(WORK, 'test', 'routes.json');
 const WALK_FILE = path.join(WORK, 'test', 'walk.json');
@@ -69,9 +70,10 @@ const AUTH_DIR = process.env.FORGE_AUTH_DIR || '.auth'; // where the setup proje
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }];
 const SCHEMES = (['light', 'dark'] as const).filter((scheme) =>
   (process.env.FORGE_SCHEMES || 'light,dark').split(',').map((name) => name.trim()).includes(scheme));
-// FORGE_INIT_SCRIPT, from e2e/ or the project root: it runs in every page before the app's own scripts.
+// FORGE_INIT_SCRIPT, from the test folder or the project root: it runs in every page before the app's own scripts.
 const INIT_SCRIPT = process.env.FORGE_INIT_SCRIPT ? [path.resolve(process.env.FORGE_INIT_SCRIPT),
-  path.resolve('..', process.env.FORGE_INIT_SCRIPT)].find((file) => fs.existsSync(file)) : undefined;
+  path.resolve('..', process.env.FORGE_INIT_SCRIPT), path.resolve('..', '..', process.env.FORGE_INIT_SCRIPT)]
+  .find((file) => fs.existsSync(file)) : undefined;
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ASSETS = ['script', 'stylesheet', 'image', 'font'];
 const CAP = 25; // at most this many entries of one kind per page, so walk.json stays small

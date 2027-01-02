@@ -5,7 +5,8 @@ and `../forge/rules.md` (sections 9 and 10). Read rules.md once per session; `..
 only when what level.py prints is unclear. Detail is in `../forge-check/walk.md`.
 
 Reads the flows in `forge-work/recon.md` (idea mode: plan.md; improve mode: the app and improve.md).
-Writes `forge-work/test-plan.md` and `bugs.md`, specs in `e2e/`, unit tests next to the code, the
+Writes `forge-work/test-plan.md` and `bugs.md`, specs in `e2e/` (not a JavaScript app: `forge-work/e2e/`,
+walk.md "Where the tests live"; every `e2e/` below means that folder), unit tests next to the code, the
 walk's record and screenshots in `forge-work/test/`. Run on its own in the user's app (no
 `forge-work/state.json`, as with "test mijn app" in their folder): treat it as improve mode without
 improve.md. List the flows yourself (Step 1), use the app as it already runs ("An app that already
@@ -158,7 +159,8 @@ emails and names in every run (`Date.now()`); clear the counters between runs ("
 walk.md). Commit the new tests before any fix: `python3 ../forge/gitguard.py` and `python3
 ../forge-check/secretscan.py .` must exit 0, then `git add` by name the specs, their config and
 lockfile, the ignore lines and the unit tests (`walk.spec.ts` is forge's own tool, not the user's test:
-name it in `e2e/.gitignore`), and one commit `test: add end-to-end and unit tests`.
+name it in `e2e/.gitignore`), and one commit `test: add end-to-end and unit tests`. In `forge-work/e2e/`
+only the unit tests are committed.
 
 ## Step 4: the manual pass
 
