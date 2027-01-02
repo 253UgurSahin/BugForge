@@ -9,8 +9,8 @@
 It is a heuristic, not a data-flow engine: it follows one variable name (and one copy of it) inside one
 function, or 40 lines, of one file. A cast, a file-name or allow-list check on the way, or a validator
 call in the function, clears the value. It misses input that travels through other functions, files or
-templates, and it can flag safe code: read each finding as "check that ...". A Laravel handler whose routes
-(routes/*.php) all ask for a permission is reported as low. The rules are in flows.json,
+templates, and it can flag safe code: read each finding as "check that ...". A Laravel method that is only
+reached through routes (routes/*.php) that ask for a permission is reported as low. The rules are in flows.json,
 next to this script. Lines containing forge:allow are not checked (for a handler: its first line too);
 a line is read up to 2,000 characters. Walks like codecheck.py: no symlinks, node_modules, vendor, build,
 cache or forge-work folders; big or binary files are listed as skipped; anything that cannot be read

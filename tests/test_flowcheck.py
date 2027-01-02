@@ -612,10 +612,11 @@ class RouteGuardTests(unittest.TestCase):
     HEAD = PHP + "use App\\Http\\Controllers\\OrderController;\n"
     SHOW = "Route::get('/orders/{id}', [OrderController::class, 'show'])"
 
-    def severity(self, routes, controller=None):
+    def severity(self, routes, controller=None, extra=None):
         with tempfile.TemporaryDirectory() as root:
-            for name, text in (("app/Http/Controllers/OrderController.php", controller or self.CONTROLLER),
-                               ("routes/web.php", self.HEAD + routes)):
+            files = {"app/Http/Controllers/OrderController.php": controller or self.CONTROLLER,
+                     "routes/web.php": self.HEAD + routes}
+            for name, text in dict(files, **extra or {}).items():
                 os.makedirs(os.path.join(root, os.path.dirname(name)), exist_ok=True)
                 with open(os.path.join(root, name), "w", encoding="utf-8") as handle:
                     handle.write(text)
@@ -649,6 +650,33 @@ class RouteGuardTests(unittest.TestCase):
                        "Route::resource('orders', OrderController::class)->except(['show']);\n});",
                        ""):  # no route found at all
             self.assertEqual(self.severity(routes), "high", routes)
+
+    def test_a_helper_is_low_only_when_every_caller_is_behind_a_permission(self):
+        get = "return Order::findOrFail($id);"
+        helper = (PHP + "namespace App\\Http\\Controllers;\n\nclass OrderController\n{\n"
+                  "    public function show($id)\n    {\n        return $this->load($id);\n    }\n"
+                  "    private function load($id)\n    {\n        " + get + "\n    }\n}\n")
+        guarded = self.SHOW + "->middleware('can:x');"
+        self.assertEqual(self.severity(guarded, helper), "low")
+        self.assertEqual(self.severity(self.SHOW + ";", helper), "high")
+        self.assertEqual(self.severity("", helper), "high")
+        unused = helper.replace("return $this->load($id);", "return 1;")
+        self.assertEqual(self.severity(guarded, unused), "high")  # nothing shows who calls it
+
+    def test_a_service_is_low_only_when_every_caller_is_behind_a_permission(self):
+        service = (PHP + "namespace App\\Services;\n\nclass Orders\n{\n    // see OrderController\n"
+                   "    public function fetch($id)\n    {\n        return Order::findOrFail($id);\n    }\n}\n")
+        calls = (PHP + "namespace App\\Http\\Controllers;\n\nclass OrderController\n{\n"
+                 "    public function show($id)\n    {\n        return app(Orders::class)->fetch($id);\n    }\n}\n")
+        guarded = self.SHOW + "->middleware('can:x');"
+        files = {"app/Services/Orders.php": service}
+        self.assertEqual(self.severity(guarded, calls, files), "low")
+        self.assertEqual(self.severity(self.SHOW + ";", calls, files), "high")
+        job = PHP + "class Sync\n{\n    public function handle()\n    {\n        $orders->fetch(1);\n    }\n}\n"
+        self.assertEqual(self.severity(guarded, calls, dict(files, **{"app/Jobs/Sync.php": job})), "high")
+        closure = "\nRoute::get('/o/{id}', fn ($id) => app(Orders::class)->fetch($id));"
+        self.assertEqual(self.severity(guarded + closure, calls, files), "high")
+        self.assertEqual(self.severity(guarded, calls, dict(files, **{"database/seeders/S.php": job})), "low")
 
 
 class ConventionTests(unittest.TestCase):

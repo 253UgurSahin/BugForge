@@ -2,8 +2,9 @@
 
 A controller that never names a permission can still be guarded: Route::middleware('permission:orders.manage')
 around its routes. Only a check of who may do this counts, not a login (auth), and only when every route to the
-method has it. Reads the *.php files in folders named routes/; runs nothing. Where it cannot follow a route
-(a file loaded by name, an action built at run time) it counts nothing, so the finding stays as it was.
+method has it. A method without a route of its own, such as a private helper or a service, counts when every
+call to it comes from such a method. Reads the *.php files; runs nothing. Where it cannot follow (a route file
+loaded by name, a call from a closure or a job) it counts nothing, so the finding stays as it was.
 Not a script: no command line. Standard library only.
 """
 
@@ -17,6 +18,7 @@ PERMIT = re.compile(r"""['"](?:can|permission|role|role_or_permission|ability|ab
 MIDDLEWARE = re.compile(r"""(?:\bmiddleware\s*\(|\bcan\s*\(|['"]middleware['"]\s*=>)""")
 COMMENTS = re.compile(r"""('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|//[^\n]*|\#(?!\[)[^\n]*|/\*.*?\*/""", re.S)
 STRINGS = re.compile(r"""'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*\"""", re.S)
+SKIPPED = {"vendor", "node_modules", "storage", ".git", "forge-work", "tests", "database", "Console"}
 NAME = r"([\\\w]+)::class"
 PATH = r"""['"][^'"]*['"]"""
 ARRAY = re.compile(r"\[\s*%s\s*,\s*['\"](\w+)['\"]\s*\]" % NAME)
@@ -133,44 +135,77 @@ def walk(text, known, table, guard=None, controller=None):
                 table.setdefault(action, []).append(inner)
 
 
-def routes(root):
-    """The table of every routes file below ROOT."""
-    table = {}
+def sources(root):
+    """{path below ROOT: text without comments, same lines} of the PHP files a request can reach: not those of
+    tests, the database folder (seeders) or Console (commands)."""
+    found = {}
     for folder, folders, files in os.walk(root):
-        folders[:] = [name for name in folders if name not in ("vendor", "node_modules", "storage", ".git",
-                                                              "forge-work", "tests")]
-        if "routes" not in os.path.relpath(folder, root).split(os.sep):
-            continue
+        folders[:] = sorted(name for name in folders if name not in SKIPPED)
         for name in sorted(files):
-            if name.endswith(".php") and not os.path.islink(os.path.join(folder, name)):
-                with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as handle:
-                    text = COMMENTS.sub(lambda found: found.group(1) or " ", handle.read(1_000_000))
-                walk(text.replace("<?php", ""), names(text), table)
+            full = os.path.join(folder, name)
+            if name.endswith(".php") and not os.path.islink(full):
+                with open(full, encoding="utf-8", errors="replace") as handle:
+                    found[os.path.relpath(full, root)] = COMMENTS.sub(
+                        lambda item: item.group(1) or "\n" * item.group(0).count("\n") or " ", handle.read(1_000_000))
+    return found
+
+
+def routes(files):
+    """The table of every routes file in FILES."""
+    table = {}
+    for path, text in files.items():
+        if "routes" in path.split(os.sep)[:-1]:
+            walk(text.replace("<?php", ""), names(text), table)
     return table
 
 
 def method_at(text, line):
-    """(class, method) around LINE (from 1) of a controller file, or None."""
+    """(class, method, private) around LINE (from 1) of a file, or None."""
     lines = text.split("\n")[:line]
     space = re.search(r"(?m)^\s*namespace\s+([\\\w]+)\s*;", text)
     held = re.findall(r"(?m)^\s*(?:(?:final|abstract|readonly)\s+)*class\s+(\w+)", "\n".join(lines))
-    methods = re.findall(r"\bfunction\s+(\w+)\s*\(", "\n".join(lines))
+    methods = re.findall(r"(?m)^[ \t]*((?:\w+[ \t]+)*)function[ \t]+(\w+)\s*\(", "\n".join(lines))
     if not held or not methods:
         return None
-    return (space.group(1) + "\\" if space else "") + held[-1], methods[-1]
+    return (space.group(1) + "\\" if space else "") + held[-1], methods[-1][1], "private" in methods[-1][0]
+
+
+def permit_for(who, path, table, files, seen=()):
+    """The permission that every way to the method WHO (as method_at gives it, in PATH) asks for, or None."""
+    held, method, private = who
+    if (held, method) in table:
+        guards = table[held, method]
+        return guards[0] if all(guards) else None
+    seen, found = seen + ((held, method),), []
+    call = re.compile(r"(?:->|::)\s*{0}\s*\(|(?:\$this|self::class|static::class)\s*,\s*['\"]{0}['\"]".format(method))
+    for where, text in files.items():
+        if private and where != path:
+            continue
+        for match in call.finditer(text):
+            caller = method_at(text, text.count("\n", 0, match.start()) + 1)
+            if caller and caller[:2] in seen:
+                continue  # it calls itself, or back
+            permit = caller and len(seen) < 6 and permit_for(caller, where, table, files, seen)
+            if not permit:
+                return None
+            found.append(permit)
+    return found[0] if found else None
 
 
 def guarded(root, findings, rule="flow-no-access-check"):
-    """FINDINGS, with RULE turned low for a PHP method whose every route asks for a permission."""
+    """FINDINGS, with RULE turned low for a PHP method that is only reached through a permission."""
     if not os.path.isdir(root):
         return findings
-    table, result = None, []
+    files, table, result = None, {}, []
     for item in findings:
         if item["rule"] == rule and item["file"].endswith(".php"):
-            table = routes(root) if table is None else table
-            with open(os.path.join(root, item["file"]), encoding="utf-8", errors="replace") as handle:
-                guards = table.get(method_at(handle.read(1_000_000), item["line"]), [None])
-            if all(guards):
-                item = dict(item, **dict(LOW, title=LOW["title"].format(guards[0])))
+            if files is None:
+                files = sources(root)
+                table = routes(files)
+            path = os.path.normpath(item["file"])
+            who = method_at(files.get(path, ""), item["line"])
+            permit = who and permit_for(who, path, table, files)
+            if permit:
+                item = dict(item, **dict(LOW, title=LOW["title"].format(permit)))
         result.append(item)
     return result

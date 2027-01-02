@@ -69,12 +69,13 @@ CATEGORIES = {  # severity, needs a yes before it loads, why, fix
 def marker_regex(markers):
     """One regex for a service's markers: lowercase text, found in any case; ' also matches ".
     A marker that starts or ends with a letter or digit must not touch another one there ('gtag'
-    finds nuxt-gtag, not gtags; nor data-gtag, an attribute with the app's own values). Plain words
-    (stripe) only count in a domain, package or setting."""
+    finds nuxt-gtag, not gtags; nor data-gtag or dataset.gtag, the app's own attribute). Plain
+    words (stripe) only count in a domain, package or setting."""
     alternatives = []
     for marker in markers:
         start = "(?<![a-z0-9])" if marker[0].isalnum() else ""
-        start += "(?<!data-)" if marker == "gtag" else ""
+        if marker == "gtag":
+            start += r"(?<!data-)(?<!dataset\.)(?<!dataset\[')"
         end = "(?![a-z0-9])" if marker[-1].isalnum() else ""
         alternatives.append(start + re.escape(marker) + end)
     return re.compile("|".join(alternatives))
