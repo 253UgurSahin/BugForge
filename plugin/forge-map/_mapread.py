@@ -13,13 +13,17 @@ import subprocess
 MAX_BYTES = 512 * 1024
 SKIP = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build", ".next", ".nuxt",
         "out", "coverage", ".cache", ".idea", ".vscode", "forge-work", "staticfiles", "target"}
-ASSET = re.compile(r"\.(png|jpe?g|gif|webp|avif|ico|svg|woff2?|ttf|otf|eot|mp4|webm|mp3|pdf|zip|gz)$", re.I)
+ASSET = re.compile(r"\.(png|jpe?g|gif|webp|avif|ico|svg|woff2?|ttf|otf|eot|mp4|webm|mp3|pdf|zip|gz|mo)$", re.I)
 NOISE = re.compile(r"(^|/)(package-lock\.json|composer\.lock|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|uv\.lock"
                    r"|bun\.lockb?|Cargo\.lock|go\.sum|\.DS_Store)$|\.min\.(js|css)$|\.map$|\.pyc$")
 SECRET = re.compile(r"(^|/)(\.env(\.(?!example$|sample$|dist$|template$)[\w.-]+)?|auth\.json|\.npmrc|id_rsa"
                     r"|[^/]+\.(pem|key|p12|pfx))$", re.I)
 NOT_SAID = re.compile(r"^(!|eslint|prettier|@ts-|ts-|use strict|copyright|\(c\)|spdx|license|-\*-|coding[:=]"
                       r"|noqa|phpcs|syntax=|<\?|\?>|\{\{|[-=*#~_ ]*$)", re.I)
+LICENCE = re.compile(r"copyright\s*(\(c\)|©|\d{4})|\(c\)\s*\d{4}|spdx-license-identifier|licensed (under|to)"
+                     r"|under the [\w .,-]{0,40}licen[cs]e|all rights reserved|free software foundation"
+                     r"|@(license|copyright)\b|full copyright and licen[cs]e", re.I)
+COMMENT_BLOCK = re.compile(r"\s*(?:(?:[ \t]*(?:#(?![!\[])|//|--(?=\s))[^\n]*(?:\n|$))+|/\*.*?\*/|<!--.*?-->|\{\{--.*?--\}\})", re.S)
 DEFINES = {
     ".py": r"^(?:async\s+)?(?:def|class)\s+([A-Za-z]\w*)",
     ".js": r"^(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function\*?|class)\s+([A-Za-z_$][\w$]*)"
@@ -98,10 +102,24 @@ def sentence(first, rest):
     return re.split(r"(?<=[.!?])\s", " ".join(parts).replace("*/", "").replace("--}}", "").strip())[0]
 
 
+def unlicensed(text):
+    """TEXT without the licence notice at its top: it says nothing about this file."""
+    start = end = re.match(r"(?:#!.*\n|<\?php.*\n|[ \t]*\r?\n)*", text).end()
+    block = COMMENT_BLOCK.match(text, end)
+    while block and LICENCE.search(block.group()):
+        end = block.end()
+        block = COMMENT_BLOCK.match(text, end)
+    return text[:start] + text[end:].lstrip("\r\n")
+
+
 def says(path, text):
     """What the file says about itself: its docstring, top comment or first heading, as one line. "" if nothing."""
     name = path.rsplit("/", 1)[-1].lower()
+    if not name.endswith((".md", ".mdx")):  # there "#" is a title, not a comment
+        text = unlicensed(text[:12000])
     head = text[:4000]
+    if name == "__init__.py" and all(not line.strip() or line.startswith("#") for line in head.split("\n")):
+        return "Marks its folder as a Python package."
     if name.endswith((".md", ".mdx")):
         front = re.match(r"---\n(?:.*\n)*?description:[ \t]*(?:[>|]-?[ \t]*\n)?((?:[ \t]*\S.*\n)(?:[ \t]+\S.*\n)*)", head)
         if front:  # a skill or a page with frontmatter: the first sentence of its description says more than its title
@@ -131,7 +149,7 @@ def says(path, text):
     return ""
 
 
-def defines(path, text, limit=8):
+def defines(path, text, limit=5):
     """The names and routes PATH defines, each with its line as name:12, as a short list; "" when none."""
     kind = os.path.splitext(path)[1].lower()
     line = lambda at: text.count("\n", 0, at) + 1

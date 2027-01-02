@@ -201,6 +201,18 @@ class ReadTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(reads.says(path, text), said)
 
+    def test_a_licence_notice_is_not_what_a_file_says(self):
+        notice = "#\n# This file is part of shop.\n#\n# Copyright (C) 2020 Someone\n# Under the terms of the GNU license.\n#\n\n"
+        apache = "# Based on code released under the Apache License 2.0.\n\n"
+        self.assertEqual(reads.says("a.py", notice + apache + '"""Books a slot."""\n'), "Books a slot.")
+        self.assertEqual(reads.says("a.py", notice + "import os\n"), "")
+        self.assertEqual(reads.says("a.js", "/*\n * Copyright (c) 2020 Someone\n */\n// Adds up the order.\n"),
+                         "Adds up the order.")
+        self.assertEqual(reads.says("a.php", "<?php\n/*\n * (c) Fabien\n * For the full copyright and license\n */\n"
+                                             "// Sends the mail.\n"), "Sends the mail.")
+        self.assertEqual(reads.says("licence.py", "# Checks the licence keys.\n"), "Checks the licence keys.")
+        self.assertEqual(reads.says("shop/__init__.py", notice), "Marks its folder as a Python package.")
+
     def test_next_routes_and_secret_files(self):
         self.assertEqual(reads.defines("src/app/(shop)/cart/page.tsx", ""), "page /cart")
         for path in (".env", "a/.env.production", "key.pem", "auth.json"):

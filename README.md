@@ -12,8 +12,8 @@ changes the rest:
   go on a separate branch, one small commit per finding, with a test where one can be written.
 - **It looks first, then proposes.** `/forge` analyses what is there, maps the code, and proposes only the
   steps that add something. You say go once.
-- **A map for you and the AI.** `/forge-map` writes `docs/map/`: what is where, what to read for which change,
-  and the infrastructure. A script keeps it current and marks the lines that are no longer to be trusted.
+- **A map for people.** `/forge-map` writes `docs/map/`, so you need not read all the code: what is where,
+  what to open for which change, and the infrastructure. A script keeps it current and marks the lines that are no longer to be trusted.
 - **No forms to fill in.** Claude chooses how deep to go from the app itself and says which in one line. You can
   always name a level, from 1 (Subtle) to 5 (Cinematic). Motion, depth and 3D beyond level 2 only on your ask.
 - **Research and choices with reasons.** What good products in the field do, the rules that apply, and why this
@@ -318,7 +318,7 @@ gallery (`examples/`) and the tests stay outside it, so an install holds only wh
 
 | skill | parts | what it does |
 | --- | --- | --- |
-| `/forge-map` | | A layered map of the code and infrastructure in `docs/map/`, for a person and an AI, kept current. |
+| `/forge-map` | | A layered map of the code and infrastructure in `docs/map/`, for a person who does not want to read all the code; kept current. |
 | `/forge` | | Analyses first, then runs the steps that add something, with the gate and your go after each phase, or straight through in auto mode. |
 | `/forge-research` | recon, compare | Maps an app from public pages and your own account (screens, flows, components, data model, feature list); puts 2 to 5 competitors side by side and ranks what their users complain about and miss. |
 | `/forge-plan` | | Picks the stack profile and PWA with you, records the look and dashboard levels; writes the schema, routes, payments and build order. |
