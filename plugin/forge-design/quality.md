@@ -12,7 +12,8 @@ screen** is where someone decides whether they want this: a home page, a product
 second like the first gives a catalogue nobody wants. On a visitor screen:
 
 - The subject of the first view is the thing itself, what they will make, eat, wear or get: large, with light and
-  material, warm. The owner's photo, or until there is one a well made picture or rendering of it. A diagram, a
+  material, warm. The owner's photo, or until there is one a strong free
+  photo or a lit render of it ("The picture" below). A diagram, a
   cross-section, a table or a list explains; it is never the hero. At 1440 by 900 the start of what is on offer
   (the next dates, the prices) shows under it.
 - The headline says what they get to do or have, in their words. Date, price and places sit quietly by the button.
@@ -48,11 +49,42 @@ Two ways to fail: **bare** (white, thin lines, a narrow column, a form any offic
   A date or a section name is not the headline.
 - The app has a ground or a colour of its own on more than a button: a band, a column, a surface that means
   something. Neutrals alone are for the dense rows, not for the whole app.
-- Things are shown as themselves where it helps choose: the owner's own photos, with a slot for each, or a flat
-  picture until then. A visitor screen of a business with a room, people or made things has a place for photos
+- Things are shown as themselves where it helps choose: the owner's own photos, with a slot for each, or one set
+  of licensed photos until then. A visitor screen of a business with a room, people or made things has a place for photos
   of them in its first two screens. A slot is one the owner fills without code. No props that only fill a
   scene and no stand-in faces that are one drawing recoloured: until there is a photo, an initial. A drawing
   reads at the smallest size it is used, or it goes: broken or dashed outlines look like a fault.
+
+## The picture
+
+One strong photograph does more than any drawing. Flat icons, toy objects and dull photos are what made screens
+look cheap.
+
+- **Order:** the owner's photo. Else a free one: WebFetch `https://unsplash.com/s/photos/<query>` lists
+  `images.unsplash.com` files, which `curl` downloads at `w=2400` (Unsplash License), or CC0 from StockSnap. Else,
+  when no good photo of the thing exists or the network refuses the hosts, a lit render of the thing itself
+  (`pip install bpy`: matte material, one key light, a contact shadow), and say so. Serve the file from the app and
+  write file, source URL and licence in `forge-work/design/photos.md`. Never another app's or a rival's pictures,
+  never a file without a stated licence.
+- **Choose by looking:** put 6 to 12 candidates on one contact sheet and look at it. Take the one that shows the
+  very thing the screen is about, sharp, in good light, with a calm side for words. Posed people, museum pieces and
+  busy rooms are out. A weak photo is worse than none.
+- **Build the screen round it:** the field colour and the one accent come out of the photo, which runs to the edge
+  and fades into the field; the words sit on its calm side. No card floating on it, no cut-outs strewn about.
+- Rows of items get pictures of one set (same light and ground) or none. The owner can swap each without code.
+
+## Login and work screens
+
+They are designed as fully as the front door, never as what is left over.
+
+- **Login:** one large picture from the app's world, one line in the heading face, a plain form: labels above, show
+  password, the error next to its field, a busy state on the button. At 390 the picture is a band and the form
+  starts in the first screen.
+- **Work screens** (overview, list, detail, users, settings): no selling headline. What waits for the user stands
+  first and alone, in the field colour, with its one action. Then the work drawn in the shape of the domain: a
+  planning row per thing with today marked (who has what, what is late, who is next), a floor or berth plan, a day
+  agenda, a route. Under it a calm list. The accent marks the next action only. Empty, error, filtered and done
+  states are built, and the numbers agree between screens.
 
 ## 1. Think before pixels
 
@@ -114,6 +146,9 @@ not real): an unknown fact is a setting the owner fills in, or is left off. A li
 switch stands on screen only where the app had one or the user asked: else the app follows the device.
 
 ## 6. The bar
+
+Lay your screen beside the best reference at 1440, then at 390. Would a stranger pick theirs? Then change the
+picture, the type or the space and look again; do not explain it away.
 
 Open the reference stills of `forge-work/design/references.md` next to yours. Ask of each screen: would the
 people who made those ship this? Name what theirs does that yours does not (a clearer first thing, calmer

@@ -55,7 +55,8 @@ most literal to the app's world; do not say which is which to the user.
 
 **Each has character.** Its work is drawn as a thing from its world (for an allotment club: the plots as a coloured
 plan, as seed packets, as the pages of the cash book), on a ground with colour and in type with a voice. A white
-or dark page of rows with one bright button is a form, not a concept.
+or dark page of rows with one bright button is a form, not a concept. A real photo is the strongest character of
+all, where the app's world can be photographed (`../forge-design/quality.md`, "The picture").
 
 At level 4 and 5 the hero is not "a 3D thing": it is the idea made to move. Water for an app
 about water, contour lines for an app about places, a ledger that folds for an app about money, a
@@ -69,7 +70,7 @@ None of the three may be the generic look (`../forge-design/review.md`, "The gen
 Each concept becomes one page: `forge-work/design/concepts/a/index.html`, `b/index.html`,
 `c/index.html`. A preview is real enough to judge and small enough to build in minutes:
 
-- **The app's own main screen**, with its real words and real numbers: the first view of the
+- **The app's own main screen**, with its real words, real numbers and the real picture, not a placeholder: the first view of the
   landing page for a site, or the screen its users open most for an app. Never lorem ipsum. For
   the whole look on an app with data screens, also one small data panel (a number with its trend,
   a small chart) in the concept's style: the dashboards follow the concept the user picks.

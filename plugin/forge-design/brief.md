@@ -56,7 +56,7 @@ Kind: {{new app | redesign of an app that exists}}
 
 ## Imagery and icons
 
-- Icons: {{set, licence, stroke width}}. Pictures: {{none | the user's own photos | drawn from the data itself}}
+- Icons: {{set, licence, stroke width}}. Pictures: {{none | the user's own photos | licensed photos, see photos.md | drawn from the data itself}}
 - Empty states: {{what they show and say}}
 
 ## Motion and depth, at the level
