@@ -34,6 +34,14 @@ which stacks you skipped and why, and leave out what is above the level on recor
 - `DEBUG = False` in production (high). `SECRET_KEY` read from the environment (high).
 - `ALLOWED_HOSTS` lists the real hosts (medium).
 
+**Flask**
+- No `debug=True` and no `FLASK_DEBUG` in what production runs: its debugger runs code (high).
+- `SECRET_KEY` from the environment, never written in the code (high).
+- Every form that changes something carries a CSRF token the app checks (Flask-WTF, or its own)
+  (high). semgrep's Django rules also fire on Flask templates: `{% csrf_token %}` missing there is no
+  finding when the app checks a token of its own.
+- The session cookie has `SameSite` and, in production, `SESSION_COOKIE_SECURE` (medium).
+
 **Next.js**
 - No secret in any `NEXT_PUBLIC_` variable: those are sent to every browser (high).
 - Auth is checked on the server inside each route handler and server action,

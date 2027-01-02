@@ -120,7 +120,8 @@ user. `get` refuses a lower level on record there and prints the command that re
 2. Levels for test and secure not on record: choose them (`../forge/levels.md`, "Choosing the level"), record
    each with `set ... --why '<one line>'` (the user's words: `--said`) and say them in one line. Do not ask.
 3. Run each part in full, as its steps file says. Each ends with its own checkpoint, and a go
-   covers that part only. A bug that audit or inspect finds goes through the fix loop of the test part.
+   covers that part only. audit and inspect only read: their findings wait for the user's pick in
+   `/forge-improve`. test fixes the bugs it reproduces itself.
 
 ## What holds for every part
 

@@ -33,7 +33,7 @@ when the project uses containers (`docker compose` or `podman compose`, whicheve
 ## Configure it
 | variable | what it is for | example |
 | --- | --- | --- |
-<one row per name in .env.example; the example is a fake value or a format>
+<one row per name in .env.example, or without one per variable the code reads; the example is a fake value or a format>
 
 ## How it is built
 <stack in one line; a link to docs/architecture.md and to the other docs that exist>

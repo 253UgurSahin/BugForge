@@ -31,7 +31,6 @@ Read `../forge/rules.md` once per session. In short:
 
 Also: only the user's code and picks. No `git reset --hard` or force-push; merge or push only when asked.
 Never open, print or edit `.env`: what goes in it, and their accounts (rotate a key), are theirs ("For you").
-
 ## Step 1: collect the work
 
 **Findings**, from each that exists: `forge-work/audit.md` (A001..), `inspect.md` on the user's own app
@@ -39,6 +38,7 @@ Never open, print or edit `.env`: what goes in it, and their accounts (rotate a 
 the user's own list (U001..). No effort: add "effort S" (an hour or less), M (a day) or L (more). **The
 look**, when the app has screens: **design** and **motion** (and 3D) of `/forge-design`; **dashboard** only
 if the user names it or the app has a data screen (say which). Look findings (L001..) are its why, no row.
+One problem under several IDs (A004, X002) is one row naming all. Already fixed (bugs.md, a commit): no row, one line.
 
 ## Step 2: checkpoint, the user picks
 
@@ -117,7 +117,6 @@ before"; `.env` high: stop, tell the user; a Stripe live key: no Stripe call.
    `--json` box sits on it, test.md Step 7.3; never lower `--min`). `see:` (where to click) in it; tell the user.
 
 ## Step 6: the look, then test
-
 1. One part: its steps file (`../forge-design/steps/design.md`, motion.md or dashboard.md); two or more, or design
    at level 2 to 5: one whole look, as design.md "Build" says; then test if picked (`../forge-check/steps/test.md`).
    Skip what Steps 2 to 4 did (levels, `Served:`, branch, tests, sign-in file, before shots: `improve/shots/before`

@@ -29,7 +29,8 @@ Also for this part:
 
 1. Ask which site, whose it is, and which pages (at most 10: home, pricing, sign-up, the main flows).
 2. A local app (improve mode): start it as its README says, on a throwaway database in the temp
-   folder (or a compose project with its own volume), never the user's dev or production data. Seed two
+   folder (or a compose project with its own volume), never the user's dev or production data. A copy of
+   your own on a free port is fine beside theirs: leave theirs alone and stop yours afterwards. Seed two
    members and an admin with fake `@example.test` addresses (project seeder, or a script outside the repo).
 3. `python3 ../forge-check/scope.py <url>` for each host. Exit 0: the user's own app, so Step 6 may
    run too. Exit 1: passive only. If the user says the domain is theirs, ask the question in rules.md

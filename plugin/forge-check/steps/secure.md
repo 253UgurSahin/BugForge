@@ -133,7 +133,9 @@ Each step says from which level it runs. Leave out what is marked above the leve
    - the app truly cannot run here: `- probe.py and authz.py: no running app, <why>` (for
      example: Docker is not installed and the app has no other way to start);
    - the app runs but has no accounts at all (no sign-in anywhere: a static site, data kept in
-     the browser, a poll shared by link): `- authz.py: no accounts at all, <why>`. Level 4 still
+     the browser, a poll shared by link; or one shared password and no user accounts, so no second
+     user: check by hand that its protected pages turn a visitor away, and say so in <why>):
+     `- authz.py: no accounts at all, <why>`. Level 4 still
      holds: probe.py runs as above, and the A01 row says `authz.py does not apply: no accounts at
      all` next to what flowcheck found;
    - the app has accounts but there are no two sessions (no two accounts to give, no passwords in

@@ -100,14 +100,25 @@ def cell(sentence):
     return sentence.replace("|", "\\|")
 
 
+def renamed(root, said):
+    """A "Where to look" row names files and what is in them (`app.py` `login`): the names none of them holds."""
+    files = [os.path.join(root, name) for name in said if PATH_LIKE.fullmatch(name) and not _mapread.SECRET.search(name)]
+    texts = [open(path, encoding="utf-8", errors="replace").read(1 << 20) for path in files
+             if os.path.isfile(path) and not os.path.islink(path)]
+    names = [name[:-2] if name.endswith("()") else name for name in said]
+    return {name for name in names if texts and name.isidentifier() and not any(
+        re.search(r"\b%s\b" % name, text) for text in texts)}
+
 def gone(root, index, paths):
     """The files and folders MAP.md's own text names (in `code`, or under "Where to look") that are not there."""
     notes = AUTO.sub("", index)
     where = re.search(r"^## Where to look$(.*?)(?=^## |\Z)", notes, re.M | re.S)
     said = re.findall(r"`([^`\n]+)`", notes)
+    missing = set()
     for row in re.findall(r"^\|[^|\n]*\|(.*)\|[ \t]*$", where.group(1) if where else "", re.M):
         said += re.split(r"[\s,;]+", row)
-    missing, all_paths = set(), ["/" + path for path in paths]
+        missing |= renamed(root, re.findall(r"`([^`\n]+)`", row))
+    all_paths = ["/" + path for path in paths]
     for name in said:
         name = re.sub(r":\d+$", "", name.strip("`*_ ").rstrip(".:,"))
         if name.count("(") != name.count(")"):

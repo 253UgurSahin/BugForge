@@ -12,6 +12,7 @@ Go down this list for every flow in Step 1 and keep the cases that apply, up to 
 | from level | cases |
 | --- | --- |
 | 3 | empty input; very long input (a 60 character name, a 300 character text); emoji and accents; wrong input for the field (letters in a number, "abc" as an email) |
+| 3 | what the business does not allow, sent past the form: a time outside opening hours, a date in the past, a taken slot, a negative amount, a made-up id |
 | 3 | text that looks like HTML or SQL: it comes back as plain text and never runs |
 | 3 | double click on submit (one record); back button and refresh mid-flow; an expired session |
 | 3 | a second user's data (must be invisible: 403 or 404; no accounts: a second browser sees none); mobile width (390px) |

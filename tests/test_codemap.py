@@ -184,6 +184,19 @@ class KeptAndCheckedTests(Project):
         self.assertIn("named in MAP.md but not there (1): src/booking.py.", out)
         self.assertEqual(json.loads(self.run_map("check", "--json")[1])["missing"], ["src/booking.py"])
 
+    def test_a_function_the_index_names_that_no_file_holds_is_reported(self):
+        self.run_map("build")
+        self.fill()
+        self.edit("forge-work/map/MAP.md", "| filled in | b |", "| a booking rule | `src/booking.py` `book_slot` |")
+        self.write("src/booking.py", "def book_slot():\n    pass\n")
+        self.run_map("build")
+        self.fill()
+        self.assertEqual(json.loads(self.run_map("check", "--json")[1])["missing"], [])
+        self.write("src/booking.py", "def reserve():\n    pass\n")
+        self.run_map("build")
+        self.fill()
+        self.assertEqual(json.loads(self.run_map("check", "--json")[1])["missing"], ["book_slot"])
+
     def test_a_python_tests_folder_gives_its_command(self):
         self.write("tests/test_booking.py", "import unittest\n")
         self.run_map("build")

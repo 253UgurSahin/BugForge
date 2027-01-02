@@ -104,7 +104,8 @@ or `manual`. What goes in, per level:
    `.env` or, when the app documents them, `forge-work/test/e2e.env`: the e2e config reads both;
    another role: one account each, walk.md "routes.json"), and seed nothing unless the level needs a
    record they lack. Else the seeder or a new one ("Seed data" in walk.md). Ask before any seed
-   command that empties a database.
+   command that empties a database. One shared password and no accounts: one sign-in, and the
+   second user of the cases is a visitor who is not signed in.
 6. **Unit tests**, level 2 and up: run the app's own (laravel `php artisan test`, django `pytest`,
    next and static `npx vitest run`, or package.json's `test` script); add one per `unit` case.
    Tests can empty the database they reach: first `python3 ../forge-check/testdb.py .`. Exit 0: a
@@ -233,7 +234,7 @@ no bug: `/forge-build`, then back here (say so at the checkpoint).
    forge-work/test/shots/r2`. A CHANGED shot is the fix or a new bug. Done: walkcheck.py exits 0
    (a walk of a dev server: its speed and size findings aside, "The budget" in walk.md; level 4:
    no speed or size finding left either, not even a low `requests` one).
-7. Improve mode: a bug that is an audit or inspect finding the user did not pick stays open with
+7. With an improve.md: a bug that is an audit or inspect finding the user did not pick stays open with
    `not picked: A016` under it; ask before fixing it. After the loop, update improve.md (walk.md).
 
 Never lower a severity to get through. A bug is `[wontfix]` only when the user says so for that
