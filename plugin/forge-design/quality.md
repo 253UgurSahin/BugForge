@@ -71,6 +71,7 @@ look cheap.
   busy rooms are out. A weak photo is worse than none.
 - **Build the screen round it:** the field colour and the one accent come out of the photo, which runs to the edge
   and fades into the field; the words sit on its calm side. No card floating on it, no cut-outs strewn about.
+- At 390 a large photo is at least a third of the screen high, or it is left out; a thin strip is neither.
 - Rows of items get pictures of one set (same light and ground) or none. The owner can swap each without code.
 
 ## Login and work screens
@@ -80,8 +81,9 @@ They are designed as fully as the front door, never as what is left over.
 - **Login:** one large picture from the app's world, one line in the heading face, a plain form: labels above, show
   password, the error next to its field, a busy state on the button. At 390 the picture is a band and the form
   starts in the first screen.
-- **Work screens** (overview, list, detail, users, settings): no selling headline. What waits for the user stands
-  first and alone, in the field colour, with its one action. Then the work drawn in the shape of the domain: a
+- **Work screens** (overview, list, detail, users, settings): no selling headline. Build the overview top down,
+  and first of all a full-width band under the navigation, filled with the field colour, with light words on it:
+  what waits for the user and its one button, nothing else. Then the work drawn in the shape of the domain: a
   planning row per thing with today marked (who has what, what is late, who is next), a floor or berth plan, a day
   agenda, a route. Under it a calm list. The accent marks the next action only. Empty, error, filtered and done
   states are built, and the numbers agree between screens.

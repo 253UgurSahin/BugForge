@@ -166,7 +166,8 @@ Then answer yes or no per screen, with what you saw for each no:
   every field has a visible label; body text and buttons are big enough to read and hit; no effect
   sits on top of the words or the main button; the words are simple but professional, never childish
   (no exclamation marks, jokes or emoji in messages).
-Answer per screen: its total out of 22, the eleven scores, the three weakest things, the seven answers.
+- Floor: each question under "Pass or redo" in the craft floor file, yes or no on its own, with what you saw.
+Answer per screen: its total out of 22, the eleven scores, the three weakest things, the seven answers and the floor's.
 Then one line: does the whole app look like the brief's concept, and which item of the generic look
 you saw, if any. Be strict. Do not guess what was meant. Do not soften a score.
 ```
@@ -194,7 +195,8 @@ weakest things.
 Open every shot (read the PNG: do not judge from the code) next to `forge-work/design/brief.md`.
 Score each screen 0, 1 or 2 on each line: 0 = wrong, 1 = acceptable, 2 = good. Write `judge: self`. Your own
 scores run high: before scoring, write for each screen what a stranger would call it in three words. "A form",
-"a table", "a dashboard" or "a template" scores authenticity 0.
+"a table", "a dashboard" or "a template" scores authenticity 0. Answer the "Pass or redo"
+questions of the craft floor too; a no is fixed, not scored round, and say that no second reader checked.
 
 | line | what a 2 looks like |
 | --- | --- |
