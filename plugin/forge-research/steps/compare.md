@@ -6,12 +6,13 @@ first. This part changes no app: it only reads other apps and writes notes.
 Writes `forge-work/compare.md` and fix rows in features.csv: a reason for the user's app to exist, in the
 words of the people who use the alternatives, and what every rival looks like, so that the three concepts of
 `/forge-design` look like none of them. When `forge-work/study.md` exists, build on it: its prices, screens
-and quotes are not looked up or written out again.
+and quotes are not looked up or written out again. An app for the user alone: study's buy-or-build table is
+already the comparison, so run this part only when they ask.
 
 Also for this part:
 
-- **Verbatim and linked**: every quote copied exactly, with its link. Leave out reviewer names. No sign-ups
-  or forms to see reviews.
+- **Verbatim and linked**: every quote copied exactly from the saved page (`look.py text <file>`), never from
+  a reading tool's summary, with its link. Leave out reviewer names. No sign-ups or forms to see reviews.
 - **No fake reviews**, for or against anyone: banned in the EU (Omnibus directive, 2022) and the US (FTC
   rule, 2024). **Reviewers are research, not testimonials**: their words never go on the site.
 - **A rival's look is a mood, never a model.** Describe it in your own words; never copy its colours, fonts,

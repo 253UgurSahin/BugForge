@@ -15,7 +15,7 @@ Look: {{4 Showpiece}}; dashboard: {{3 Expressive | none: no data screens}}. The 
 
 ## For you
 
-{{The user's language, no jargon, at most eight lines: what you get; cost per month and per year, server and domain from a provider's page; what you do; who keeps it running; what you decide}}
+{{The user's language, no jargon, at most eight lines: what you get; cost per month and per year, server and domain from a provider's page; what you do; who installs it and keeps it running; what you decide}}
 
 Buy or build: {{what already does this job, its price from its own page, and why build anyway; from study.md}}
 
@@ -24,7 +24,7 @@ Buy or build: {{what already does this job, its price from its own page, and why
 {{One line for each part the app has, with its version (checked YYYY-MM-DD): language and framework, database, login, styling, tests, email, jobs, payments, 3D scene}}
 
 Runs here: {{what envcheck.py found that the app needs; what to install or start first, or nothing}}
-Runs live: {{where; how HTTPS gets there; backups: how often, the named place off the premises, how a restore is tried; who notices when it stops}}
+Runs live: {{where; how HTTPS gets there; backups: how often, the named place off the premises, how a restore is tried; who notices when it stops; who installs, updates and restores it, in hours a month}}
 
 ## Screens and flows
 

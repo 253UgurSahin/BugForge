@@ -62,8 +62,9 @@ steps file.
 - A new idea, "research", "what do we need to know", "onderzoek": **study**. `/forge` runs it before the plan.
 - A URL of an app to rebuild, "map this app", "how does it work", "breng in kaart": **recon**.
 - "Compare", "competitors", "what do users complain about", "find the gap", "concurrentie": **compare**.
-- `/forge` in clone mode runs recon, then compare (the user may skip compare). Idea mode: compare
-  only. Improve mode: compare on request, against the apps the user's own app loses customers to.
+- `/forge` in clone mode runs recon, then compare (the user may skip compare). Idea mode: study, and
+  compare when others will use or buy the app. Improve mode: compare on request, against the apps the
+  user's own app loses customers to.
 - Unclear: ask which, in one line.
 
 Open the part's steps file and follow every step in it.
