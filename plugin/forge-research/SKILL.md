@@ -6,11 +6,11 @@ description: >-
   apply and what technology it needs, with dated sources.
   recon maps an existing app from its public pages and the user's own account:
   screens, flows, components, data model and a feature list, with reference
-  screenshots. compare puts 2 to 5 competitors side by side: features, prices,
-  positioning, and what their users complain about and miss, ranked from
-  collected reviews, ending in a fix plan and angles. Reads at human speed and
-  only what any visitor may read; never another app's code. Writes
-  forge-work/recon.md, features.csv and compare.md. Use at the start of a project, or when
+  screenshots. compare puts 2 to 5 competitors side by side: real screens,
+  features, prices, and what their users complain about and miss, ending in a
+  fix plan and angles. Reads at human speed and only what any visitor may
+  read; never another app's code. Writes only in forge-work/: study.md,
+  recon.md, features.csv and compare.md. Use at the start of a project, or when
   the user says "research this", "do the research", "onderzoek dit", "map this app", "how does X work",
   "what features does it have", "compare competitors", "what do users hate
   about X", "market research", "find the gap", "breng deze app in kaart" or
@@ -49,9 +49,9 @@ Also for this skill:
 
 | part | what it does | steps | writes |
 | --- | --- | --- | --- |
-| study | the users, the job, what good looks like, the rules of the field, what technology it needs; dated sources and confidence | `../forge-research/steps/study.md` | `forge-work/study.md` |
+| study | buy or build, what real users say, what the products look like, the rules of the field, what that changes in the app; one short report | `../forge-research/steps/study.md` | `forge-work/study.md` |
 | recon | maps one app: screens, flows, components, data model, features, and its look as a mood | `../forge-research/steps/recon.md` | `forge-work/recon.md`, `features.csv`, `screens/`, `original-text/` |
-| compare | 2 to 5 competitors side by side, what their users hate and miss, and what each one looks like | `../forge-research/steps/compare.md` | `forge-work/compare.md`, `reviews.csv`, `feedback.md` |
+| compare | 2 to 5 competitors side by side, their screens, what their users hate and miss | `../forge-research/steps/compare.md` | `forge-work/compare.md` |
 
 A part is named after the skill: `/forge-research recon`, `/forge-research compare`. The step
 names the gate quotes (for example "forge-research recon, Output") are the ones in that part's
@@ -72,10 +72,8 @@ Open the part's steps file and follow every step in it.
 
 - `../forge-research/recon-map.md`: the template for `forge-work/recon.md`.
 - `../forge-research/features.csv`: the header of the feature list; its rows are an example only.
-- `../forge-research/reviews.py`: sorts collected reviews into themes and writes
-  `forge-work/feedback.md` (`--help` for its flags).
-- `../forge-research/themes.json`: those themes, in English and Dutch. Never edit it; copy it to a
-  scratch folder outside the project to add a theme of the category.
+- `../forge-research/look.py`: a saved page's words and product pictures, and an App Store app's
+  screenshots and reviews. What it saves stays outside the project.
 
 Scripts of other skills these parts use: `../forge-check/getpage.py` (loads one page, once),
 `../forge-check/untrusted.py` (signs of text written to steer an AI) and `../forge-build/pagetext.py`
@@ -89,7 +87,7 @@ Scripts of other skills these parts use: `../forge-check/getpage.py` (loads one 
   lines so none of the three concepts looks like the original or a rival, and compare's angle for
   the name in `/forge-design brand`.
 - `/forge-check test` and `/forge-check diff`: recon's flows, edge cases and screenshots.
-- `/forge-launch`: compare's pricing table and the price complaints in feedback.md.
+- `/forge-launch`: compare's price rows and complaints.
 
 ## Next
 

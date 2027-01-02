@@ -22,7 +22,7 @@ Usage:
 --specs PATTERN: when a case is marked e2e (the auto column), a file like PATTERN is in the project
   (** is any folders; node_modules does not count). Give it more than once for more patterns.
 --rows 'A,B': a table with the columns A and B has at least one row.
---names LABEL: the line `LABEL: ...` names a file that is in the project, such as public/og.png.
+--names LABEL: the line `LABEL: ...` names a file of the project (public/og.png), or says `none, why`.
 --moved TITLE: no ### item is left under the heading that starts with TITLE (a To do that ends empty).
 
 Exit codes:
@@ -223,11 +223,12 @@ def check_rows(name, text, columns):
 
 
 def check_names(name, text, label):
-    """The line `LABEL: ...` names a file of the project, as launch.md's `OG image: public/og.png`."""
+    """The line `LABEL: ...` names a file of the project, as launch.md's `OG image: public/og.png`, or none."""
     lines = re.findall(r"(?im)^[ \t>*_-]*%s[ \t*_]*:(.*)$" % re.escape(label), visible(text, inline=False))
+    if lines and all(re.match(r"[\s`]*none\b[,:;]\s*\S", line, re.I) for line in lines):  # `OG image: none, why`
+        return True, "%s says %s: none" % (name, label), []
     named = [path for line in lines for path in FILE_NAME.findall(line.replace("`", " "))]
-    there = [path for path in named if os.path.isfile(path)]
-    if there:
+    if there := [path for path in named if os.path.isfile(path)]:
         return True, "%s names %s, which is in the project" % (name, there[0]), []
     return False, "%s needs a line `%s: <file>` naming a file in the project, such as public/og.png " \
                   "(found: %s)" % (name, label, ", ".join(named) or "no file name"), []

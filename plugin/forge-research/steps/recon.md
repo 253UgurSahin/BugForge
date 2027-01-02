@@ -83,6 +83,10 @@ own browser (DevTools device mode, Ctrl+Shift+M, at those sizes). Note in recon.
 shot's state. None at all: write `none` there and tell the user `/forge-check diff` has no layout
 to compare.
 
+Screens behind a login you have no account for: the pictures in its help centre and store listing show them
+(`python3 ../forge-research/look.py pictures <saved page> <url> <tmp>/shots`, or `look.py app <apps.apple.com
+address> <tmp>/shots`). Open them, describe what they show, and mark those rows `secondhand`.
+
 ## Step 4: flows
 
 F01, F02: a goal and the screens it passes through, core loop first.

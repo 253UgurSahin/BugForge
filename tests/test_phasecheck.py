@@ -168,14 +168,11 @@ BRAND = "# Brand\nDate: 2026-10-27\nName: Slotwise\n## Name checks (screening, n
 BRAND_JSON = '{"name": "Slotwise", "avoid": ["Calendly"]}'
 # The reports with no template, in the format of their skill's Output section.
 COMPARE = "# Compare\nDate: 2026-10-27   Mode: clone   Apps: App A (the original), App B\n" \
-          "Sample: 40 reviews from 3 sources (feedback.md). Pages read: 6, not reached: 0.\n\n" \
-          "## Features\n| feature | App A | App B |\n|---|---|---|\n| book a slot | yes [1] | yes [2] |\n\n" \
-          "## Pricing\n| app | plan | price | per | VAT | read | source |\n|---|---|---|---|---|---|---|\n" \
-          "| App A | Standard | EUR 12 | user, month | excl. | 2026-10-27 | [1] |\n\n" \
-          "## Positioning\nApp A: scheduling for sales teams. App B: for clinics.\n\n" \
-          "## What they hate\n1. Reminders cost extra (App A, 12 reviews, 3 sources).\n\n" \
-          "## What is missing\n1. SMS reminders (App A, App B, 9 reviews, 2 sources).\n\n" \
-          "## What is unsolved\n1. Not built for hair salons (5 reviews, 2 sources: thin).\n\n" \
+          "Read: 40 reviews from 3 sources.\n\n" \
+          "## Rivals\n| | App A | App B |\n|---|---|---|\n| book a slot | yes [1] | yes [2] |\n" \
+          "| cheapest plan | EUR 12 user/month excl. VAT [1] | EUR 0 [2] |\n\n" \
+          "Looks like: App A, light and dense.\n\n" \
+          "## Complaints and wishes\n1. Reminders cost extra: 12 reviews ([1], [2]).\n\n" \
           "## Fix plan\n| id | fix | effort | evidence |\n|---|---|---|---|\n" \
           "| C001 | SMS reminders | M | 9 reviews |\n\n" \
           "## Angles\n1. For salons who hate paying for reminders, Slotwise sends them free. (recommended)\n\n" \
@@ -575,8 +572,7 @@ class PhaseTests(Checks):
         """These reports have no template: the gate checks the sections their skill's Output names. One line
         fails, and so do the headings alone. improve.md needs Fixed only (To do ends empty; Skipped, For you
         and Found on the way are often empty), and a ### finding there is that section's text."""
-        sections = {"compare": "Features, ## Pricing, ## Positioning, ## What they hate, ## What is missing, "
-                               "## What is unsolved, ## Fix plan, ## Angles, ## Sources",
+        sections = {"compare": "Rivals, ## Complaints and wishes, ## Fix plan, ## Angles, ## Sources",
                     "audit": "Summary, ## Top 5, ## Numbers, ## Findings, ## Not checked",
                     "inspect": "Summary, ## What was checked, ## Findings, ## Not checked", "improve": "Fixed"}
         for phase, titles in sections.items():
@@ -605,8 +601,7 @@ class PhaseTests(Checks):
     def test_the_report_in_each_skills_output_passes(self):
         """The example in forge-check audit's, forge-check inspect's and forge-improve's Output passes as it is: its
         findings are ### headings under ## Findings or ## Fixed (forge-improve's look item once the report it names,
-        at the level it says, and Step 4's shots are there). forge-research compare's shows only the parts with a
-        fixed shape; with its other sections, in the order its Output gives, it passes too."""
+        at the level it says, and Step 4's shots are there). So does forge-research compare's."""
         for phase in ("audit", "inspect", "improve"):
             if phase == "improve" and not HAS_GIT:
                 continue  # its check runs gitguard.py, which needs git
@@ -633,9 +628,7 @@ class PhaseTests(Checks):
                                         "forge-work/motion.md\n## Skipped\n"))
                     out = self.assert_passes(phase)
                     self.assertIn("forge-design/motioncount.py . --level auto exits 0", out)
-        others = ("Positioning", "What they hate", "What is missing", "What is unsolved", "Fix plan", "Angles")
-        write(self.root, "forge-work/compare.md", example("compare").replace(
-            "## Sources", "".join("## %s\n1. Written for this app.\n\n" % title for title in others) + "## Sources"))
+        write(self.root, "forge-work/compare.md", example("compare"))
         self.assert_passes("compare")
 
     def test_dashboard_names_where_each_item_of_its_level_is_built(self):

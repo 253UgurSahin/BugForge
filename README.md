@@ -377,7 +377,7 @@ never a pass. `--json` gives machine-readable output.
 
 | usage | what it does |
 | --- | --- |
-| `reviews.py REVIEWS [--themes F] [--months N] [--today DATE] [--out F] [--json]` | ranks what users hate and ask for, from collected reviews; 0 or 2 |
+| `look.py text PAGE`, `look.py pictures PAGE URL FOLDER`, `look.py app ID-or-URL FOLDER [--country nl]` | a saved page's words; its product pictures; an App Store app's screenshots, stars and reviews; saved outside the project; 0 or 2 |
 
 **forge-design/**
 

@@ -2,15 +2,14 @@
 name: forge-launch
 description: >-
   Gets the app forge built ready for its first visitors, inside the app
-  itself: a landing page on its own route in the stack profile, built in the
-  concept the user picked at their look level (the page a 3D hero belongs
-  on), prices in EUR including VAT read from the app's database, with the
-  checkout and tests to match, a privacy policy that names every processor
-  trackers.py finds, terms with the consumer rules, a cookie notice only when
-  something non-essential is set, the Dutch business details to verify (KvK
-  number, contact details, VAT ID), basic SEO with an Open Graph image of the
-  user's own, and a launch checklist. Shows the result on the user's own
-  screen. No fake reviews or testimonials. Writes forge-work/launch.md. Not
+  itself, with only the pages this app needs: a privacy policy that names
+  every processor trackers.py finds, terms with the consumer rules when people
+  pay or agree to something, a landing page with basic SEO when strangers have
+  to be won over (built in the concept the user picked, at their look level),
+  prices in EUR including VAT read from the app's database with checkout and
+  tests to match, a cookie notice only when something non-essential is set,
+  the Dutch business details to verify and a launch checklist. Shows the
+  result on the user's own screen. No fake reviews or testimonials. Writes forge-work/launch.md. Not
   legal advice. Use after /forge-design brand, or when the user says
   "landing page", "pricing page", "how much should I charge", "privacy
   policy", "terms and conditions", "algemene voorwaarden", "cookie banner",
@@ -19,8 +18,15 @@ description: >-
 
 # forge-launch
 
-Reads plan.md, brand.md, brand.json, features.csv, design/brief.md, design/tokens.json and, if there, compare.md and
-feedback.md in `forge-work/`. Builds the landing, pricing, legal and contact pages in the app; writes launch.md.
+Reads plan.md, brand, design and, if there, study.md and compare.md in `forge-work/`. Writes launch.md. Builds only
+the pages this app needs, since each is one the user has to keep up:
+
+| the app | pages |
+| --- | --- |
+| every app with a public page or personal data | `/privacy`, and the business details in a footer (no `/contact` page unless asked) |
+| people pay, book or sign up for something | + `/terms`; business customers' client data: + `/dpa` |
+| strangers must be won over | + the landing page (Step 2) and SEO (Step 5); tiers: + `/pricing` |
+| only invited people use it (a club, a team, a shop's own staff) | no landing page, no sitemap or OG image: `noindex`, and launch.md says `OG image: none, invited users only` |
 
 ## Ground rules
 
@@ -36,34 +42,31 @@ Also for this skill:
 - **No fake proof**: no invented testimonials, reviews, ratings, user counts or press logos, no quotes from compare's
   reviews, not even without a name; a real user's words only with their written OK, noted in launch.md. No names,
   logos or screenshots of competitors or the original on the site. No fake countdowns or pre-ticked boxes.
-- Legal pages are written fresh in plain words: a checklist to verify, not legal advice. Never invent a business
-  detail: write `TO-FILL` until the user gives it. Stripe stays in test mode. In auto mode Steps 1.2, 1.3, 4.1 and
-  4.4 ask nothing (rules.md section 7): each fact is `TO-FILL`, who buys is consumers (the stricter rules) until the
-  user says otherwise, the headline from plan.md, only strictly necessary cookies; name each in the checkpoint.
-- The stack runs production images: `docker compose up -d --build --wait` after each change, before you look or test.
-- Commit after each step that changed the app (`launch: pricing and checkout`) once all tests pass and these exit 0:
-  `python3 ../forge-check/secretscan.py .`, `python3 ../forge-design/sweep.py .` and (clone mode) `../forge-build/copycheck.py`.
+- Legal pages are written fresh in plain words, a checklist to verify, not legal advice. Never invent a business
+  detail: `TO-FILL` until the user gives it. Stripe stays in test mode. Auto mode asks nothing in Steps 1 and 4
+  (rules.md section 7): facts are `TO-FILL`, buyers are consumers (the stricter rules), cookies strictly necessary only.
+- After each change, make it show the way the app runs (rules.md section 9: rebuild or restart) before you look or test.
+- Commit each step that changed the app (`launch: pricing and checkout`) once all tests pass and these exit 0:
+  `python3 ../forge-check/secretscan.py .`, `python3 ../forge-design/sweep.py .`, clone mode `../forge-build/copycheck.py`.
 
 ## Step 1: read, ask, branch, before
 1. `python3 ../forge/gitguard.py` must exit 0 (a work branch, not main). Exit 1: `git switch -c forge/launch`.
    Copy the template `../forge-launch/launch.md` to `forge-work/launch.md` (if it exists, update it in place).
-2. Read plan.md (`Profile:`, `PWA:`, Payments, routes), brand.md and compare.md's recommended angle. No compare.md
-   or feedback.md: ask the user for the headline (what, for whom) and the problem, and start from plan.md's prices.
-3. Ask what you cannot know: business name, legal form and KvK number; contact email and phone; which address may be
-   shown; the VAT ID, or that the business uses the KOR (the Dutch small-business scheme: no VAT charged); who buys
-   (consumers, businesses or both); the public domain. A hobby that earns nothing: no KvK or VAT ID (to verify).
+2. Read plan.md (`Profile:`, `PWA:`, Payments, routes), brand.md and the gap (study.md) or recommended angle
+   (compare.md). Neither: ask the user for the headline (what, for whom) and the problem.
+3. Ask what you cannot know: business name, legal form, KvK number; contact email, phone and the address to show; the
+   VAT ID or the KOR (no VAT charged); consumers, businesses or both; the domain. An earning-nothing hobby: no KvK, VAT.
 4. plan.md's "Money goes to" names other businesses: forge builds no Stripe Connect (`../forge-build/payments.md`
    section 1), so the site sells only what the user sells. Business customers' own clients' data in the app (a
    salon's client list): the user is their processor (verwerker) and owes each a data processing agreement (`/dpa`).
-5. **Show the result** (rules.md section 9), from here to Step 7. The user usually looks at the stack on port 8080:
-   write its folder, branch (`git branch --show-current`, `git worktree list`) and any service worker in the
+5. **Show the result** (rules.md section 9), from here to Step 7. Write the address the user looks at, its folder, branch (`git branch --show-current`, `git worktree list`) and any service worker in the
    `Runs at:` line (cannot tell: ask "How do you open the app, and at which address?"). **Before** shots of every
    public page there is now (at least `/`) into `forge-work/launch/shots/before`, with `forge-work/design/shots.mjs`
    (copy `../forge-design/shots.example.mjs` there first, over an older copy too: `../forge-design/review.md`
    section 1). Tell the user in two lines what comes and in which order.
 
 ## Step 2: the landing page
-Public, no login, full HTML from the server (link previews skip JavaScript). It is the app's front door, built in
+Only when strangers must be won over (table above), else just the footer. Public, no login, full HTML from the server (link previews skip JavaScript). It is the app's front door, built in
 the concept the user picked (the `Concept:` line of `forge-work/design/brief.md`, and its tokens) at the look level.
 **The level.** `python3 ../forge/level.py get look` prints it. Exit 1, none yet: choose it (`../forge/levels.md`,
 "Choosing the level"): `set look 2 --why '<one line>'` (or 1), and say it; no question. A level the user names:
@@ -71,10 +74,9 @@ the concept the user picked (the `Concept:` line of `forge-work/design/brief.md`
 never less and never more, and write `Level: N` in launch.md. What each level adds, and what the first screen
 shows at rest at 1440 and 390 wide: the look table and "What each look level shows" in `../forge/levels.md`.
 
-Level 4 and 5: the hero scene belongs on this page. When `/forge-design motion` built one, mount that same scene
-here; else build it as `../forge-design/motion.md` sections 9 and 10 say, wired as the profile's "3D scene" line in
-`../forge-plan/profiles.md` says (lazy, client only, with a poster). Build every part under `## Landing page` in
-launch.md and tick each one you saw on the rebuilt stack. Then show the user the page, before and after.
+Level 4 and 5: the hero scene belongs here: mount the one `/forge-design motion` built, else build it as
+`../forge-design/motion.md` sections 9 and 10 and the profile's "3D scene" line (`../forge-plan/profiles.md`) say.
+Build every part under `## Landing page` in launch.md, tick what you saw running, and show it before and after.
 
 Where it goes: laravel `resources/views/landing.blade.php` in place of the kit's `welcome` view, `->name('home')` kept
 on `/` (the kits' login pages link to it; if `/` is the app, logged-in users get the dashboard: `Route::get('/', fn ()
@@ -94,7 +96,7 @@ after, and when), per seat or flat, at most three tiers on `/pricing` named for 
 (the yearly amount shown); billing as payments.md section 7 says, with the Customer Portal (cancelling as easy as
 signing up) and an email before a trial ends or a yearly plan renews.
 
-- Start from compare.md's pricing table and the price complaints in feedback.md (with counts), or plan.md's Payments.
+- Start from the prices and price complaints in compare.md or study.md, or plan.md's Payments.
   Prices read over three months ago: read those public pages again, save the text outside the project, run
   `python3 ../forge-check/untrusted.py <file>`, and put the new prices and dates in launch.md.
 - Consumers see EUR including VAT and every unavoidable cost: 21% standard, 9% for some services (hairdressing), no
@@ -124,6 +126,7 @@ signing up) and an email before a trial ends or a yearly plan renews.
 5. Fill in launch.md's "Dutch business basics" and "Launch checklist". Tick only what you saw in the running app.
 
 ## Step 5: basic SEO
+Only with a landing page; else `noindex` on every page and skip this step.
 - Absolute URLs (canonical, `og:url`, `og:image`, sitemap) come from one setting, never a written host: laravel
   `config('app.url')` (`APP_URL`), django a `SITE_URL` setting from the environment (add it to `.env.example`), next
   `metadataBase` from `NEXT_PUBLIC_SITE_URL`, static `%VITE_SITE_URL%` in the HTML (those two in `.env.production`).
@@ -145,8 +148,7 @@ In the profile's test runner and with Playwright (as in `../forge-check/e2e.exam
   the right plan or booking. Stripe's pages block automated tests, so this one is manual; write it in launch.md.
 
 ## Step 7: show it
-1. **Make it show**: `docker compose up -d --build --wait` from the work branch; `PWA: yes`: bump `VERSION` in `sw.js`.
-   Load every new page on the user's address yourself.
+1. **Make it show** from the work branch; `PWA: yes`: bump `VERSION` in `sw.js`. Load every new page yourself.
 2. **After** shots with the same flags plus `--overflow --contrast` into `forge-work/launch/shots/after`, with no line
    "wide", "low contrast" or "console"; `python3 ../forge-design/changed.py forge-work/launch/shots/before
    forge-work/launch/shots/after` must say VISIBLE CHANGE (exit 1: find the reason in rules.md section 9; exit 2 is
@@ -159,10 +161,6 @@ In the profile's test runner and with Playwright (as in `../forge-check/e2e.exam
    are bugs, fixed there); `python3 ../forge-check/walkcheck.py forge-work/test/walk.json` exits 0.
 
 ## Output
-`forge-work/launch.md` from the template; in the app the pages, prices, checkout and tests, committed step by step.
-
-## Next
-Checkpoint, at most 5 plain lines: the pages and the look level; the prices and whether the checkout matches; the
-processors and whether a cookie banner was needed; what is still `TO-FILL` (the legal pages are not legal advice); the
-hand-over of rules.md section 9 (branch, address, where to look first, the reduced-motion setting, the shots and clip,
-how to go back). Wait for the go; then `/forge-check secure`, `/forge-build pack` or `/forge`.
+`forge-work/launch.md` from the template, the app's changes committed. Checkpoint, at most 5 plain lines: the pages and
+level; the prices and whether checkout matches; the processors and any cookie banner; what is `TO-FILL` (not legal
+advice); the hand-over of rules.md section 9. Wait for the go; then `/forge-check secure`, `/forge-build pack` or `/forge`.
