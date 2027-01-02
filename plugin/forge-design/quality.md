@@ -73,10 +73,26 @@ They are designed as fully as the front door, never as what is left over.
 - **Login:** one large picture from the app's world, one line in the heading face, a plain form: labels above, show
   password, the error next to its field, a busy state on the button. At 390 the picture is a band and the form
   starts in the first screen.
-- **Work screens** (overview, list, detail, users, settings): no selling headline, no picture to fill space. A
-  navigation of its own, then the work: first what waits for the user, in the form the data asks for (section 1),
-  and where the job is to move things (a day to plan, stages to pass), done on the screen itself. The accent marks
-  the next action only. Empty, error, filtered and done states are built, and the numbers agree between screens.
+- **Work screens** (overview, list, detail, users, settings): serious, modern business software. No selling
+  headline, no coloured band, no display type, and no drawing or photo that is only there to fill space. A
+  thumbnail of a real thing the job is about is content.
+
+The shape that holds, from screens the owner of such a business judged, is the default until the app's own
+look or the user says otherwise:
+
+- **Shell.** On a desktop a quiet side menu (the app's mark and name, search, the screens with a count where one
+  helps, who is signed in) and a thin top bar: where you are, and at most one primary and one other action. On a
+  phone the menu is a bar at the bottom, with the primary action above it.
+- **Head.** The page's plain title, beside it a status that says what needs attention, under it one line of
+  facts. Figures only when someone acts on them, and then in one quiet strip.
+- **The work, in the form the trade itself uses**: a planning board (a row per thing, a bar per booking, today
+  marked, moved by dragging), a table with a tick box and a status per row, or a record with its history beside a
+  panel of details. Where the job is to move or tick things, it is done on the screen itself, with undo; a new one starts from the
+  empty place it will take. No name is cut off, and a message never covers a row.
+- **Finish.** White, 1px lines, hardly any shadow, corners 6 to 10px, one interface face, tabular figures. The one
+  accent marks the primary action and where you are; amber and red only what needs attention. Dense, and calm.
+
+Empty, error, filtered and done states are built, and the numbers agree between screens.
 
 ## Pass or redo, before anyone sees it
 
@@ -121,8 +137,8 @@ Open each screen's 390 by 844 and 1440 by 900 still and answer. One "no" means i
 
 ## 3. Type and colour
 
-- Visitor screens: text 16px or larger (18px for reading). Working screens: 14px or larger, labels and
-  meta 13px at least, contrast AA, nothing lost at 200% zoom. Line height 1.4 to 1.6, headings 1.1
+- Visitor screens: text 16px or larger (18px for reading). Working screens: 13 to 14px, labels and meta
+  12px at least, contrast AA, nothing lost at 200% zoom. Line height 1.4 to 1.6, headings 1.1
   to 1.25. Lines of 45 to 80 characters: a full-width paragraph on a wide screen is a fault.
 - A scale with real jumps (for example 14, 16, 20, 28, 40), two weights or three.
 - One colour world of the app's own carries it: the name, the picture of the work, the numbers that belong

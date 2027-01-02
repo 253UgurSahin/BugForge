@@ -305,12 +305,13 @@ What the Show step of `../forge-design/steps/design.md` asks, in full (rules.md 
 ## The generic look
 
 What makes an app look like every other one made in a hurry. Each is allowed only when the brief
-asks for it by name, as its `## Keep` does for the app's own taste.
+asks for it by name, as its `## Keep` does for the app's own taste. The quiet business style of a working
+screen (`../forge-design/quality.md`, "Login and work screens") is none of these.
 
 - A purple-to-blue gradient, gradient text, or a glowing blob behind the headline.
 - A centred headline, a centred paragraph, two buttons, then three cards with an icon each.
 - Every corner 12 to 16px with the same soft shadow; cards inside cards.
-- One font at two weights for everything, with no contrast in size.
+- On a visitor screen, one font at two weights for everything, with no contrast in size.
 - Glass blur on every surface; a dark theme that is the light one inverted.
 - Emoji as icons; stock 3D or flat people illustrations; a decorative chart with invented numbers.
 - The accent colour on everything: links, icons, borders, badges and headings at once.
@@ -322,7 +323,7 @@ asks for it by name, as its `## Keep` does for the app's own taste.
 - Cards that tilt, sections that fade in one by one, or scroll that is taken over, on screens people work in.
 - A row of stat tiles nobody decides anything from, and numbers that count up where people compare them.
 - Everything in a card in a grid, with the same weight, whatever the data is.
-- A white page, a narrow column and hairlines that could be any office's form.
+- A narrow column of fields on a white page that could be any office's form.
 - A diagram, a table or a list as the first thing a visitor sees, where the thing itself could be.
 - Props behind or around the content that show nothing of what is on offer.
 - A working screen that is only rows and boxes when its work has a shape to draw (places, seats, a day).

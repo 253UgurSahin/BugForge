@@ -838,6 +838,13 @@ class FindingTests(Checks):
         self.assert_fails("launch", "copycheck.py exits 2: it could not check", "holds no text of the original",
                           args=("--mode", "clone"))
 
+    def test_specs_of_an_app_that_is_not_javascript_live_in_forge_work(self):
+        self.finish("test")
+        shutil.move(os.path.join(self.root, "e2e"), os.path.join(self.root, "forge-work", "e2e"))
+        for mode in ("idea", "improve"):
+            with self.subTest(mode=mode):
+                self.assert_passes("test", "--mode", mode)
+
     def test_n25_a_test_phase_with_no_tests(self):
         self.finish("test")
         shutil.rmtree(os.path.join(self.root, "e2e"))
