@@ -124,6 +124,13 @@ class NpmTests(Project):
         self.assertEqual(finding["severity"], "high")
         self.assertEqual(finding["packages"], ["lodahs (like lodash)"])
 
+    def test_composer_own_vendor_is_no_look_alike(self):
+        # laravel/pail sits one letter from laravel/sail; only Laravel can publish under laravel/.
+        self.write("composer.json", json.dumps({"require": {
+            "laravel/pail": "^1.2", "laravel/tail": "^1.0", "larave1/sail": "^1.0", "laravel/framework": "^11.0"}}))
+        self.write("composer.lock", json.dumps({"packages": []}))
+        self.assertEqual(self.rules()["supply-typosquat"]["packages"], ["larave1/sail (like laravel/sail)"])
+
     def test_node_modules_and_forge_work_are_not_walked(self):
         self.npm({"react": "^18.3.1"}, react=entry("react", "18.3.1"))
         for folder in ("node_modules/dep", "forge-work/notes"):

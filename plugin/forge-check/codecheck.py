@@ -20,6 +20,7 @@ import re
 import sys
 
 import _walk
+from _phpfixed import fixed_only
 from _walk import SEVERITIES
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build",
@@ -66,6 +67,7 @@ SQLI = "anyone who controls a value can rewrite the query and read, change or de
 XSS = "input in it can add scripts to the page that steal visitors' logins (cross-site scripting)"
 MITM = "anyone on the network path (public Wi-Fi, a hacked router) can read or change the traffic"
 FORGED = "other sites can make a logged-in visitor's browser send this request"
+NAMES = "; a column or table name cannot be passed that way: take it from a fixed list in your code"
 PUBLIC = "NEXT_PUBLIC_ values are built into the JavaScript that every visitor downloads"
 
 
@@ -85,7 +87,7 @@ PHP_RULES = [
     rule("php-unserialize", "critical", r"\bunserialize\s*\(", "Visitor data read with unserialize",
          RCE, "use json_decode() for anything that comes from a visitor", also=PHP_INPUT),
     rule("php-sql", "critical", PHP_SQL, "Database query built from visitor input", SQLI,
-         "use prepared statements with ? placeholders (PDO, mysqli, Laravel)", also=PHP_GLUED),
+         "use prepared statements with ? placeholders (PDO, mysqli, Laravel)" + NAMES, also=PHP_GLUED),
     rule("php-shell", "critical", PHP_SHELL, "Shell command built from visitor input", SHELL,
          "use escapeshellarg() on each input", also=r"(?<!escapeshellarg\()" + PHP_INPUT),
     rule("php-echo-input", "high", PHP_ECHO, "Visitor input printed into the page unescaped", XSS,
@@ -94,7 +96,7 @@ PHP_RULES = [
          "use {{ }}, which escapes; keep {!! !!} only for HTML you built yourself; for a plain-text"
          " email, use a Markdown mailable"),
     rule("php-raw-sql", "high", PHP_RAW_VAR, "Raw database query with a PHP variable inside", SQLI,
-         "pass values as bindings, such as whereRaw('price > ?', [$price])"),
+         "pass values as bindings, such as whereRaw('price > ?', [$price])" + NAMES),
     rule("php-weak-hash", "medium", r"(?i)\b(?:md5|sha1)\s*\(", "Password hashed with md5 or sha1",
          "these hashes are quick to crack", "use password_hash() instead", also=PASSWORD),
 ]
@@ -110,7 +112,8 @@ PY_RULES = [
     rule("py-os-system", "medium", r"\bos\.system\s*\(", "Shell command run with os.system", SHELL,
          "use subprocess.run() with a list of arguments"),
     rule("py-sql", "critical", PY_SQL, "Database query built with string formatting", SQLI,
-         "pass values separately: cursor.execute('... WHERE id = %s', [user_id])", multiline=True),
+         "pass values separately: cursor.execute('... WHERE id = %s', [user_id])" + NAMES,
+         multiline=True),
     rule("py-verify-false", "high", r"\bverify\s*=\s*False\b", "Certificate check turned off", MITM,
          "remove that option; for your own certificate authority pass verify='/path/to/ca.pem'"),
     rule("py-debug", "medium", r"^\s*DEBUG\s*=\s*True\b", "Debug mode on",
@@ -135,7 +138,8 @@ JS_RULES = [
     rule("js-shell", "high", JS_EXEC + JS_BUILT, "Shell command built from a string", SHELL,
          "use execFile() or spawn() with a list of arguments, not exec", multiline=True),
     rule("js-sql", "critical", JS_SQL + JS_BUILT, "Database query built by pasting in values", SQLI,
-         "use placeholders, such as db.query('... WHERE id = $1', [id])", multiline=True),
+         "use placeholders, such as db.query('... WHERE id = $1', [id])" + NAMES,
+         multiline=True),
     rule("js-tls-off", "high", JS_TLS_OFF, "Certificate check turned off", MITM,
          "remove it; to trust your own certificates use the ca option or NODE_EXTRA_CA_CERTS"),
     rule("js-cors-any", "medium", JS_CORS, "Any website may call this API",
@@ -143,6 +147,9 @@ JS_RULES = [
     rule("js-next-public", "high", r"\bNEXT_PUBLIC_\w*(?:SECRET|PRIVATE|PASSWORD|TOKEN)",
          "Secret sent to every browser", PUBLIC, "drop the prefix and use it in server code only"),
 ]
+FIXED_SQL = {"rule": "php-raw-sql-fixed", "severity": "low", "title": "Raw database query put together from fixed parts",
+             "why": "safe as long as those parts stay fixed: a value from outside in that place can rewrite the query",
+             "fix": "check that each column or table name comes from a fixed list, and pass values with ?"}
 RULES = {"php": PHP_RULES, "python": PY_RULES, "js": JS_RULES}
 BLADE_COMMENT = re.compile(r"\{\{--.*?--\}\}", re.S)  # {{-- never shown --}}
 
@@ -175,7 +182,8 @@ def scan_text(text, language, where):
             if last is not None and reached.get(rule["info"]["rule"], -1) < index:
                 reached[rule["info"]["rule"]] = last
                 place = {"where": "%s:%d" % (where, index + 1), "file": where, "line": index + 1}
-                findings.append(dict(rule["info"], **place))
+                lower = rule["info"]["rule"] == "php-raw-sql" and fixed_only(lines, index)
+                findings.append(dict(FIXED_SQL if lower else rule["info"], **place))
     return findings
 
 

@@ -60,7 +60,7 @@ def look_alike(name, kind):
         same = next((i for i, (a, b) in enumerate(zip(name, known)) if a != b), min(len(name), len(known)))
         a, b = name[same:], known[same:]  # what is left after the letters they share
         if len(known) >= 5 and (a[1:] == b[1:] or a[1:] == b or a == b[1:] or (a[:2] == b[1::-1] and a[2:] == b[2:])):
-            return known
+            return None if kind == "composer" and name.split("/")[0] == known.split("/")[0] else known  # own vendor
     return None
 
 def licence_of(value):
