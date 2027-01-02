@@ -68,8 +68,8 @@ to 5 builds motion too: `### motion [look]`, report `forge-work/motion.md`); eac
 1. **First, what the user looks at** (rules.md 9): what serves their local URL (a dev server that reloads by
    itself, a built app, containers), from which folder and branch (`git worktree list`), any service worker:
    `Served:` in improve.md. Unsure: ask "How do you open the app, and at which address?" Work in that folder.
-2. `git status --short` lists `forge-work/`: add it to the file `git rev-parse --git-path info/exclude`
-   names. `docs/map/` and the pointer line forge-map wrote: commit them on the new branch first (`docs: code map`). Anything else is the user's: ask them to commit or stash it; local files go in `.gitignore`.
+2. `git status --short` lists `forge-work/`: write `forge-work/.gitignore` with `*`. Anything else is the user's:
+   ask them to commit or stash it. Make the code map (`codemap.py build .`, in `forge-work/map/`).
 3. Note `git branch --show-current` (empty: a detached HEAD, ask where to start) and `git rev-parse --short
    HEAD`. `git switch -c forge/improve-<yyyymmdd>` (that name exists: add `-2`, `-3` ...) and tell the user;
    after a break, stay on it. `python3 ../forge/gitguard.py --clean` must exit 0.
@@ -88,8 +88,8 @@ lockfile with the app's own package manager (`composer install`, `pip install -r
 `../forge-design/motion.md` section 5), only when missing or older than it (under a running dev server: ask, stop
 it, restart it after). Tests can empty the database they reach: first `python3 ../forge-check/testdb.py .`; exit 1:
 name it and ask, in auto mode too (no go: only those that reach no database, as test.md Step 2.6 says). Write the
-result ("before: 140 passed, 2 failed", the rest not run); never skip a failing test. None: offer the runner in
-`../forge-plan/profiles.md`. **Secrets.** `python3 ../forge-check/secretscan.py .`, each finding as "Secrets
+result ("before: 140 passed, 2 failed", the rest not run); never skip a failing test. Another language: the test command the project
+names (README, Makefile, CI). None: offer the runner in `../forge-plan/profiles.md` or the language's own. **Secrets.** `python3 ../forge-check/secretscan.py .`, each finding as "Secrets
 before"; `.env` high: stop, tell the user; a Stripe live key: no Stripe call.
 
 ## Step 5: the findings, one at a time, in the agreed order
