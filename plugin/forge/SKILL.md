@@ -85,7 +85,7 @@ or missing, with the evidence (a file, a screenshot, a source); and the proposed
 Tell the user, in their language, in at most 12 lines: the three things that matter most in what you found;
 the steps in order, each with why and how deep (your picks, `../forge/levels.md` "Choosing the level"); what
 you leave out and why (a `*` phase that adds nothing here, not run for completeness). Then one
-question: "Go? With a stop after each step, or straight through?"
+question: "Go? I then run it all and stop only where the choice is yours; say 'step by step' to check each step."
 
 Never ask for levels, stack or style here: you propose them, the user corrects what they care about.
 
@@ -119,9 +119,9 @@ Repeat until `status` says all phases are done:
    change: answer it or make it inside the phase, then check and checkpoint again. A go covers the
    phase you showed, never the ones after it (auto mode aside).
 
-## Auto mode
+## Auto mode (the default)
 
-Only the user turns it on or off, in their own words ("run it all", "doe alles zelf"), at the start or later.
+The user's go on the flow starts it; "stap voor stap" or "ask me each time", then or later, turns it off.
 Keep those words: every `done <phase> --auto` records them. In it:
 
 - Steps 4.5 and 4.6 change: when `check` passes, run `done <phase> --auto '...'`, give the user the

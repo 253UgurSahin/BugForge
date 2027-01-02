@@ -131,24 +131,30 @@ def says(path, text):
     return ""
 
 
-def defines(path, text, limit=5):
-    """The names and routes PATH defines, as a short list; "" when none."""
+def defines(path, text, limit=8):
+    """The names and routes PATH defines, each with its line as name:12, as a short list; "" when none."""
     kind = os.path.splitext(path)[1].lower()
-    names = []
+    line = lambda at: text.count("\n", 0, at) + 1
+    names = {}  # name -> its first line
     pattern = DEFINES.get(ALIASES.get(kind, kind))
     if pattern:
         for found in re.finditer(pattern, text, re.M):
-            name = next((group for group in found.groups() if group), "")
-            if name and not name.startswith("_") and name not in names:
-                names.append(name)
-    routes = ["%s %s" % (verb.upper(), route or "/") for one in ROUTES for verb, route in re.findall(one, text)]
+            group = next((number for number in range(1, len(found.groups()) + 1) if found.group(number)), 0)
+            if group and not found.group(group).startswith("_"):
+                names.setdefault(found.group(group), line(found.start(group)))
+    routes = {}
+    for one in ROUTES:
+        for found in re.finditer(one, text):
+            routes.setdefault("%s %s" % (found.group(1).upper(), found.group(2) or "/"), line(found.start(1)))
     if path.endswith("urls.py"):
-        routes += ["path /%s" % route for route in re.findall(r"\bpath\(\s*['\"]([^'\"]*)", text)]
+        for found in re.finditer(r"\bpath\(\s*['\"]([^'\"]*)", text):
+            routes.setdefault("path /%s" % found.group(1), line(found.start(1)))
+    listed = ["%s:%d" % item for item in list(routes.items()) + list(names.items())]
     page = re.match(r"(?:.*/)?app/(?:(.*)/)?(page|route)\.[jt]sx?$", path)
     if page:  # Next.js: the folder is the route
-        routes.append("%s /%s" % (page.group(2), re.sub(r"\([^)]*\)/?", "", page.group(1) or "")))
-    names = [name.replace("|", "/") for name in routes + names]
-    return ", ".join(names[:limit]) + (" +%d" % (len(names) - limit) if len(names) > limit else "")
+        listed.insert(len(routes), "%s /%s" % (page.group(2), re.sub(r"\([^)]*\)/?", "", page.group(1) or "")))
+    listed = [one.replace("|", "/") for one in listed]
+    return ", ".join(listed[:limit]) + (" +%d" % (len(listed) - limit) if len(listed) > limit else "")
 
 
 def compose_services(text):

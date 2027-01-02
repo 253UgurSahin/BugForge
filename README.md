@@ -33,8 +33,9 @@ changes the rest:
   container setup, and the work stops until they pass.
 - **Tested like a user would.** A browser walks every page at phone, tablet and desktop width, in
   light and dark: console errors, broken links, accessibility, speed against a budget, edge cases.
-- **You decide.** A checkpoint after every phase, or auto mode: say "run it all" and it goes from
-  phase to phase on its own and fixes what fails. The security go is always yours.
+- **You decide.** One go on the proposed flow, then it runs straight through and fixes what fails. It
+  still stops for what is yours: the design pick, prices, names, the security go. Say "step by step"
+  to get a checkpoint after every phase.
 
 BugForge has 10 skills. `/forge` runs a whole project; the other nine each do one kind of work.
 Four of them have parts you can call on their own, such as `/forge-design motion` or
@@ -64,9 +65,10 @@ Or ask one skill for one thing, with a level if you like:
 - `/forge-check test grondig`: the tests at level 4 (Thorough).
 - `/forge-check secure`: the security gate; it asks how deep.
 
-Claude analyses first, proposes the steps, asks for your go, runs the first phase, shows you a checkpoint of at most 5 lines plus
-the gate's result, and waits. Say "go" to continue, or ask for changes first. Say "run it all on
-your own" for auto mode (below). Say "where were we" in a new session to pick up where you left off.
+Claude analyses first, proposes the steps and asks for your go once. Then it runs them one after another, shows
+each checkpoint (at most 5 lines plus the gate's result) as a report, and stops where the choice is yours
+(below). Say "step by step" to have it wait after each phase. Say "where were we" in a new session to pick up
+where you left off.
 
 ## Levels
 
@@ -245,13 +247,12 @@ python3 $FORGE/forge/level.py show look --nl  # the levels, in Dutch
 
 ### Auto mode
 
-Say it in your own words ("run it all", "do not stop after each phase", "doe alles zelf") and
-BugForge goes from phase to phase without waiting. The gate still runs every exit check, and
-records each phase with the words you asked for auto mode with; you get each checkpoint as a
-report. It still stops for:
+Straight through is the default: after your go on the flow, BugForge moves from phase to phase without
+waiting. The gate still runs every exit check, and records each phase with the words of your go; you get each
+checkpoint as a report. It still stops for:
 
 - the go of the secure phase, always, and any `Verdict: FAIL`;
-- the level, when you named none, and your pick of the three concepts: taste is yours;
+- your pick of the three design concepts: taste is yours;
 - a risk to accept, a bug to leave unfixed, a secret to rotate;
 - the question whether a domain is yours, before any active test on it;
 - a choice only you can make and that is costly to undo: the app's name, the stack profile when
@@ -261,8 +262,8 @@ report. It still stops for:
 The phases of the flow you agreed to run; those it leaves out are skipped. Choices that are cheap
 to change it makes itself and writes down with why; a fact only you can give (a business detail,
 a domain, a key) becomes a `TO-FILL` line under "For you". In every mode a failed test, check or
-scan is fixed at its cause, never by loosening the check. Auto mode does not carry over to a new
-chat: it asks you again. Say "stop after each phase again" to turn auto mode off.
+scan is fixed at its cause, never by loosening the check. A go does not carry over to a new
+chat: it asks you once again. Say "step by step" for a stop after each phase.
 
 `init --force` starts over: it forgets every approval, and test, diff, secure, audit, inspect and
 improve run again, since their reports must be newer than the new start.

@@ -46,9 +46,10 @@ whose work has a shape, at least two of the three show it as a picture beside th
 | the level in it | what levels 1 to N look like in this idea: at 4 or 5, which scene and what it becomes |
 | notice first | what the user sees in the first second |
 
-The three must differ on at least three of: personality of the type, temperature and contrast of
-the colour, density, shape, the character of the motion, the hero. Two concepts that are the same
-layout in other colours are one concept. Make one of them the safest, one the boldest, and one the
+The three differ first in what is biggest on the screen and how the work is laid out (for a walking round: the
+round on a map, one dog at a time, the day as a time line), and also on at least three of: personality of the
+type, temperature and contrast of the colour, density, shape, the character of the motion. Two concepts that are
+the same layout in other colours are one concept. Make one of them the safest, one the boldest, and one the
 most literal to the app's world; do not say which is which to the user.
 
 At level 4 and 5 the hero is not "a 3D thing": it is the idea made to move. Water for an app
@@ -131,10 +132,13 @@ detail the small board loses. Then the board itself: the same command with `--wi
 live) copied to `forge-work/design/concepts/board.png`.
 
 Each preview is the real first screen at the quality you would ship, not a sketch: it decides what gets built.
+Calm comes first: each thing said once, one accent for the step at hand. Look at the stills and take out what a
+reader would call busy before anyone sees them.
 
 ## 4. Show them and ask once
 
-Tell the user, in their language, in this order:
+Show the three in the chat as pictures when you can: one image with the three first screens side by side on the
+desktop, one on the phone. Then tell the user, in their language, in this order:
 
 1. How to open the board: with the server (from level 4, or a preview with a kit file), its
    address `http://127.0.0.1:<port>/`, never the file path, which shows no 3D; without one, the
@@ -152,7 +156,8 @@ your reply and go on; do not ask again.
 
 ## 5. After the choice
 
-- The user left the pick to you ("choose yourself"): take the one in which the owner sees their own day at a
+- The user left the pick to you in words about the design ("choose yourself which one"; "doe alles zelf" or "run
+  it all" alone is not that): take the one in which the owner sees their own day at a
   glance, among those that pass the craft floor on a phone, and say why in one line.
 - Write the choice at the top of `forge-work/design/brief.md`: `Concept: B (Bridge at night), with
   the colours of A. The user said: "<their words>"`, then fill in the brief from that concept.

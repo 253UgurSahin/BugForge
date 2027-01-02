@@ -60,8 +60,8 @@ class BuildTests(Project):
         code, out = self.run_map("build")
         self.assertEqual(code, 0, out)
         area = self.read("docs/map/src.md")
-        self.assertIn("| `src/booking.py` | Books a slot and refuses a double booking. | book |", area)
-        self.assertIn("| `src/plain.js` | ? | total |", area)
+        self.assertIn("| `src/booking.py` | Books a slot and refuses a double booking. | book:3 |", area)
+        self.assertIn("| `src/plain.js` | ? | total:1 |", area)
         self.assertIn("[src](src.md)", self.read("docs/map/MAP.md"))
         self.assertIn("src/plain.js", json.loads(self.read("docs/map/map.json"))["files"])
 

@@ -69,14 +69,13 @@ are reference only and never ship.
 
 ## 7. Checkpoints, auto mode and git
 
-- At every checkpoint, show a short summary and wait for the user's go.
-  Silence is not a yes.
-- **Auto mode** is on only after the user asks for it in this chat, in their
-  own words ("run it all", "do not stop after each phase", "doe alles
-  zelf"). A phase whose exit checks pass is then recorded with
-  `gate.py done <phase> --auto '<those words>'` and the work goes on. The
-  checkpoint's lines are still shown, as a report. It is off again as soon
-  as the user says so.
+- At every checkpoint, show a short summary. Silence is not a yes.
+- **Auto mode, straight through, is the default** once the user has given their
+  go on the proposed flow in this chat (or asked for it: "run it all", "doe
+  alles zelf"). A phase whose exit checks pass is recorded with
+  `gate.py done <phase> --auto '<those words>'` and the work goes on; the
+  checkpoint's lines are shown as a report. Step by step, with a go after each
+  phase (`--approved`), as soon as the user asks for it ("stap voor stap").
 - In auto mode you still stop and wait for:
   - the go of the secure phase, which is always the user's own;
   - a `Verdict: FAIL`, an accepted risk, a `[wontfix]`, a rotated secret;

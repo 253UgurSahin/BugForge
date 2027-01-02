@@ -599,8 +599,9 @@ class AutoModeTests(Project):
         code, out, _ = self.gate("init", "--mode", "idea")
         self.assertEqual(code, 0)
         self.assertIn("wait for their go", out)
-        self.assertIn("Auto mode, when the user asked for it in this chat: once check passes, done --auto '<their "
-                      "words>', the checkpoint as a report, and go on (rules.md 7).", out)
+        self.assertIn("Straight through after the user's go in this chat is the default: once check passes, done --auto "
+                      "'<their words>', the checkpoint as a report, and go on (rules.md 7).", out)
+        self.assertIn("If they asked for a stop per phase", out)
 
     def test_auto_still_needs_passing_checks_words_and_the_order(self):
         self.gate("init", "--mode", "improve")

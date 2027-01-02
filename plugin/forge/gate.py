@@ -170,7 +170,8 @@ def next_step(state):
     waiting, gate = still_open(state), PYTHON + " " + shlex.quote(os.path.abspath(__file__))
     if not waiting:
         return STEPS["done"]
-    text = STEPS["auto" if state.get("auto") and waiting[0] not in ASKS else "plain"]  # ASKS: never --auto
+    mode = "plain" if waiting[0] in ASKS else {True: "auto", False: "plain", None: "default"}[state.get("auto")]
+    text = STEPS[mode]  # ASKS: never --auto; None: nothing recorded yet, so neither choice was made
     return (text + STEPS["skip"] * (waiting[0] in OPTIONAL)).format(waiting[0], gate, SKILL[waiting[0]],
                                                                      ONLY.get(waiting[0], ""))
 
