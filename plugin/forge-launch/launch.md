@@ -108,7 +108,7 @@ Check against acm.nl (selling to consumers), the KvK and the Belastingdienst. No
       IDs in the app's database and the Customer Portal set up again; live keys only in the server's `.env`; a
       live webhook endpoint with its own signing secret.
 - [ ] iDEAL becomes Wero: read Stripe's iDEAL to Wero migration page before going live.
-- [ ] Domain, TLS and a reverse proxy in front of the containers (with containers: RUN.md from /forge-build pack).
+- [ ] Domain, TLS and a reverse proxy or host in front of the app (README, Run it).
 - [ ] SMTP with SPF, DKIM and DMARC; a support address someone reads; a backup restored once.
 - [ ] The trademark checks still "to run" in brand.md.
 - [ ] First users: a beta list, the places competitors' unhappy users talk (compare.md), the first 10 users

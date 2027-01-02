@@ -32,9 +32,8 @@ The user picked a concept on the board of the design part. The brand follows it:
 
 Rules.md section 9, before the first change:
 
-1. **What serves the local URL.** A new app from `/forge-build`: its containers, started from the
-   project folder with `docker compose up -d --build --wait`, at the address RUN.md gives (usually
-   http://localhost:8080). The user's own app: a dev server that reloads by itself, a built app or
+1. **What serves the local URL.** A new app from `/forge-build`: its dev server, started from the
+   project folder as the README says. The user's own app: a dev server that reloads by itself, a built app or
    containers; from which folder and branch (`git branch --show-current`, `git worktree list`); and
    whether a service worker sits in front (`PWA: yes` in plan.md, or a `sw.js` in `public/`). Write
    it under `## How it runs`, the first section of brand.md. Cannot tell: ask one question, "How do
@@ -159,7 +158,7 @@ that fight it. In clone mode, list the runs of 4 or more words they share with t
      called Linear. The sweep lists them; tell the user which ones you added.
 2. Replace the name, colours and strings everywhere: the app name setting (laravel `APP_NAME` in
    `.env.example`, `config/app.php` and `.env`, that line changed by a script that never prints the file,
-   like the one in Step 5 of `/forge-build pack`; django settings and `base.html`; next the root layout's
+   a few lines of Python that rewrite only that line; django settings and `base.html`; next the root layout's
    `metadata`; static `index.html`), titles and meta tags, `package.json` or `composer.json`, email
    templates and the sender name, the manifest's `name` and `short_name`, error pages, the README and
    the expected texts in the e2e tests. Rename files and folders with the old name; fix imports.
@@ -168,8 +167,7 @@ that fight it. In clone mode, list the runs of 4 or more words they share with t
    wrong (the error says what), or the sweep is INCOMPLETE (a file not read, no text file found). A
    mention that must stay (an "Import from Calendly" button) gets `forge:allow` on its line, only with
    the user's OK for that line. If it flags your new name, that name holds the old one: back to Step 1.
-4. Rebuild what serves the URL, now and after every later change: containers with `docker compose up
-   -d --build --wait`, a built app with its own build and start; a dev server reloads by itself. The
+4. Rebuild what serves the URL, now and after every later change: the user's own containers rebuilt their way, a built app with its own build and start; a dev server reloads by itself. The
    sweep cannot read images: check by eye the favicon and app icons (the logo or Step 4's letter, no
    shape of the original's mark), the OG image, README screenshots, the emails as they render, and the
    title in the browser tab.

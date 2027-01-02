@@ -1,20 +1,25 @@
 # Laravel: web (nginx) -> app (PHP-FPM) -> db (MariaDB), plus a queue worker.
-# Start: docker compose up -d --build --wait, then open http://localhost:8080 (another port: APP_PORT
-# in .env). RUN.md has the rest.
+# Start, from the project folder:
+#   docker compose -f docker/docker-compose.yml --env-file .env up -d --build --wait
+# then open http://localhost:8080 (another port: APP_PORT
+# in .env). docker/README.md has the rest.
 # Settings and secrets come from .env (copy .env.example). Nothing secret is written in this file.
 # The build args are public values that Vite writes into the JavaScript (see the Dockerfile).
 # The web, app and worker builds each make the Vite files, and web serves the ones app's pages
 # name: give all three the same args.
 
+name: app  # the app's short name: containers and volumes are named after it
+
 services:
   web:
     build:
-      context: .
+      context: ..
+      dockerfile: docker/Dockerfile
       target: web
       args:
         VITE_APP_NAME: ${APP_NAME:-Laravel}
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:8080"  # this machine only; a reverse proxy with HTTPS goes in front (RUN.md)
+      - "127.0.0.1:${APP_PORT:-8080}:8080"  # this machine only; a reverse proxy with HTTPS goes in front (docker/README.md)
     volumes:
       - storage:/var/www/html/storage:ro  # public uploads, through the public/storage link
     depends_on:
@@ -29,11 +34,12 @@ services:
 
   app:
     build:
-      context: .
+      context: ..
+      dockerfile: docker/Dockerfile
       target: app
       args:
         VITE_APP_NAME: ${APP_NAME:-Laravel}
-    env_file: .env
+    env_file: ../.env
     volumes:
       - storage:/var/www/html/storage
     depends_on:
@@ -51,12 +57,13 @@ services:
   # A scheduler works the same way: command: php artisan schedule:work
   worker:
     build:
-      context: .
+      context: ..
+      dockerfile: docker/Dockerfile
       target: app
       args:
         VITE_APP_NAME: ${APP_NAME:-Laravel}
     command: php artisan queue:work --tries=3 --max-time=3600
-    env_file: .env
+    env_file: ../.env
     volumes:
       - storage:/var/www/html/storage
     depends_on:
@@ -65,7 +72,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: mariadb:11.8
+    image: docker.io/library/mariadb:11.8
     environment:
       MARIADB_DATABASE: ${DB_DATABASE}
       MARIADB_USER: ${DB_USERNAME}
@@ -85,7 +92,7 @@ services:
   # Development only: catches every email; inbox at http://localhost:8025 (MAILPIT_PORT in .env).
   # Starts only with COMPOSE_PROFILES=dev in .env (see .env.example).
   mailpit:
-    image: axllent/mailpit:v1.32
+    image: docker.io/axllent/mailpit:v1.32
     profiles: ["dev"]
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"

@@ -27,7 +27,7 @@ changes the rest:
   gate checks that proof.
 - **Your stack.** Four tested stack profiles as the default, another stack when the needs ask for it, and any web
   profile can be a PWA.
-- **Containers, not hosting.** You get a Dockerfile, a compose file and a RUN.md. BugForge never deploys.
+- **Your own machine, not hosting.** You get the app with a README that says how to run it. BugForge never deploys.
 - **Stripe with iDEAL**, in test mode only.
 - **Safety is a gate.** Scripts check secrets, risky code, dependencies, headers, trackers and the
   container setup, and the work stops until they pass.
@@ -182,8 +182,8 @@ clips were recorded from that page:
 
 | mode | you give | phases, in order |
 | --- | --- | --- |
-| clone | the URL of an app to rebuild | recon, compare\*, plan, design, build, dashboard\*, motion\*, test, diff, brand, launch\*, secure, pack |
-| idea | an idea in your own words | compare\*, plan, design, build, dashboard\*, motion\*, test, brand, launch\*, secure, pack |
+| clone | the URL of an app to rebuild | recon, compare\*, plan, design, build, dashboard\*, motion\*, test, diff, brand, launch\*, secure |
+| idea | an idea in your own words | compare\*, plan, design, build, dashboard\*, motion\*, test, brand, launch\*, secure |
 | improve | your own repo | audit, inspect\*, improve, test, secure |
 
 \* optional: skipped only when you say so, and your reason is recorded. secure is never skipped.
@@ -193,10 +193,10 @@ so to leave it out you first record look level 1, and the app then stays near le
 In improve mode, `/forge-improve` offers the look next to the findings, for you to pick: a redesign
 (three concepts first), motion and 3D, and a dashboard when you name one or the app has a data
 screen, each at a level. `/forge-research compare` (competitors) and `/forge-build pack`
-(containers) are there when you ask for them.
+(Docker, optional) are there when you ask for them.
 
 Each phase is a skill or a part of one: plan is `/forge-plan`, recon is `/forge-research recon`,
-pack is `/forge-build pack`. You can also call any skill on its own: "redesign my app", "add a
+test is `/forge-check test`. You can also call any skill on its own: "redesign my app", "add a
 dashboard", "add animations", "test my app" or "is this safe" each start the skill that does it,
 on your own repo too.
 
@@ -212,7 +212,7 @@ on your own repo too.
      in each section that must not stay empty: for design also the concept board with its three
      previews and a block per component with its states, for build the look review's rounds.
    - Its scripts pass: contrast, bugs, the walk, parity, brand sweep, codecheck, secret scan,
-     packcheck, composecheck, the dashboard's numbers and the items of its level built in the app,
+     the dashboard's numbers and the items of its level built in the app,
      the motion in the app's own code, the level checks (the report's `Level:` line and the files
      the level asks for), and in clone mode the copy check once forge-research recon kept the
      original's text.
@@ -270,26 +270,28 @@ improve run again, since their reports must be newer than the new start.
 
 ## Stack profiles
 
-| profile | stack | services in docker compose | health URL |
+| profile | stack | what runs | health URL |
 | --- | --- | --- | --- |
-| laravel | PHP + MariaDB (Laravel) | nginx, PHP-FPM, MariaDB, queue worker | `/up` |
-| django | Python + PostgreSQL or MariaDB (Django) | gunicorn with WhiteNoise, PostgreSQL | `/healthz` |
-| next | Node/TypeScript + PostgreSQL (Next.js, self-hosted) | Node standalone server, PostgreSQL | `/api/health` |
-| static | static site or SPA (Vite + nginx) | nginx with the built files | `/` |
+| laravel | PHP + MariaDB (Laravel) | PHP, MariaDB, queue worker | `/up` |
+| django | Python + PostgreSQL or MariaDB (Django) | Django, PostgreSQL | `/healthz` |
+| next | Node/TypeScript + PostgreSQL (Next.js, self-hosted) | Node, PostgreSQL | `/api/health` |
+| static | static site or SPA (Vite + nginx) | the built files, from any web server | `/` |
 
 - **PWA** is a switch, not a profile: `PWA: yes` in `forge-work/plan.md` adds a manifest, icons, a
   service worker, an offline page and safe caching rules (never a signed-in page or a POST).
 - `forge-plan/profiles.md` is the one reference: how to pick, versions (with the date they were
   checked), auth, migrations, tests, Stripe library and the classic mistakes per profile.
 - An existing codebase keeps its stack: `forge-check/detect.py` names the closest profile.
-- Every server profile gets mailpit for development email (`COMPOSE_PROFILES=dev`).
+- BugForge first looks at what your computer has and plans with that (`forge/envcheck.py`).
 
 ## What you get at the end
 
-Clone and idea mode, in your project root: the app, its tests, and `Dockerfile`,
-`docker-compose.yml`, `.env.example`, `.dockerignore`, `RUN.md` (and `nginx.conf` for laravel and
-static). RUN.md explains the first start, backups and restore, updates, logs and HTTPS behind your
-own reverse proxy. You run it wherever you want.
+Clone and idea mode, in your project root: the app, its tests, `.env.example` and a README with how
+to run it. Nothing else unless you ask for it.
+
+Docker is optional. Ask for it (`/forge-build pack`) and everything goes into one folder, `docker/`,
+with its own README for the first start, backups, updates and HTTPS; outside that folder only
+`.dockerignore` is added. The files are built to work with Podman too.
 
 Improve mode: the fixes you picked on a `forge/improve-<date>` branch, one commit per finding (with
 a test where one can be written), and `forge-work/improve.md` with what was fixed, what was skipped
@@ -323,7 +325,7 @@ gallery (`examples/`) and the tests stay outside it, so an install holds only wh
 | `/forge-research` | recon, compare | Maps an app from public pages and your own account (screens, flows, components, data model, feature list); puts 2 to 5 competitors side by side and ranks what their users complain about and miss. |
 | `/forge-plan` | | Picks the stack profile and PWA with you, records the look and dashboard levels; writes the schema, routes, payments and build order. |
 | `/forge-design` | design, brand, dashboard, motion | Three moving concepts from the app's own world, then the brief, tokens, the theme and how you switch it, open fonts and icons, WCAG AA contrast, and the look built into your app (in an app that exists: the theme, the fonts, each component, then screen by screen, one commit each); your own name, palette and voice; dashboards on the app's own data; motion and 3D at your level, with the scene kit. Shows the result on your localhost with proof. |
-| `/forge-build` | build, pack | Scaffolds with the official installer, then builds screen by screen: auth, data access, Stripe with iDEAL, email, jobs; shows the first slice and the finished app on your localhost; fits the container templates and runs the stack until it is healthy. In clone mode it checks that no text is copied from the original. |
+| `/forge-build` | build, pack | Scaffolds with the official installer, then builds screen by screen: auth, data access, Stripe with iDEAL, email, jobs; shows the first slice and the finished app on your localhost; only when you ask, adds a `docker/` folder and runs it until it is healthy. In clone mode it checks that no text is copied from the original. |
 | `/forge-check` | test, diff, secure, audit, inspect | Tests at your level (unit, Playwright, a walk of every page at three widths in light and dark, edge cases, a fix loop); scores a clone against the original; the security gate with a verdict PASS or FAIL; reads your codebase without changing it, including how well it is made (Clean Code, SOLID, GRASP, design patterns: [`forge-check/craft.md`](plugin/forge-check/craft.md)); looks at a live URL like a visitor. |
 | `/forge-improve` | | One list of what to improve, from the audits and from the look (a redesign, motion and 3D, dashboards, each at a level), and the tests at a level; fixed on a new branch, one small commit each, tested where possible, then the security check. |
 | `/forge-launch` | | Landing page in your concept at your look level, prices in EUR with VAT, privacy policy, terms, cookie check, basic SEO, launch checklist. |
@@ -465,7 +467,7 @@ python3 plugin/forge/level.py show
 ## What BugForge never does
 
 - Deploy, SSH into a server, change DNS, open hosting accounts, or use Vercel, Netlify, Supabase or
-  any other platform. It builds containers; running them is your step.
+  any other platform. Running your app somewhere is your step.
 - Buy anything: no domains, trademarks or subscriptions.
 - Touch real money: Stripe test keys only. Live keys are yours.
 - Run your app's own tests before `forge-check/testdb.py` says they reach a database of their own,
@@ -488,9 +490,9 @@ The full rules: [`forge/rules.md`](plugin/forge/rules.md).
 
 ## Install
 
-Needs Claude Code, Python 3.9+, git, and Docker with the compose plugin. Building also uses your
-stack's own tools (PHP and Composer, Python, Node: /forge-build says which), or runs them in their
-Docker image. Playwright and Lighthouse need Node. Screenshots, frames and films of your app use
+Needs Claude Code, Python 3.9+ and git. Building also uses your stack's own tools (PHP and
+Composer, Python, Node, a database): BugForge checks which you have and says what is missing.
+Docker or Podman is only needed if you ask for the `docker/` folder. Playwright and Lighthouse need Node. Screenshots, frames and films of your app use
 Playwright too: when your project has none, it goes into `forge-work/design/`, next to the copy of
 the screenshot script, and your app's own package files stay as they are.
 
@@ -501,8 +503,8 @@ Works on Linux, macOS and Windows: the scripts are standard-library Python 3.9 a
 - **Windows:** Claude Code runs the scripts in Git Bash (part of Git for Windows). A python.org
   install has no `python3` there, so Claude runs `py -3` or `python` instead, as
   [`forge/rules.md`](plugin/forge/rules.md) tells it.
-- **Docker:** the container templates are Linux containers; on macOS and Windows, Docker Desktop
-  runs them the same way.
+- **Docker or Podman (optional):** the templates are Linux containers; on macOS and Windows, Docker
+  Desktop or Podman Desktop runs them.
 
 As a plugin, in Claude Code, one command at a time:
 
@@ -589,8 +591,9 @@ What the suite covers:
   `tests/test_examples.py` checks the gallery:
   every level is there, nothing loads from another host, and its copy of the kit equals the kit;
 - per stack profile: the container templates, installed in a scratch folder the way forge-build
-  pack does, pass `packcheck.py --fail-on low` (`tests/test_packcheck.py`). With Docker installed,
-  `docker compose -f <template>/docker-compose.yml config -q` checks a template's compose file too.
+  pack does, into `docker/`, pass `packcheck.py --fail-on low` (`tests/test_packcheck.py`). With Docker installed,
+  `docker compose -f docker/docker-compose.yml config -q` in a project with the templates checks a
+  compose file too.
 
 BugForge holds itself to its own audit: `python3 plugin/forge-check/craftcheck.py plugin` finds no
 duplicated code, swallowed errors or commented-out code in the skills, and no function of the 3D scene
