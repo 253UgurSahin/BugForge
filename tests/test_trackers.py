@@ -118,6 +118,7 @@ NOT_SERVICES = [
     "'name' => 'Mollie Smith',",
     '"""Smart-home intercom panel."""',
     "class DoorIntercom:",
+    '<span data-gtag="sales">Sales</span>', "chip.dataset; [data-gtag]",  # the app\'s own group label
     "public function resendVerificationEmail() { return back(); }",
     "Route::post('/email/resend', [VerifyController::class, 'resend']);",
     "import resend from './actions/resend';",

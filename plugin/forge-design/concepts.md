@@ -66,10 +66,16 @@ field of points that settles into the app's own data. Start from the scene kit
 
 None of the three may be the generic look (`../forge-design/review.md`, "The generic look").
 
+**An app whose house style stays** (a design system of its own, or a brand the user keeps): all three wear it, its
+colours, type, shape and components, and differ only in layout and way of working: what is biggest, what opens
+first, how the main task is done. The list of three differences above does not apply, and `## Not these` names
+layouts only.
+
 ## 3. Build three small previews, fast
 
 Each concept becomes one page: `forge-work/design/concepts/a/index.html`, `b/index.html`,
-`c/index.html`. A preview is real enough to judge and small enough to build in minutes:
+`c/index.html`. A preview is real enough to judge and small enough to build in minutes. At levels 1 and 2 it
+has no `type="module"`, no `import` and no kit file, so it opens by double click, also on another computer:
 
 - **The app's own main screen**, with its real words, real numbers and the real picture, not a placeholder: the first view of the
   landing page for a site, or the screen its users open most for an app. Never lorem ipsum. For
@@ -147,7 +153,8 @@ list, are one concept, so redo one. At 390 the picture is whole, not cut off, an
 
 ## 4. Show them and ask once
 
-Show the three in the chat as pictures when you can: one image with the three first screens side by side on the
+The pictures go with the question every time: the user may read on a phone or another computer, where
+`127.0.0.1` and a file path open nothing. Show the three in the chat as pictures when you can: one image with the three first screens side by side on the
 desktop, one on the phone. Then tell the user, in their language, in this order:
 
 1. How to open the board: with the server (from level 4, or a preview with a kit file), its
@@ -159,7 +166,8 @@ desktop, one on the phone. Then tell the user, in their language, in this order:
    opens it large, where its scene follows their pointer.
 2. The three, each in two lines: the letter and name, the idea, what they will notice first.
 3. One question: "Which one: A, B or C, or a mix?" Nothing else. Do not recommend one unless they
-   ask; if they ask, say which and why in one line.
+   ask, or the tool you ask with requires a recommendation (a choice card): then the one in which the owner
+   sees their day at a glance. Either way, say which and why in one line.
 
 Then stop and wait. A mix is a real answer ("B, with the colours of A"): restate it in one line in
 your reply and go on; do not ask again.

@@ -267,6 +267,19 @@ class FalsePositiveTests(unittest.TestCase):
         self.assertEqual(len(titles("# forge:allow\nkey = '" + STRIPE_LIVE + "'")), 1)
 
 
+class TranslationTests(unittest.TestCase):
+    def test_the_translated_word_for_password_is_not_a_password(self):
+        label = "<?php return ['password' => 'Wachtwoord'];\n"  # forge:allow
+        for path in ("lang/nl/auth.php", "/srv/app/resources/lang/de/auth.php", "src/locales/nl/a.json"):
+            self.assertEqual(mod.scan_text(label, path), [], path)
+        self.assertEqual(len(mod.scan_text(label, "config/database.php")), 1)
+
+    def test_a_real_secret_in_a_translation_file_is_still_found(self):
+        for value in ("aB9xQ2mZ7pL4kT8w", "Welkom2024!", "kJhGfDsAqW"):
+            text = "<?php return ['password' => '%s'];\n" % value  # forge:allow
+            self.assertEqual(len(mod.scan_text(text, "lang/nl/auth.php")), 1, value)
+
+
 class EnvFileTests(TempFolder):
     def test_real_env_names(self):
         for name in [".env", ".env.local", ".env.production", ".env.testing"]:

@@ -492,6 +492,10 @@ class OwnPickTests(Project):
                          ("claude", "a booking tool used daily"))
         self.assertIn("Your pick", out)
         self.assertIn("picked by Claude because", self.level("check", "look")[1])
+        self.write("forge-work/design.md", "Level: 5\n")
+        out = self.level("check", "look", "--report", "forge-work/design.md")[1]
+        self.assertIn("Claude picked level 2: do its work", out)
+        self.assertNotIn("user chose", out)
         self.assertEqual(self.level("set", "look", "1", "--why", "calmer")[0], 0, "its own pick may change")
 
     def test_motion_and_depth_above_the_cap_are_only_the_users_ask(self):

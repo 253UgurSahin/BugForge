@@ -143,9 +143,9 @@ def save(root, record):
         _files.write_whole(folder, name, body, newline="\n")
 
 
-def report_says(root, name, row):
+def report_says(root, name, row, who):
     """The report NAME in ROOT: its text outside comments and code blocks ("": it is missing), and the check of
-    its one `Level: N` line against ROW, the chosen level, as (ok, what, what to do)."""
+    its one `Level: N` line against ROW, the level on record, which WHO picked, as (ok, what, what to do)."""
     path, want = os.path.join(root, name), "Level: %d (%s)" % (row["level"], row["name"])
     if not os.path.lexists(path):
         return "", (False, "%s is missing" % name, ["Write the report, with one line `%s`." % want])
@@ -158,7 +158,7 @@ def report_says(root, name, row):
         return text, (True, "%s says %s" % (name, found[0]), [])
     return text, (False, "%s needs exactly one line `%s`, outside comments and code blocks (found: %s)" % (
         name, want, " / ".join(found)[:120] or "none"), [
-            "The user chose level %d: do its work, then say so. Another level is the user's call." % row["level"]])
+            "%s level %d: do its work, then say so. Another level is the user's call." % (who, row["level"])])
 
 
 def chosen(table, root, name):
@@ -230,8 +230,9 @@ def cmd_check(table, root, args):
         return 1 if problem else 0
     checks = [(False, problem, [])] if problem else [(True, "%s is at level %d %s: %s %s" % (name, entry["level"],
         top["name"], "picked by Claude because" if "by" in entry else "the user said", json.dumps(entry["said"])), [])]
+    picked = "Claude picked" if "by" in (entry or {}) else "The user chose"
     if args.report and not problem:
-        text, check = report_says(root, args.report, top)
+        text, check = report_says(root, args.report, top, picked)
         checks.append(check)
     for row in table[name]["levels"][:0 if problem else entry["level"]]:
         missing, ways = [item for item in row["evidence"] if not fits(item)], row.get("evidence_or", {})
@@ -253,7 +254,7 @@ def cmd_check(table, root, args):
     else:
         for ok, what, more in checks:
             print("\n".join(["  %-4s  %s" % ("ok" if ok else "FAIL", what)] + ["          " + line for line in more]))
-        print("PASS: %s is at the level the user chose." % name if passed else "FAIL: %s does not pass. Do what "
+        print("PASS: %s is at the level %s." % (name, picked.replace("The", "the")) if passed else "FAIL: %s does not pass. Do what "
               "FAIL names: the work, never a file written only to pass. Another level is the user's call." % name)
     return 0 if passed else 1
 

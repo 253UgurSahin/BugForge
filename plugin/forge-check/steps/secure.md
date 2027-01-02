@@ -126,7 +126,7 @@ Each step says from which level it runs. Leave out what is marked above the leve
    Read each finding in the code before you report it, as in Step 3: a Next.js server action
    checks the Origin header and needs no hidden token, so `csrf_form` on its form is no finding;
    say so under "What was checked". Debug that is on only on this machine (a dev server, or
-   `DEBUG` or `APP_DEBUG` on in the local `.env`) is no finding either: Django's 404 page with
+   `DEBUG` or `APP_DEBUG` on in the local `.env`, which probe.py reports as low) is no finding either: Django's 404 page with
    `DEBUG = True` (`debug_page`), Laravel's `/_ignition/health-check` or `/telescope`
    (`exposed_file`). Say so under "What was checked" too; Step 8 reads whether production switches
    debug off. When one cannot run, one line under "Not checked", the words first, then why:
@@ -223,7 +223,9 @@ None.
 
 ## Fixes
 
-This part only reads. On FAIL, a finding in the app's code goes into `forge-work/bugs.md` and
+This part only reads: it updates no package either. From `/forge-improve`, that skill fixes what the user names
+(its Step 5), then this part runs again. A vulnerable package is then one fix: the update within its major version,
+with the lockfile, the tests, one commit; a new major version is asked first. On its own, on FAIL, a finding in the app's code goes into `forge-work/bugs.md` and
 through the fix loop of `/forge-check test` (`../forge-check/steps/test.md`): on a branch as its
 Step 2.1 says, its Step 2.6 before the first test runs (tests can empty the database they reach),
 then only its items 6.1 to 6.5 and Step 7 (walk rounds only when a test level is on record and

@@ -1,26 +1,23 @@
 #!/usr/bin/env python3
 """Find secrets (API keys, passwords, private keys, tokens) in files before they leak.
 
-Scans a file, or every text file under a folder, line by line, and says what, where, why it
-matters and how to fix it. Secrets are masked (sk_l****).
+Scans a file, or every text file under a folder, line by line, and says what, where, why it matters and how to fix it.
+Secrets are masked (sk_l****). Usage: python3 secretscan.py PATH [--json] [--fail-on critical], a folder or one file.
 
-Usage: python3 secretscan.py PATH [--json] [--fail-on critical], PATH a folder or one file.
-
-Finds keys of Stripe (also webhook secrets), AWS, GitHub, Slack (also webhooks), Google, SendGrid,
-Mailgun, OpenAI and Anthropic, private keys, passwords in connection strings (postgres://user:pass@host)
-and quoted passwords in code (password = "...", define('DB_PASSWORD', '...')); in the project's own tests
-such a password is low, it is test data. A real .env file (.env, .env.local, ...) is high, its lines
-are scanned. Two exceptions. One git ignores (so it stays on this machine) is where secrets belong:
-no finding, only a line under the report, but a Stripe live key stays critical (forge works in test
-mode only). In a folder that is no repository yet, its .gitignore files count the same way; without
+Finds keys of Stripe (also webhook secrets), AWS, GitHub, Slack (also webhooks), Google, SendGrid, Mailgun, OpenAI and
+Anthropic, private keys, passwords in connection strings (postgres://user:pass@host) and quoted passwords in code
+(password = "...", define('DB_PASSWORD', '...')); in the project's own tests such a password is low, it is test data. A
+real .env file (.env, .env.local, ...) is high, its lines are scanned. Two exceptions. One git ignores (so it stays on
+this machine) is where secrets belong: no finding, only a line under the report, but a Stripe live key stays critical
+(forge works in test mode only). In a folder that is no repository yet, its .gitignore files count the same way; without
 git at all: high. One with only public build values (VITE_..., NEXT_PUBLIC_...) is fine, unless a name says SECRET,
-PRIVATE or PASSWORD, and so is a .env.production with no settings. Skipped: placeholders (changeme,
-${DB_PASS}, App\\Rules\\Password), design tokens (var(--ok), --ok, #0b122080; text-muted for a *_TOKEN name),
-lines with forge:allow, SKIP_FOLDERS (.git, node_modules, vendor, build and cache folders, Laravel's
-bootstrap/cache, forge-work), symlinks, binary files, files over 1 MB. Not checked: unquoted values, spaces, git history.
+PRIVATE or PASSWORD, and so is a .env.production with no settings. Skipped: placeholders (changeme, ${DB_PASS},
+App\\Rules\\Password), design tokens (var(--ok), --ok, #0b122080; text-muted for a *_TOKEN name), lines with
+forge:allow, SKIP_FOLDERS (.git, node_modules, vendor, build and cache folders, Laravel's bootstrap/cache, forge-work),
+symlinks, binary files, files over 1 MB, and a password that is one ordinary word in a translation file (lang/,
+locales/: the label of the field). Not checked: unquoted values, spaces, git history.
 
-Exit codes: 0 nothing at or above --fail-on (default: high); 1 at least one finding at or above
-it; 2 bad usage, a missing path, or something under it could not be read (incomplete scan).
+Exit codes: 0 nothing at or above --fail-on (default: high); 1 at least one finding at or above it; 2 bad usage, a missing path, or something under it could not be read (incomplete scan).
 """
 
 import argparse
@@ -36,8 +33,8 @@ from _report import counted, grouped, in_test, places, print_report  # next to t
 
 SEVERITIES = ["critical", "high", "medium", "low"]  # most severe first
 MAX_BYTES = 1024 * 1024
-SKIP_FOLDERS = {".git", "node_modules", "vendor", "venv", ".venv", "__pycache__", "dist", "build", ".next", ".nuxt",
-                "out", "coverage", "storage/framework", ".cache", ".idea", ".vscode", "bootstrap/cache", "forge-work"}
+SKIP_FOLDERS = set(""".git node_modules vendor venv .venv __pycache__ dist build .next .nuxt out coverage .cache .idea
+    .vscode forge-work storage/framework bootstrap/cache""".split())
 Rule = collections.namedtuple("Rule", "severity title pattern why fix")
 
 # Keys with a fixed, recognisable shape. The whole match is the secret.
@@ -83,8 +80,7 @@ KEY_RULES = [
          "load it from .env instead of the code"),
 ]
 
-# A name that ENDS in one of these words holds a secret: DB_PASSWORD, client_secret, apiKey,
-# AUTH_KEY, aws_secret_access_key. Names that only start with one (TOKEN_URL, tokenizer) do not.
+# A name that ENDS in one of these words holds a secret (DB_PASSWORD, apiKey); TOKEN_URL and tokenizer do not.
 SECRET_NAME = (r"(?i:password|passwd|secret|secret[_-]?key|secret[_-]?access[_-]?key"
                r"|api[_-]?key|token|auth[_-]?key)\d*")
 
@@ -113,6 +109,9 @@ PUBLIC_SECRET = Rule("high", "Secret-looking name in public build settings",
                      "VITE_ and NEXT_PUBLIC_ values go into the JavaScript every visitor downloads",
                      "keep secrets out of the browser: use them in server code, without that prefix")
 PUBLIC_NAME = re.compile(r"^\s*(?:export\s+)?(?:VITE|NEXT_PUBLIC)_\w*\s*=")
+# the password key in lang/nl says Wachtwoord, the label of a field: one ordinary word in a translation file
+TRANSLATION = re.compile(r"(?:^|[/\\])(?:lang|locales?|i18n|translations)[/\\]")
+LABEL = re.compile(r"[A-ZÀ-Þ]?[a-zß-ÿ]+(?:-[A-ZÀ-Þ]?[a-zß-ÿ]+)*[.:!?…]*$")
 
 # A real key is random, so only clear fakes are skipped: AKIAIOSFODNN7EXAMPLE, sk_live_yourkey...
 KEY_PLACEHOLDER_WORDS = ("example", "placeholder", "xxxxxx", "yours", "your_", "your-")
@@ -164,9 +163,10 @@ def make_finding(rule, path, line=None, secret=None):
 
 def scan_text(text, path):
     """Scan the text of one file. Pure: no file access, so tests can call it directly."""
-    return [make_finding(rule, path, number, secret)  # any line ending: \r\n, \r or \n
+    labels = (LOOSE_RULES[1],) if TRANSLATION.search(path) else ()  # any line ending: \r\n, \r or \n
+    return [make_finding(rule, path, number, secret)
             for number, line in enumerate(re.split(r"\r\n|\r|\n", text), start=1)
-            for rule, secret in scan_line(line)]
+            for rule, secret in scan_line(line) if not (rule in labels and LABEL.match(secret))]
 
 def is_real_env_file(name):
     """'.env' and '.env.local' are real; '.env.example', '.env.sample' etc. are templates."""

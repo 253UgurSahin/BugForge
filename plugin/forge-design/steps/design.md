@@ -42,7 +42,12 @@ under `## Original brand colours` in components.md, for brand's sweep only.
   URL, into `forge-work/design/shots/before`, as `../forge-design/review.md` section 1 says: never
   `--no-dark`, signed-in screens after their `--state`, `--init-script forge-work/design/theme.js`
   for the theme, and with a service worker its kept profile (section 5, item 2) now. The whole
-  look: motion's count before too (`../forge-design/steps/motion.md` Step 1.3).
+  look: motion's count before too (`../forge-design/steps/motion.md` Step 1.3). **Send them at once**, with a
+  line per screen on what is in the way: the user sees something in minutes, not first at the concepts.
+- **Data to judge by.** A screen for many (requests, people, orders) is judged full: hundreds of rows, long
+  names, every status, and once empty. Too few rows: make them with the app's own factories or seeder, made-up
+  people only, in a database of their own that the app uses for the shots, never mixed into data the user
+  keeps (`testdb.py`, above, tells them apart; no way to: ask). The previews show the same numbers.
 - **Then write `forge-work/design/world.md`**, as `../forge-design/concepts.md` section 1 says
   (rivals: two or three public home pages, to see what they all do; take nothing; offline, say so).
 
@@ -96,6 +101,14 @@ concept, `Concept:` in the user's own words, `Picked by:` (the user, or who pick
 the hand-over says it again) and `## Keep` (the app's own taste that stays, even where "The generic
 look" in review.md lists it) included. Every later choice is tested against it; one with no reason
 in it is a default: change it. No more taste questions.
+
+## An app with a design system of its own
+
+Tokens, a theme or a component library that the user keeps: that is the system, and Steps 2 to 6 do not build a
+second one beside it. Step 1 still measures. Then: tokens.json holds copies of its values, for contrast.py only;
+no theme.py, retheme.py or new fonts; in components.md, `File:` names its theme and `Command:` is `none, the app's
+own theme`, and only the components you add or change get a block; a specimen only for new ones. Build with its
+components and classes, and change a value in its own file.
 
 ## Step 1: measure, do not guess
 

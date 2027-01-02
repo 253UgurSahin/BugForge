@@ -136,7 +136,7 @@ Run the suite Step 4 allowed. Renew each state file (review.md section 1), load 
 `--moves` where it should move, on the entrance frames `after-frames/<name>-390-f[1-4].png` (1440 in its own run)
 and a scene's `<name>-1440-s*.png`. No proof: find its reason in rules.md 9. Then `/forge-check secure` at Step 2's
 level: PASS goes on. FAIL: stop, in auto mode too (rules.md 7): say which findings this branch caused and ask which
-to fix first; fix the ones they name as in Step 5, run secure again. `python3 ../forge/gitguard.py .` must exit 0.
+to fix first; fix the ones they name as in Step 5 (a vulnerable package: `../forge-check/steps/secure.md`, "Fixes"), run secure again. `python3 ../forge/gitguard.py .` must exit 0.
 
 ## Output: forge-work/improve.md
 

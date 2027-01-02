@@ -36,6 +36,9 @@ from _http import (SEVERITIES, KeepEveryAnswer, Stop, active_parser, add_limits,
 USER_AGENT = "forge-probe (self-check of your own app)"
 TIMEOUT, BODY_CAP, PAUSE = 10, 200000, 0.1  # seconds per request, bytes read of an answer, seconds between requests
 ELSEWHERE = "https://example.invalid"  # .invalid names never exist: nothing is ever sent there
+DEBUG_ON = re.compile(r"(?mi)^\s*(?:APP_)?DEBUG\s*=\s*[\"']?(?:true|1|on|yes)\b")  # a line of .env
+PRODUCTION = re.compile(r"(?mi)^\s*(?:APP_ENV|NODE_ENV|DJANGO_ENV|ENVIRONMENT)\s*=\s*[\"']?prod")
+DEBUG_TOOLS = ("/telescope", "/_ignition/")  # served only with debug or a local environment
 CSRF_NAME = re.compile(r"csrf|xsrf|_token|authenticity|nonce|requestverification", re.I)
 REDIRECT_NAME = re.compile(r"next|url|redirect|return|continue|dest|goto|target", re.I)
 GONE_ELSEWHERE = re.compile(r"(https?:)?//example\.invalid(/|$)", re.I)  # a Location header that leaves the app
@@ -49,6 +52,7 @@ DEBUG_PAGE = re.compile(  # Django, Laravel, Flask, Python, PHP, Java, Node and 
     r"Werkzeug Debugger|Traceback \(most recent call last\)|<b>(Fatal error|Warning|Notice)</b>:|Stack trace:|"
     r"\bat [\w.$]+\(\w+\.java:\d+\)|\n\s+at [^\n]+:\d+:\d+\)|Action Controller: Exception")
 DUMP, LITE, INFO, LIST = r"(?i)CREATE TABLE|INSERT INTO", r"^SQLite format 3", r"phpinfo\(\)|PHP Version", LISTING
+LOCAL_WHY = "debug is on in this computer's .env, so this is no sign of what the live site shows"
 GIT = "the git folder: all source code and its history"
 FILES = [  # (path, severity, sign of the real thing in the answer, what it is); a path ending in / is a folder
     ("/.env", "critical", r"(?m)^\s*[A-Z][A-Z0-9_]*\s*=", "the environment file with passwords and keys"),
@@ -110,6 +114,7 @@ class Run:
     """One probe run: sends the requests (only to the app itself, counted, paused, capped) and keeps the findings."""
     def __init__(self, base, limit):
         self.base, self.limit, self.count, self.cut_short, self.findings, self.notes = base, limit, 0, False, [], []
+        self.local_debug = False  # this computer's own app with debug on in .env: see local_debug()
         self.opener = urllib.request.build_opener(KeepEveryAnswer, urllib.request.ProxyHandler({}))  # direct, no proxy
     def send(self, path, headers=None, method="GET"):
         """(status, [(lowercase header, value)], text) of one request to the app itself. Raises Stop at the cap."""
@@ -134,6 +139,8 @@ class Run:
     def add(self, check, where, once=False, severity=None):
         """Record one finding. The same one is kept once; with once=True a check is reported once per run."""
         default, title, why, fix = RULES[check]
+        if self.local_debug and (check == "debug_page" or any(tool in where for tool in DEBUG_TOOLS)):
+            severity, why, fix = "low", LOCAL_WHY, "nothing to change here; check that production has debug off"
         if not any(f["check"] == check and (once or f["where"] == where) for f in self.findings):
             self.findings.append({"check": check, "severity": severity or default, "title": title, "where": where,
                                   "why": why, "fix": fix})
@@ -216,6 +223,18 @@ def load_paths(path, first):
         pages += [line] if line and line not in pages else []
     return pages
 
+def local_debug(host):
+    """True when HOST is this computer and the .env here switches debug on and does not say production: what the
+    app shows then is how it runs while you build it, not what visitors of the live site get."""
+    if not (host in ("localhost", "127.0.0.1", "::1") or host.endswith(".localhost")):
+        return False
+    try:
+        with open(".env", encoding="utf-8", errors="replace") as handle:
+            text = handle.read(100_000)
+    except OSError:
+        return False
+    return bool(DEBUG_ON.search(text)) and not PRODUCTION.search(text)
+
 def main(argv=None):
     """Read the command line, ask scope.py, probe, print the report and return the exit code."""
     parser = active_parser(__doc__)
@@ -232,6 +251,7 @@ def main(argv=None):
     if refused(parts.hostname, args.scope):
         return 2
     run = Run("%s://%s" % (parts.scheme, parts.netloc), args.max_requests)
+    run.local_debug = local_debug(parts.hostname)
     try:
         probe(run, pages)
     except Stop:

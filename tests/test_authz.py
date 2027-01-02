@@ -133,6 +133,17 @@ class AuthzTests(unittest.TestCase):
         code, report = self.check(path)
         return code, [(f["check"], f["severity"]) for f in report["findings"]]
 
+    def test_a_path_marked_own_may_differ_per_user_but_never_match(self):
+        """`own`: one address that shows each user their own, like /orders."""
+        def bob_notes(report):
+            return [note for note in report["not_checked"] if "user B got" in note and "other content" in note]
+        self.assertEqual(len(bob_notes(self.check("/soft/orders")[1])), 1)
+        code, report = self.check("/soft/orders own  # my list")
+        self.assertEqual((code, bob_notes(report), report["findings"]), (0, [], []))
+        self.assertEqual(report["paths"][0]["path"], "/soft/orders")
+        code, report = self.check("/leaky/orders own")
+        self.assertEqual((code, [f["check"] for f in report["findings"]]), (1, ["other_user_reads"]))
+
     def test_guarded_paths_pass(self):
         code, report = self.check("/bookings/41", "/hidden/41", "/api/bookings/41?format=json", "/inplace/41")
         self.assertEqual((code, report["findings"]), (0, []))

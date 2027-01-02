@@ -17,7 +17,8 @@ Usage:
     python3 authz.py http://localhost:8080 --urls private.txt --a alice.txt --b bob.txt [--scope FILE]
                      [--max-requests N] [--json] [--fail-on medium]
 
---urls: a text file with one path per line, like /bookings/41 or /api/invoices/7?format=json.
+--urls: a text file with one path per line, like /bookings/41 or /api/invoices/7?format=json. Write `own` after a
+path that every user has and that shows each their own (/dashboard own): other content for B is then expected.
 --a, --b: the sessions of two different users. Either a text file with one name=value cookie per line (a line
 "Authorization: Bearer ..." is sent as that header), or a Playwright storageState file such as e2e/.auth/alice.json.
 Exit codes: 0 = every path checked, nothing at or above --fail-on (default: high); 1 = a finding at or above it;
@@ -41,6 +42,7 @@ from _http import (SEVERITIES, KeepEveryAnswer, Stop, active_parser, add_limits,
 USER_AGENT = "forge-authz (self-check of your own app)"
 TIMEOUT, BODY_CAP, PAUSE = 10, 200000, 0.1  # seconds per request, bytes read of an answer, seconds between requests
 WORDS, ALIKE = 2000, 0.9  # words of each body that are compared, and the share that must match to count as the same
+OWN = re.compile(r"\s+own(?=\s*(?:#|$))")  # after a path: one address that shows each user their own
 LOGIN_PAGE = re.compile(r"type\s*=\s*[\"']?password", re.I)  # a password field: the app shows its login page in place
 LISTED = "a page that is the same for everyone is flagged too: list only private paths"
 FIX = ("check on the server, in this route, that the record belongs to the logged-in user (a policy, or a query "
@@ -104,18 +106,21 @@ def load_session(path, host):
     return headers
 
 def load_paths(path):
-    """The paths in a --urls file, in order, without doubles. ValueError names a wrong line."""
+    """The paths in a --urls file, in order, without doubles, and which are marked `own`. ValueError names a
+    wrong line."""
     with open(path, encoding="utf-8-sig", errors="replace") as handle:
         lines = handle.read(1024 * 1024).splitlines()
-    paths = []
+    paths, own = [], set()
     for number, line in enumerate(lines, 1):
+        line, marked = OWN.subn("", line)
         line = urllib.parse.quote(line.split("#")[0].strip(), safe="/?&=%+,;:@~!$*()'")  # a # starts a comment
         if line and (not line.startswith("/") or line.startswith("//")):
             raise ValueError("%s line %d: write a path that starts with one /, like /bookings/41" % (show(path), number))
         paths += [line] if line and line not in paths else []
+        own |= {show(line)} if marked else set()
     if not paths:
         raise ValueError("%s lists no paths" % show(path))
-    return paths
+    return paths, own
 
 def alike(mine, theirs):
     """True when two bodies are nearly the same page: about the same size and ALIKE of the same words in order."""
@@ -127,8 +132,9 @@ def alike(mine, theirs):
     match = difflib.SequenceMatcher(None, words[0], words[1], autojunk=False)
     return match.quick_ratio() >= ALIKE and match.ratio() >= ALIKE
 
-def check_path(client, path, sessions, findings, notes):
-    """Load one path as A, as B and without a session. Returns its row for the report."""
+def check_path(client, path, sessions, findings, notes, own=()):
+    """Load one path as A, as B and without a session. Returns its row for the report. A path in OWN shows each
+    user their own, so other content for B is what it should be; the same content stays a finding."""
     row = {"path": show(path), "a": None, "b": None, "anonymous": None, "result": "could not check"}
     row["a"], mine = client.get(path, sessions["a"])
     if row["a"] != 200:
@@ -151,7 +157,7 @@ def check_path(client, path, sessions, findings, notes):
                 findings.append({"check": check, "severity": severity, "title": title, "why": why, "fix": fix,
                                  "where": "GET %s as %s answered %d (user A: 200)" % (row["path"], name, status)})
                 row["result"] = "finding"
-            else:
+            elif who != "b" or row["path"] not in own:
                 notes.append("%s: %s got %d with other content than user A: probably a 'not yours' page, but look at "
                              "it by hand; a 403 or 404 is clearer" % (row["path"], name, status))
     return row
@@ -166,7 +172,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         parts = app_address(args)
-        paths = load_paths(args.urls)
+        paths, own = load_paths(args.urls)
         sessions = {"a": load_session(args.a, parts.hostname), "b": load_session(args.b, parts.hostname)}
         if sessions["a"] == sessions["b"]:
             raise ValueError("--a and --b hold the same session: log in as two different users")
@@ -179,7 +185,7 @@ def main(argv=None):
     findings, notes, rows = [], [], []
     try:
         for path in paths:
-            rows.append(check_path(client, path, sessions, findings, notes))
+            rows.append(check_path(client, path, sessions, findings, notes, own))
     except Stop:
         notes.append("the request cap of %d was reached: %d of %d paths were not checked; raise --max-requests"
                      % (client.limit, len(paths) - len(rows), len(paths)))

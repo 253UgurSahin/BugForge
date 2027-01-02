@@ -605,6 +605,52 @@ class MainTests(unittest.TestCase):
         self.assertIn("where: café \\u2192.js:1", out)
 
 
+class RouteGuardTests(unittest.TestCase):
+    """A Laravel controller whose routes ask for a permission (routes/*.php) is not a HIGH."""
+    CONTROLLER = (PHP + "namespace App\\Http\\Controllers;\n\nclass OrderController\n{\n"
+                  "    public function show($id)\n    {\n        return Order::findOrFail($id);\n    }\n}\n")
+    HEAD = PHP + "use App\\Http\\Controllers\\OrderController;\n"
+    SHOW = "Route::get('/orders/{id}', [OrderController::class, 'show'])"
+
+    def severity(self, routes, controller=None):
+        with tempfile.TemporaryDirectory() as root:
+            for name, text in (("app/Http/Controllers/OrderController.php", controller or self.CONTROLLER),
+                               ("routes/web.php", self.HEAD + routes)):
+                os.makedirs(os.path.join(root, os.path.dirname(name)), exist_ok=True)
+                with open(os.path.join(root, name), "w", encoding="utf-8") as handle:
+                    handle.write(text)
+            found = [f for f in flowcheck.scan_path(root)[0] if f["rule"] == ACCESS]
+        self.assertEqual(len(found), 1, routes)
+        return found[0]["severity"]
+
+    def test_a_permission_on_the_route_makes_it_low(self):
+        for routes in (self.SHOW + "->middleware('permission:orders.manage');",
+                       self.SHOW + "->can('view', 'order');",
+                       "Route::middleware(['auth', 'can:manage'])->group(function () {\n" + self.SHOW + ";\n});",
+                       "Route::group(['prefix' => 'x', 'middleware' => ['role:admin']], function () {\n"
+                       + self.SHOW + ";\n});",
+                       "Route::middleware('admin')->controller(OrderController::class)->group(function () {\n"
+                       "Route::get('/orders/{id}', 'show');\n});",
+                       "Route::middleware(EnsureUserIsAdmin::class)->group(function () {\n"
+                       "Route::resource('orders', OrderController::class);\n});"):
+            self.assertEqual(self.severity(routes), "low", routes)
+
+    def test_without_a_permission_it_stays_high(self):
+        guarded = self.SHOW + "->middleware('permission:x');\n"
+        for routes in (self.SHOW + ";",
+                       "Route::middleware(['auth', 'verified'])->group(function () {\n" + self.SHOW + ";\n});",
+                       "Route::prefix('admin')->name('admin')->group(function () {\n" + self.SHOW + ";\n});",
+                       guarded + "Route::get('/public/{id}', [OrderController::class, 'show']);",  # a second way in
+                       "// " + guarded + self.SHOW + ";",
+                       "Route::middleware('can:x')->group(function () {\n});\n" + self.SHOW + ";",
+                       "Route::middleware('can:x')->group(function () {\n" + self.SHOW
+                       + "->withoutMiddleware('can:x');\n});",
+                       "Route::middleware('can:x')->group(function () {\n"
+                       "Route::resource('orders', OrderController::class)->except(['show']);\n});",
+                       ""):  # no route found at all
+            self.assertEqual(self.severity(routes), "high", routes)
+
+
 class ConventionTests(unittest.TestCase):
     def setUp(self):
         with open(SCRIPT, encoding="utf-8") as handle:
@@ -617,7 +663,7 @@ class ConventionTests(unittest.TestCase):
         self.assertLessEqual(len(self.source.splitlines()), 300)
         imports = sorted(line for line in self.source.splitlines() if line.startswith(("import ", "from ")))
         self.assertEqual(imports, ["from _report import counted, grouped, places",
-                                   "from _walk import SEVERITIES", "import _walk",  # _walk.py: next to it
+                                   "from _walk import SEVERITIES", "import _routes", "import _walk",  # next to it
                                    "import argparse", "import json", "import os", "import re", "import sys"])
 
     def test_python_3_9_and_docstrings(self):

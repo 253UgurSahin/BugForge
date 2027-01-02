@@ -132,7 +132,8 @@ for a later run). Sign-in fails, or needs a code by email: the `no sessions` lin
 script printed for A's list pages (A's bookings, invoices, profile, an API route with A's id), a
 query with a token or signature in it left out.
 Only pages with A's own data; no public page and no page every signed-in user sees the same, or
-authz.py reports it as read by B.
+authz.py reports it as read by B. One address that shows each user their own (a dashboard, "my
+orders"): write `own` after it (`/orders own`), and other content for B is expected there.
 
 ## Level 5
 
