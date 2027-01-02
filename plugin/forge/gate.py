@@ -43,8 +43,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))  # phases.json, phasecheck.py 
 try:  # phases.json: each mode's phases, which may be skipped, each one's skill, what the gate says (see its _about)
     with open(os.path.join(HERE, "phases.json"), encoding="utf-8") as table:
         table = json.load(table)
-    MODES, OPTIONAL, ONLY, ADDED, ASKS, PARTS, STEPS = (table[key] for key in (
-        "modes", "optional", "skip_only", "added", "asks", "parts", "steps"))
+    MODES, OPTIONAL, ONLY, ADDED, RETIRED, ASKS, PARTS, STEPS = (table[key] for key in (
+        "modes", "optional", "skip_only", "added", "retired", "asks", "parts", "steps"))
 except (OSError, ValueError, LookupError, TypeError) as table_error:
     sys.exit("error: forge/phases.json is missing or broken (%s)" % table_error)
 PHASES = list(dict.fromkeys(phase for phases in MODES.values() for phase in phases))
@@ -93,6 +93,8 @@ def state_problem(state):
         return "it is not a forge state: version %d, a mode (clone, idea or improve), phases, a start time" % VERSION
     for phase, entry in state["phases"].items():
         entry = entry if isinstance(entry, dict) else {}
+        if phase in RETIRED:
+            continue
         words = entry.get({"done": "approved", "skipped": "reason"}.get(str(entry.get("status"))))
         if (phase not in MODES[state["mode"]] or not isinstance(words, str) or not shows(words)
                 or PLACEHOLDER.match(words.strip()) or not is_time(entry.get("at"))

@@ -28,7 +28,7 @@ Also for this part:
 ## Step 1: target and scope
 
 1. Ask which site, whose it is, and which pages (at most 10: home, pricing, sign-up, the main flows).
-2. A local app (improve mode): start it as its RUN.md or README says, on a throwaway database in the temp
+2. A local app (improve mode): start it as its README says, on a throwaway database in the temp
    folder (or a compose project with its own volume), never the user's dev or production data. Seed two
    members and an admin with fake `@example.test` addresses (project seeder, or a script outside the repo).
 3. `python3 ../forge-check/scope.py <url>` for each host. Exit 0: the user's own app, so Step 6 may

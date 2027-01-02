@@ -7,7 +7,7 @@ Sells: {{nothing: the app is free | one-off (deposits, orders) | subscriptions |
 Domain: {{TO-FILL until the user gives it}}
 Pages: / {{/pricing | none: prices on the service or product list | none: free}} /privacy /terms /contact {{/dpa}}
 Testimonials: {{none | the person, and the date of their written OK}}
-Runs at: {{http://localhost:8080, the compose stack built from this folder on branch forge/launch; service worker: none}}
+Runs at: {{http://localhost:8000, the dev server started from this folder on branch forge/launch; service worker: none}}
 Concept: {{B (Bridge at night), as the Concept line of forge-work/design/brief.md names it}}
 Level: {{4 (Showpiece)}}
 
@@ -108,7 +108,7 @@ Check against acm.nl (selling to consumers), the KvK and the Belastingdienst. No
       IDs in the app's database and the Customer Portal set up again; live keys only in the server's `.env`; a
       live webhook endpoint with its own signing secret.
 - [ ] iDEAL becomes Wero: read Stripe's iDEAL to Wero migration page before going live.
-- [ ] Domain, TLS and a reverse proxy in front of the containers (RUN.md from /forge-build pack).
+- [ ] Domain, TLS and a reverse proxy or host in front of the app (README, Run it).
 - [ ] SMTP with SPF, DKIM and DMARC; a support address someone reads; a backup restored once.
 - [ ] The trademark checks still "to run" in brand.md.
 - [ ] First users: a beta list, the places competitors' unhappy users talk (compare.md), the first 10 users

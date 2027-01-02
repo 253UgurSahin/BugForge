@@ -61,9 +61,8 @@ are reference only and never ship.
 
 - forge never touches a server: no SSH, no deploy commands, no DNS, no
   hosting accounts, no buying anything.
-- The finished product is a container setup (`Dockerfile`,
-  `docker-compose.yml`, `.env.example`, a short README). The user runs it
-  where they want.
+- The finished product is the app in the repo, with `.env.example` and a
+  README that says how to run it. The user runs it where they want.
 - Money stays with the user: Stripe test mode only. Live keys are the user's
   job.
 
@@ -249,7 +248,8 @@ forge-work/levels.json the level the user chose per part (rule 10); only level.p
 ```
 
 `forge-work/` holds plans and reports. It may quote the original app, so it
-never ships: keep it out of the container image (`.dockerignore`).
+never ships: keep it out of what is deployed (a `.dockerignore`, when the
+project has Docker files).
 
 A monorepo (several apps or packages in one repo): `forge-work/` sits at the
 repo root, and the app is its own folder plus the workspace packages it

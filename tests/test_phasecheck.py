@@ -28,7 +28,6 @@ from test_motioncount import sample_app  # noqa: E402  (an app at each look leve
 phasecheck = load("forge", "phasecheck")
 gate = load("forge", "gate")
 HAS_GIT = shutil.which("git") is not None
-STATIC = os.path.join(ROOT, "forge-build", "templates", "static")
 OLD = 1500000000  # 2017: a file time long before any go
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
 
@@ -240,14 +239,10 @@ def work_branch(root, branch="forge/improve-20261027"):
     git(root, "symbolic-ref", "HEAD", "refs/heads/" + branch)
 
 
-def copy_static_pack(root):
-    """The static profile's container files from forge-build pack, as forge-build pack copies them, RUN.md filled in,
-    in a project with the files its Dockerfile copies in."""
-    for source, target in (("Dockerfile", "Dockerfile"), ("docker-compose.yml", "docker-compose.yml"),
-                           ("nginx.conf", "nginx.conf"), ("dockerignore", ".dockerignore"),
-                           ("env.example", ".env.example")):
-        shutil.copy(os.path.join(STATIC, source), os.path.join(root, target))
-    write(root, "RUN.md", filled("forge-build/templates/static/RUN.md"))
+def build_leftovers(root):
+    """What forge-build build leaves beside the code: how to run it, and the names of its settings."""
+    write(root, "README.md", "# Slotwise\n\n## Run it\n\n`npm install`, then `npm run dev`.\n")
+    write(root, ".env.example", "SEED_PASSWORD=change-me\n")
     write(root, "package.json", '{"name": "slotwise", "private": true}\n')
     write(root, "package-lock.json", '{"name": "slotwise", "lockfileVersion": 3, "packages": {}}\n')
 
@@ -267,7 +262,7 @@ PASSING = {
                             write(root, "forge-work/design/references.md", "# References\nA planner: the next slot first.\n"),
                             [write(root, "forge-work/design/concepts/%s" % name, CONCEPT)  # the board and the three
                              for name in ("index.html", "a/index.html", "b/index.html", "c/index.html")]),
-    "build": lambda root: (write(root, "forge-work/build-log.md", BUILD_LOG), copy_static_pack(root),
+    "build": lambda root: (write(root, "forge-work/build-log.md", BUILD_LOG), build_leftovers(root),
                            write(root, "forge-work/features.csv", FEATURES), write(root, "forge-work/levels.json", LEVELS),
                            write(root, "forge-work/security.md", SECURITY),  # forge-build build Step 7 runs forge-check secure
                            shown(root, "forge-work/design/shots"),  # Steps 1 and 7: the shots before and after
@@ -295,7 +290,6 @@ PASSING = {
                             write(root, "forge-work/levels.json", LEVELS),
                             write(root, "forge-work/sbom.json", '{"bomFormat": "CycloneDX", "components": []}\n'),
                             write(root, "index.html", "<title>Slotwise</title>\n")),
-    "pack": copy_static_pack,
     "audit": lambda root: write(root, "forge-work/audit.md", AUDIT),
     "inspect": lambda root: write(root, "forge-work/inspect.md", INSPECT),
     "improve": lambda root: (write(root, "forge-work/improve.md", IMPROVE), work_branch(root)),
@@ -491,9 +485,8 @@ class PhaseTests(Checks):
               "Pay,x,must,no,partial,no refunds yet\nOld data,x,must,yes,skip,their data\nTeams,x,could,no,no,\n")
         out = self.assert_passes("build")
         self.assertIn("1 of 3 must-have(s) built, the rest partial or skipped with a note", out)
-        self.remove("docker-compose.yml")
-        self.assert_fails("build", "compose.yaml or compose.yml or docker-compose.yaml or docker-compose.yml "
-                                   "is missing")
+        write(self.root, "README.md", "# Slotwise\n")
+        self.assert_fails("build", "README.md", "Run it")
 
     def test_plan_lines(self):
         self.finish("plan")
@@ -700,22 +693,6 @@ class PhaseTests(Checks):
         write(self.root, "forge-work/security.md", report)
         self.assert_passes("secure")  # forge-check secure's own report format passes
 
-    def test_pack(self):
-        self.finish("pack")
-        os.rename(os.path.join(self.root, "docker-compose.yml"), os.path.join(self.root, "compose.yaml"))
-        self.assert_passes("pack")
-        self.remove("compose.yaml")
-        self.assert_fails("pack", "compose.yaml or compose.yml or docker-compose.yaml or docker-compose.yml is missing")
-        self.finish("pack")
-        self.remove(".dockerignore")
-        self.assert_fails("pack", ".dockerignore is missing", "packcheck.py . exits 1")
-
-    def test_pack_scans_for_secrets_again(self):
-        self.finish("secure", "pack")
-        self.assert_passes("pack")
-        write(self.root, "app.js", 'const STRIPE_KEY = "%s";\n' % ("sk_" + "live_" + "51HxYzAbCdEfGhIjKlMnOp" * 2))
-        self.assert_fails("pack", "secretscan.py . exits 1")
-
     @unittest.skipUnless(HAS_GIT, "git is not installed")
     def test_improve_needs_a_work_branch(self):
         self.finish("improve")
@@ -834,10 +811,10 @@ class FindingTests(Checks):
     def test_n16_a_build_with_no_app(self):
         self.finish("build")
         write(self.root, "forge-work/build-log.md", "# Build log\n")
-        write(self.root, "docker-compose.yml", "services: {}\n")
+        self.remove("README.md")
         self.remove("forge-work/security.md")
         self.assert_fails("build", "forge-work/build-log.md has no table with the columns status and what",
-                          "composecheck.py . exits 2: it could not check", "forge-work/security.md is missing",
+                          "README.md is missing", "forge-work/security.md is missing",
                           "why: forge-build build, Step 7: /forge-check secure has run")
         write(self.root, "forge-work/build-log.md", BUILD_LOG.split("| S01")[0])
         self.assert_fails("build", "build-log.md has no table with the columns status and what and a row")
@@ -998,18 +975,6 @@ class FindingTests(Checks):
         write(self.root, "forge-work/security.md", SECURITY.replace("0 high", "1 high").replace(
             "## Accepted risks\nNone.", "## Accepted risks\n- X001: \"fine for the beta\", the user, 2026-10-27"))
         self.assert_passes("secure")
-
-    def test_n43_run_md_and_nginx_conf(self):
-        self.finish("plan", "pack")
-        shutil.copy(os.path.join(STATIC, "RUN.md"), os.path.join(self.root, "RUN.md"))
-        self.assert_fails("pack", "RUN.md still has 1 placeholder(s) of ../forge-build/templates/*/RUN.md",
-                          "line 1: {{App name}}")
-        self.remove("RUN.md", "nginx.conf")
-        self.assert_fails("pack", "RUN.md is missing", "nginx.conf is missing", "why: forge-build pack, Output: nginx.conf "
-                                                                               "for laravel and static")
-        write(self.root, "forge-work/plan.md", PLAN.replace("Profile: static", "Profile: next"))
-        write(self.root, "RUN.md", filled("forge-build/templates/next/RUN.md"))
-        self.assertNotIn("nginx.conf is missing", self.run_main("pack")[1])  # next serves its pages itself
 
 
 class ShownTests(Checks):

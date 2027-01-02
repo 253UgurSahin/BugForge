@@ -1,8 +1,13 @@
 # Running {{App name}}
 
 {{App name}} runs in a Docker container (nginx with the built site), on your own computer or on a
-server you control. Everything it needs is in this folder: `Dockerfile`, `docker-compose.yml`,
-`nginx.conf`.
+server you control. The container files are in `docker/`, the settings in `.env` (see `.env.example`). Run every command
+from the project folder. In the commands below `dc` is short for this; set it once per shell (with Podman, write `podman` for
+`docker`):
+
+```sh
+alias dc='docker compose -f docker/docker-compose.yml --env-file .env'
+```
 
 ## What you need
 
@@ -10,9 +15,9 @@ server you control. Everything it needs is in this folder: `Dockerfile`, `docker
 
 ## First start
 
-1. Build and start: `docker compose up -d --build --wait`. The first build takes a minute or two.
-   The command returns once the site is `healthy`; `docker compose ps` shows it.
-2. Open http://localhost:8080. Another port: put `APP_PORT=8081` in a `.env` file in this folder.
+1. Build and start: `dc up -d --build --wait`. The first build takes a minute or two.
+   The command returns once the site is `healthy`; `dc ps` shows it.
+2. Open http://localhost:8080. Another port: put `APP_PORT=8081` in a `.env` file in the project folder.
 
 The site has no secrets, so it needs no `.env` to run. Public build settings (`VITE_` values) are
 in `.env.production`, which every visitor can read: never put a secret there.
@@ -21,10 +26,10 @@ in `.env.production`, which every visitor can read: never put a secret there.
 
 | what | command |
 | --- | --- |
-| what is running | `docker compose ps` |
-| logs | `docker compose logs -f web` |
-| stop / start again | `docker compose stop` / `docker compose start` |
-| remove the container | `docker compose down` |
+| what is running | `dc ps` |
+| logs | `dc logs -f web` |
+| stop / start again | `dc stop` / `dc start` |
+| remove the container | `dc down` |
 
 ## Backups
 
@@ -34,10 +39,10 @@ with git and a copy of the repository on another machine.
 ## Updates
 
 1. Get the new code, for example with `git pull`.
-2. `docker compose up -d --build --wait`. It rebuilds and restarts the site.
+2. `dc up -d --build --wait`. It rebuilds and restarts the site.
 
 Security fixes for the base images (Node, nginx): once a month run
-`docker compose build --pull && docker compose up -d --wait`.
+`dc build --pull && dc up -d --wait`.
 
 ## Your own domain with HTTPS
 
@@ -65,8 +70,8 @@ and renews the certificate by itself:
 
 ## When something is wrong
 
-- The site is not `healthy`: `docker compose logs web --tail 100` says why.
+- The site is not `healthy`: `dc logs web --tail 100` says why.
 - Port 8080 is taken: put `APP_PORT=8081` (or another free port) in `.env`, then
-  `docker compose up -d`.
-- A page gives 404 when you reload it: the `try_files` line in `nginx.conf` does not fit how the
+  `dc up -d`.
+- A page gives 404 when you reload it: the `try_files` line in `docker/nginx.conf` does not fit how the
   site's pages are made (its comment says which version to use).

@@ -57,8 +57,8 @@ The orchestrator `/forge` runs the other skills as phases. Which phases a mode h
 
 | mode | phases, in order |
 | --- | --- |
-| clone | recon, compare, plan, design, build, dashboard, motion, test, diff, brand, launch, secure, pack |
-| idea | compare, plan, design, build, dashboard, motion, test, brand, launch, secure, pack |
+| clone | recon, compare, plan, design, build, dashboard, motion, test, diff, brand, launch, secure |
+| idea | compare, plan, design, build, dashboard, motion, test, brand, launch, secure |
 | improve | audit, inspect, improve, test, secure |
 
 ## Domain model
