@@ -138,6 +138,9 @@ Each step says from which level it runs. Leave out what is marked above the leve
      `- authz.py: no accounts at all, <why>`. Level 4 still
      holds: probe.py runs as above, and the A01 row says `authz.py does not apply: no accounts at
      all` next to what flowcheck found;
+   - every account may see and change everything by design (one team sharing one list), so there is nothing of
+     one user's that another must not reach: `- authz.py: every account sees everything, <why>`. Only when plan.md
+     or the user says so, never to get past a finding. Tell the user;
    - the app has accounts but there are no two sessions (no two accounts to give, no passwords in
      `.env`, a sign-in that needs a code by email): `- authz.py: no sessions, <why>`. Tell the
      user that level 4 needs it and ask: give the two accounts, or level 3 (`set secure 3 --said

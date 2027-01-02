@@ -46,6 +46,8 @@ from _find import find  # next to this script: the evidence of a level
 
 TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "levels.json")  # every name and requirement
 RECORD = os.path.join("forge-work", "levels.json")  # the user's choice, in the project
+# An excuse in a report is its own line: the check's name, the words, then why. The words in a sentence are not one.
+NOT_RUN = r"\W*(?:probe|authz)(?:\.py)?\W*(?:(?:,|and)\W*(?:probe|authz)(?:\.py)?\W*)?:[\s`*]*%s[`*]*(?:\W+\w+){3}"
 STATE = os.path.join("forge-work", "state.json")  # gate.py's: where it is, this is a forge project
 MAX_BYTES = 1000 * 1000  # a bigger record or report is refused, not read
 LINKED = ("%s is a link. forge reads and writes only files of its own in the project, so it did nothing. "
@@ -234,7 +236,7 @@ def cmd_check(table, root, args):
     for row in table[name]["levels"][:0 if problem else entry["level"]]:
         missing, ways = [item for item in row["evidence"] if not fits(item)], row.get("evidence_or", {})
         why = {item: [line.strip() for words in ways if item in ways[words] for line in text.splitlines()
-                      if re.search(re.escape(words) + r"(\W+\w+){3}", line, re.I)] for item in missing}
+                      if re.match(NOT_RUN % re.escape(words), line, re.I)] for item in missing}
         if left := [item for item in missing if not why[item]]:  # its words, then why: three words or more
             checks.append((False, "level %d asks for a file that holds something (links and node_modules do not "
                            "count%s): %s" % (row["level"], args.since and ", nor in forge-work/ one older than "

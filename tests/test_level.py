@@ -155,7 +155,8 @@ class TableTests(Project):
                    for row in domain["levels"] if "evidence_or" in row}
         self.assertEqual(instead, {("secure", 4): {  # each words stand in for their own files only
             "no running app": ["forge-work/security/probe.json", "forge-work/security/authz.json"],
-            "no accounts at all": ["forge-work/security/authz.json"]}})
+            "no accounts at all": ["forge-work/security/authz.json"],
+            "every account sees everything": ["forge-work/security/authz.json"]}})
         for domain in TABLE.values():
             for row in domain["levels"]:
                 self.assertEqual(bool(row["evidence"]), "evidence_how" in row, "how the evidence comes about")
@@ -736,11 +737,14 @@ class CheckTests(Project):
                        "Or a line in the report with the words 'no running app' and then why, for "
                        "forge-work/security/probe.json and forge-work/security/authz.json.",
                        "Or a line in the report with the words 'no accounts at all' and then why, for "
+                       "forge-work/security/authz.json.",
+                       "Or a line in the report with the words 'every account sees everything' and then why, for "
                        "forge-work/security/authz.json."]})
         reason = "- probe.py and authz.py: no running app, the user runs no containers here"
         for line, counts in ((reason, True), ("- probe and authz: No Running App (Docker is not installed)", True),
                              ("- probe.py and authz.py: no running app", False), ("- no running app.", False),
                              ("- no running app, see above", False), ("- the app was not running, so no probe", False),
+                             ("- It is not true that there is no running app on this machine.", False),
                              ("<!-- %s -->" % reason, False), ("```\n%s\n```" % reason, False)):
             with self.subTest(line=line):
                 self.write("forge-work/security.md", self.REPORT % line)

@@ -134,7 +134,7 @@ test per flow. Level 1 is for a quick check on its own.
 | 1 | Quick | Snel | Secrets and risky code (secretscan, codecheck). Only on its own, never as a forge phase. | nothing more |
 | 2 | Basic | Basis | + dependencies, headers, trackers. Only on its own too. | nothing more |
 | 3 | Standard | Standaard | + flowcheck, the supply chain with a parts list (SBOM), the framework checks, the AVG/GDPR list, the OWASP coverage table | `forge-work/sbom.json` |
-| 4 | Thorough | Grondig | + the active probe and the two-user access check on the running app (the user's own app only), semgrep when it is installed, the container checks | `forge-work/security/probe.json` and `forge-work/security/authz.json`, the `--json` output of probe.py and authz.py, which holds something only when their run finished; or a line in the report with the words `no running app` and then why there was none; for `forge-work/security/authz.json` alone, the words `no accounts at all` and then why the app has none |
+| 4 | Thorough | Grondig | + the active probe and the two-user access check on the running app (the user's own app only), semgrep when it is installed, the container checks | `forge-work/security/probe.json` and `forge-work/security/authz.json`, the `--json` output of probe.py and authz.py, which holds something only when their run finished; or a line in the report with the words `no running app` and then why there was none; for `forge-work/security/authz.json` alone, the words `no accounts at all` and then why the app has none, or `every account sees everything` and then why that is meant |
 | 5 | Exhaustive | Uitputtend | + a threat model per entry point by reading the code (auth, session, payment, upload), an access matrix of every route against every role, abuse and rate-limit cases, a scan of the git history for secrets, a licence review. Each finding tells the attack as a story. | `forge-work/security/threats.md` and `forge-work/security/access.md`, the threat model and the access matrix the review writes |
 
 Also understood: fast, vlug, minimal, minimaal, minimum (1); normal, normaal, gewoon (3); deep,
@@ -144,8 +144,9 @@ The floor: inside a forge project (a `forge-work/state.json` is there) secure ne
 level 3. Levels 1 and 2 are for a check on its own. The line about no running app goes under
 `## Not checked` of security.md, the words first and then the reason, for example `- probe.py and
 authz.py: no running app, the user runs no containers on this machine`. An app with no sign-in
-anywhere: `- authz.py: no accounts at all, the app keeps its data in the browser`; probe.py still
-runs, so its file is still asked for.
+anywhere: `- authz.py: no accounts at all, the app keeps its data in the browser`; one team that shares
+one list: `- authz.py: every account sees everything, the volunteers share one administration`. probe.py
+still runs, so its file is still asked for. The line starts with the check's name, as here.
 
 ## How to give a level
 

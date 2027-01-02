@@ -103,7 +103,7 @@ if (!process.env[name]) { console.error(name + ' is not set in .env'); process.e
 const browser = await chromium.launch();
 const page = await browser.newPage({ baseURL: base });
 await page.goto(path);
-await page.getByLabel(/e-?mail/i).fill(email);
+await page.getByLabel(/e-?mail|user ?name|gebruikersnaam/i).fill(email);
 await page.getByLabel(/password|wachtwoord/i).fill(process.env[name]);
 await page.getByRole('button', { name: /sign in|log in|inloggen|aanmelden/i }).click();
 await page.waitForURL((u) => u.pathname !== path, { timeout: 15000 });

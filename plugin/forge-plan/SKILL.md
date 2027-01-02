@@ -55,7 +55,8 @@ jobs, offline, integrations, law, what they can run and pay for. Then:
 3. Compare the two strongest options on those needs, pick one, say what would change it. Check versions, limits
    and prices on the source's page now.
 4. As small as the needs allow: no queue, cache or service without a need that names it. Write the size (people,
-   records a year): one SQLite file is the option to beat. Money: compare the fee per payment on two providers.
+   records a year): one SQLite file is the option to beat. Money through the app: compare two providers' fees.
+5. Who installs, updates and restores it, in hours a month? Not the user and nobody else: buy, or price help.
 
 Recommend with one line of why and go on; ask only what only the user knows. `Buy or build:` comes from
 study.md, else compare what exists now. A native app-store app is outside forge: offer a PWA.
@@ -87,8 +88,8 @@ what may be empty and what happens on delete. `/forge-build` writes the migratio
   random token, stored only as a hash (`edit_token_hash`) and compared in constant time
 - a decided on-delete rule on every foreign key: cascade, restrict or set null
 - an index on every foreign key and every column you filter or sort on
-- money as integer cents plus a `currency` column (`EUR`), never floats; times in UTC
-- status fields limited to known values (check constraint or enum)
+- money in integer cents plus a `currency` column (`EUR`), never floats; a payment is corrected by a new row
+- status fields limited to known values (check constraint or enum); times in UTC
 - a random token column on anything shared by link; never rely on ids being hard to guess
 
 Then the rules the database enforces, not only the UI: no double booking, one active subscription per user, unique
@@ -133,7 +134,9 @@ Only the ones this app has. Easy to miss:
 
 **Walk it** before you show it: each promise and each duty in study.md has its screen, field, action and role, in
 this stack (a static app sends no mail); then walk the data with the awkward person (no e-mail address, two who share
-one, someone who cancels late, a deleted account): every one can be stored. Nothing "to be chosen".
+one, someone who cancels late, a deleted account): every one can be stored. Follow each way a thing can end (done,
+cancelled late, credited, deleted) to the money and records it changes. The moment study.md calls risky works on the
+device the user has there. Nothing "to be chosen".
 
 ## Step 8: build order
 

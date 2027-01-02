@@ -92,9 +92,9 @@ or `manual`. What goes in, per level:
 2. **What serves the app** (rules.md section 9): compose, a dev server or a built app; from which
    folder and branch (`git worktree list`); a service worker? Cannot tell: ask "How do you open the
    app, and at which address?" Write it on the `Served:` line of test-plan.md, the commit at the top.
-3. **Start nothing that runs already.** When the app answers on the user's address (for example
-   `http://localhost:3000` from their `npm run dev`), use it as it is: never a second server next
-   to it, never a restart of theirs. Only when nothing answers: the README's start command (the project's own compose file when
+3. **Leave theirs running.** When the app answers on the user's address (for example
+   `http://localhost:3000` from their `npm run dev`), that is where fixes are shown: never restart or
+   stop it. Tests that write get a copy of their own (Step 3). Only when nothing answers: the README's start command (the project's own compose file when
    that is how it runs). Then
    open the health URL of the profile, or the home page when the app has none (write which).
 4. **Dependencies.** Install only what is missing. Never `npm ci` (or anything that empties
@@ -115,6 +115,10 @@ or `manual`. What goes in, per level:
    often `tests/Unit`), each by its path; the rest go under "Not tested", with why.
 
 ## Step 3: end to end with Playwright
+
+Browser tests, the walk and the probes write records. So they run against your own copy of the app on a free
+port, with a database of its own (named by an environment variable), seeded there, and you stop it afterwards.
+Only when the app cannot be pointed at another database, or a second copy cannot run: theirs, and say so.
 
 Improve mode, and the app already has Playwright (a `playwright.config.*`): add the specs to its
 setup and use its command. Otherwise the specs go in `e2e/`, set up as the top of

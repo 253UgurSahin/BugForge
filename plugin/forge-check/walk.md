@@ -69,8 +69,9 @@ cannot be reached is a high bug (WCAG 2.1.1), a focus ring you cannot see a medi
 The usual case for a test on its own: "test mijn app" in the user's folder, with their dev server
 (`npm run dev` on `http://localhost:3000`) or their own containers running.
 
-- Use it at its address, as it is: that is the `Served:` address and the base URL of every run.
-  Never start a second server next to it, never restart it, never stop it.
+- That address is the `Served:` address, where fixes are shown. Never restart or stop that server.
+  What writes records runs against a copy of your own with its own database (test.md Step 3); it
+  is the base URL of the runs then.
 - In its folder, install only what is missing. Never `npm ci`, `rm -rf node_modules` or `next
   build`: the first two pull the packages from under the running server, the last overwrites the
   `.next` folder it serves from. `e2e/` has its own package.json, so its install touches nothing.
@@ -81,7 +82,7 @@ The usual case for a test on its own: "test mijn app" in the user's folder, with
   Passwords the app documents: write those two lines in `forge-work/test/e2e.env` (out of git);
   never edit the user's `.env`. Not documented: ask the user to add them to their `.env` (first
   `git check-ignore -q .env`: git must ignore it), never in the chat (rules.md section 5).
-- Their database is the one they work with. Specs add records with new names (`Date.now()`) and
+- Their database is the one they work with. Where the tests must use it after all, specs add records with new names (`Date.now()`) and
   never delete one they did not make. A record the level needs that the demo accounts lack: make
   it through the app's own screens in the spec. A seed command that empties a database runs only
   after the user's go, and the app's own tests only as Step 2.6 of the steps file says (first

@@ -11,9 +11,11 @@ Note for yourself (not for the report) the few things whose answers change what 
 
 - who uses it, in what moment, on what device, and what they do today instead;
 - a day and a bad day: cancelled, moved, not shown up, too late, the price changed, no e-mail address, two
-  people sharing one, and what this trade does that an outsider would not guess;
-- what already does this job, the field's rules (AVG/GDPR, accessibility, sector and tax rules) and what
-  technology it needs.
+  people sharing one, what has to leave the app later (tax return, bookkeeper, moving away), and what this
+  trade does that an outsider would not guess;
+- what already does this job, the field's rules (AVG/GDPR, accessibility, sector and tax rules) with their
+  exceptions and choices (a small-business tax scheme, opting out of an exemption), what an invoice or other
+  document the app makes must state, and what technology it needs.
 
 ## Step 2: find out
 
@@ -26,6 +28,8 @@ country; use the deep research skill only when the user asks.
    **cheapest plan that does those jobs**, per year as billed (with the yearly discount), plus the fee per
    payment times the payments expected and the payment provider's own fee. A "no" needs a sentence of the
    maker's page; not mentioned is `not seen`. Also weigh the middle way: an own page with the bought part linked.
+   A product, plan or server you recommend can be ordered today: take its price from the page one orders on; a
+   page that says unavailable rules it out.
 2. **The people**: those who do this job, and their customers or members, in their own words: a regional news
    interview, a trade forum, a consumer forum, reviews of local businesses of this kind, a one-person business
    writing about what goes wrong. A seller's page, a rule text, an FAQ or an association's notice is not a
@@ -48,6 +52,9 @@ How to read:
 - A source counts for the sentence it says, not for what it is about. No such sentence: the claim goes, or it
   is marked as your own inference. A seller proves what they sell, not what users suffer. A complaint that got
   a reply gets both sides. A count lists its links. Not found is written as not found, never as not there.
+- Quotation marks only around words copied from a page you saved (getpage.py, then `look.py text`): a reading
+  tool can paraphrase. Not saved: your own words, no quotes. Give the year of what a person said. A sample
+  contract in a database is not a business's own terms.
 
 ## Step 3: try to break it
 

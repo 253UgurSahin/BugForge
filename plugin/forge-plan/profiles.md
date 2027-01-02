@@ -52,7 +52,9 @@ The table is what each is good at, used when steps 1 to 3 leave a choice. Write 
   backend) or to the user's Mailpit (port 1025); production uses the user's own SMTP provider.
 - **Rules the database enforces.** Unique numbers: a unique index. Bookings that must not overlap:
   a unique index on the start time is not enough, bookings of different lengths still overlap.
-  Tried on MariaDB 11.8 and PostgreSQL 18; each profile's Database bullet says where it goes:
+  Tried on MariaDB 11.8 and PostgreSQL 18; each profile's Database bullet says where it goes. SQLite (3.55) has
+  partial unique indexes but no overlap constraint: a `before insert` and a `before update` trigger that
+  `raise(abort, ...)` when a row that counts overlaps another.
 
   ```sql
   -- MariaDB (no exclusion constraints, no partial indexes): an application-time period. `active` is
@@ -129,8 +131,8 @@ The table is what each is good at, used when steps 1 to 3 leave a choice. Write 
 - **Folder layout**: `manage.py`, pinned `requirements.txt`, `config/settings.py` (secrets and hosts
   from the environment), per app `models.py`, `views.py`, `urls.py`, `forms.py`, `admin.py`,
   `tests/`; `templates/`, `static/`, `public/` (served at the root through `WHITENOISE_ROOT`), `e2e/`.
-- **Runs**: `python manage.py runserver` in development; in production gunicorn, with WhiteNoise for
-  the static files, and `python manage.py db_worker` as its own process when there are jobs.
+- **Runs**: `python manage.py runserver` in development; in production gunicorn (Windows: waitress), with WhiteNoise
+  for the static files, and `python manage.py db_worker` as its own process when there are jobs.
 - **Auth**: `django.contrib.auth` (login, logout, password reset built in); social login, email
   verification or MFA: django-allauth 65.
 - **Database**: Django migrations; PostgreSQL through `psycopg[binary]` 3, MariaDB through `mysqlclient` 2.3

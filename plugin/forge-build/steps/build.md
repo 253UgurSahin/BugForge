@@ -94,7 +94,8 @@ line under the title of build-log.md.
   to install and wait; the user may pick SQLite instead when one writer at a time is enough (record it in plan.md).
 - Tests use the real database engine, on a second database that only tests touch (laravel `testing`, django's own
   test database, next `app_test`): laravel sets `DB_DATABASE` testing in phpunit.xml with `force="true"`, as
-  `../forge-plan/profiles.md` says, and `../forge-check/testdb.py` stops the tests as not sure otherwise.
+  `../forge-plan/profiles.md` says, and `../forge-check/testdb.py` stops the tests as not sure otherwise. The app
+  reads its database name from the environment, so browser tests can run it on a database of their own.
 - **Shots**: `../forge-design/review.md` section 1 says how (`forge-work/design/shots.mjs`, a copy of
   `../forge-design/shots.example.mjs`). Signed-in screens: a short Playwright script signs alice in
   and saves `context.storageState({ path: "forge-work/design/alice.json" })`; then `--state` that file.
@@ -128,11 +129,8 @@ line under the title of build-log.md.
    an inline script: its `sha256-` hash. Laravel's own error pages have an inline `<style>` a strict CSP blocks:
    add `resources/views/errors/minimal.blade.php` (they all extend it) on the app's layout, with no database calls,
    and test that a 404 has no `<style>`. Check the headers with `python3 ../forge-check/headers.py <the address>`.
-8. **Before shots.** A new app has nothing yet, so the scaffold's start page is the before: shots of `/` and of
-   the path of each screen in plan.md or recon.md (what that address shows now: a 404 page is a before too, and
-   the run's exit 1 for it is expected here) into `forge-work/design/shots/before`, so each built screen has a
-   pair. A path the scaffold sends to its sign-in page gets no before (shots.mjs saves none there): name it in
-   build-log.md, so its missing pair is expected. The user's own app: every screen you will touch, before the
+8. **Before shots.** A new app has nothing yet: one shot of the scaffold's start page (`/`) into
+   `forge-work/design/shots/before` is the before. The user's own app: every screen you will touch, before the
    first change.
 9. Commit (Step 6): `build: scaffold <profile> app`. Then tell the user what comes, in which
    order (plan.md's build order) and roughly how long.
@@ -236,9 +234,9 @@ After each finished screen, one line to the user: the screen, its address, what 
    is and fix that. Exit 2 is never a pass.
 4. **The look review** on every screen, rounds numbered on from the slice's, as `../forge-design/review.md`
    section 4 says, in `forge-work/design/review.md`.
-5. `/forge-check secure` has run with no critical or high finding open.
+5. Security: in `/forge` the secure phase checks it later. Called on its own: run `/forge-check secure` now.
 6. Checkpoint, at most 5 lines: must-haves built of total, partial or skipped and why; tests; the look scores and
-   the level; the security verdict; and the hand-over of rules.md section 9: the branch, the address, where to
+   the level; the security verdict when Step 7.5 ran it; and the hand-over of rules.md section 9: the branch, the address, where to
    click first, the paths of the before and after shots, how to go back. Motion and dashboards come next.
 
 ## Output
